@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="public/icon.svg" alt="Fusaifisa icon" width="96" height="96" />
+<img src="public/icon.svg" alt="Wird icon" width="96" height="96" />
 
-# فسيفساء — Fusaifisa
+# وِرد — Wird
 
 ### A Quran memorization tracker, page by page
 
-Build your *hifz* like a mosaic: every page you memorize is a tile, and spaced review keeps each tile in place.
+Your daily *wird* of the Quran: memorize a page, review it on schedule, and watch your mosaic of pages fill in.
 
 [![Live demo](https://img.shields.io/badge/Live-Demo-0E5E5A?style=for-the-badge)](https://nawar-altibi.github.io/quran-memorizing/)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)

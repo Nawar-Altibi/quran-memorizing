@@ -99,7 +99,7 @@ describe('backup', () => {
     expect(parse(serialize(data))).toEqual(data);
   });
   it('rejects foreign files with a clear message', () => {
-    expect(() => parse('{"a":1}')).toThrow('ليس نسخة من فسيفساء');
+    expect(() => parse('{"a":1}')).toThrow('ليس نسخة من وِرد');
     expect(() => parse('nope')).toThrow('JSON');
   });
 });

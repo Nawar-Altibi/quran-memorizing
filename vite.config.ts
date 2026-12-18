@@ -12,8 +12,8 @@ export default defineConfig({
       scope: '/quran-memorizing/',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'فسيفساء — دفتر الحفظ',
-        short_name: 'فسيفساء',
+        name: 'وِرد — دفتر الحفظ',
+        short_name: 'وِرد',
         description: 'تتبّع حفظ القرآن صفحة صفحة',
         lang: 'ar',
         dir: 'rtl',

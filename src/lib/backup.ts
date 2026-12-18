@@ -24,7 +24,7 @@ export function parse(text: string): BackupData {
     throw new Error('الملف ليس نسخة احتياطية صالحة (JSON غير مقروء).');
   }
   const o = json as { kind?: string; data?: BackupData };
-  if (o?.kind !== KIND || !o.data) throw new Error('هذا الملف ليس نسخة من فسيفساء.');
+  if (o?.kind !== KIND || !o.data) throw new Error('هذا الملف ليس نسخة من وِرد.');
   const { settings, pages, log } = o.data;
   if (typeof settings !== 'object' || typeof pages !== 'object' || typeof log !== 'object') {
     throw new Error('النسخة ناقصة: لا تحتوي على الإعدادات أو الصفحات.');
@@ -48,7 +48,7 @@ export function download(data: BackupData) {
   const blob = new Blob([serialize(data)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `fusaifisa-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `wird-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

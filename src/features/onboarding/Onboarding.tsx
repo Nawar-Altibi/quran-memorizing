@@ -89,7 +89,7 @@ export function Onboarding() {
             transition={{ delay: 1.6, duration: 0.8 }}
           />
         </svg>
-        <h1 className="ob__title display">فسيفساء</h1>
+        <h1 className="ob__title display">وِرد</h1>
         <p className="ob__lede">كل صفحة تحفظها بلاطة. وبعد ستمئة وأربع بلاطات، يكتمل المصحف في صدرك.</p>
       </header>
 

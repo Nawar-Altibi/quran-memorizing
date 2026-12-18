@@ -16,7 +16,7 @@ export function Layout() {
     <div className="shell">
       <nav className="nav" aria-label="الأقسام">
         <div className="nav__brand display" aria-hidden="true">
-          فسيفساء
+          وِرد
         </div>
         {TABS.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} className="nav__item">
