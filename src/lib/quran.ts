@@ -1,0 +1,99 @@
+export const TOTAL_PAGES = 604;
+
+export interface Surah {
+  id: number;
+  name: string;
+  latin: string;
+  place: 'مكية' | 'مدنية';
+  ayahs: number;
+  pages: [number, number];
+  bismillah: boolean;
+}
+
+export interface Ayah {
+  surah: number;
+  ayah: number;
+  page: number;
+  juz: number;
+  text: string;
+}
+
+export interface Quran {
+  surahs: Surah[];
+  pages: Ayah[][]; // index 1..604
+  juzOfPage: number[]; // index 1..604
+}
+
+type RawAyah = [number, number, number, number, string];
+
+let cache: Promise<Quran> | null = null;
+
+export function loadQuran(): Promise<Quran> {
+  cache ??= fetch(`${import.meta.env.BASE_URL}data/quran.json`)
+    .then((r) => {
+      if (!r.ok) throw new Error('تعذّر تحميل نص المصحف');
+      return r.json() as Promise<{ surahs: Surah[]; ayahs: RawAyah[] }>;
+    })
+    .then(({ surahs, ayahs }) => {
+      const pages: Ayah[][] = Array.from({ length: TOTAL_PAGES + 1 }, () => []);
+      const juzOfPage: number[] = new Array(TOTAL_PAGES + 1).fill(0);
+      for (const [surah, ayah, page, juz, text] of ayahs) {
+        pages[page].push({ surah, ayah, page, juz, text });
+        juzOfPage[page] ||= juz;
+      }
+      return { surahs, pages, juzOfPage };
+    })
+    .catch((e) => {
+      cache = null;
+      throw e;
+    });
+  return cache;
+}
+
+/** Pages of each juz, from Madinah mushaf layout. Juz n starts at JUZ_START[n-1]. */
+export const JUZ_START = [
+  1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382,
+  402, 422, 442, 462, 482, 502, 522, 542, 562, 582,
+];
+
+export function juzPages(juz: number): number[] {
+  const start = JUZ_START[juz - 1];
+  const end = juz === 30 ? TOTAL_PAGES : JUZ_START[juz] - 1;
+  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
+}
+
+export function juzOf(page: number): number {
+  let j = 1;
+  for (let i = 0; i < JUZ_START.length; i++) if (page >= JUZ_START[i]) j = i + 1;
+  return j;
+}
+
+/** Surahs that appear on a given page (a page can hold several). */
+export function surahsOnPage(q: Quran, page: number): Surah[] {
+  const ids = [...new Set(q.pages[page].map((a) => a.surah))];
+  return ids.map((id) => q.surahs[id - 1]);
+}
+
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => AR_DIGITS[+d]);
+
+export function audioUrl(reciter: string, surah: number, ayah: number) {
+  const p = (n: number) => String(n).padStart(3, '0');
+  return `https://everyayah.com/data/${reciter}/${p(surah)}${p(ayah)}.mp3`;
+}
+
+export const RECITERS = [
+  { id: 'Husary_Muallim_128kbps', name: 'الحصري — المعلّم', note: 'بطيء وواضح، الأنسب للحفظ' },
+  { id: 'Minshawy_Murattal_128kbps', name: 'المنشاوي — مرتل', note: 'هادئ وخاشع' },
+  { id: 'Alafasy_128kbps', name: 'مشاري العفاسي', note: 'إيقاع متوسط' },
+] as const;
+
+/** Arabic count phrase: «صفحة واحدة»، «صفحتان»، «٣ صفحات»، «١١ صفحة». */
+export function countOf(n: number, one: string, two: string, few: string, many = one) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  if (n >= 3 && n <= 10) return `${ar(n)} ${few}`;
+  return `${ar(n)} ${many}`;
+}
+export const pagesCount = (n: number) => countOf(n, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة');
+export const daysCount = (n: number) => countOf(n, 'يوم واحد', 'يومان', 'أيام', 'يومًا');

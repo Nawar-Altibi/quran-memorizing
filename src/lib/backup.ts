@@ -1,0 +1,54 @@
+import type { DayLog, PageState } from './scheduler';
+import type { Settings } from '../store/store';
+
+export interface BackupData {
+  settings: Settings;
+  pages: Record<number, PageState>;
+  log: Record<string, DayLog>;
+  pendingHalf: number | null;
+  seenStories: string[];
+}
+
+const KIND = 'fusaifisa-backup';
+
+export function serialize(data: BackupData, now = new Date()): string {
+  return JSON.stringify({ kind: KIND, version: 1, exportedAt: now.toISOString(), data }, null, 1);
+}
+
+/** Throws an Arabic message the UI can show as-is. */
+export function parse(text: string): BackupData {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    throw new Error('الملف ليس نسخة احتياطية صالحة (JSON غير مقروء).');
+  }
+  const o = json as { kind?: string; data?: BackupData };
+  if (o?.kind !== KIND || !o.data) throw new Error('هذا الملف ليس نسخة من فسيفساء.');
+  const { settings, pages, log } = o.data;
+  if (typeof settings !== 'object' || typeof pages !== 'object' || typeof log !== 'object') {
+    throw new Error('النسخة ناقصة: لا تحتوي على الإعدادات أو الصفحات.');
+  }
+  for (const [p, s] of Object.entries(pages)) {
+    const n = Number(p);
+    if (!(n >= 1 && n <= 604) || typeof s?.nextDue !== 'string') {
+      throw new Error(`بيانات الصفحة ${p} غير صالحة.`);
+    }
+  }
+  return {
+    settings,
+    pages,
+    log,
+    pendingHalf: o.data.pendingHalf ?? null,
+    seenStories: Array.isArray(o.data.seenStories) ? o.data.seenStories : [],
+  };
+}
+
+export function download(data: BackupData) {
+  const blob = new Blob([serialize(data)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `fusaifisa-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}

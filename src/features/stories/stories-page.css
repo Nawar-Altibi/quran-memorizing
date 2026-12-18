@@ -1,0 +1,213 @@
+.stories__head h1 {
+  font-size: var(--t-3xl);
+}
+
+.stories__head > p {
+  max-width: 54ch;
+  font-size: var(--t-sm);
+}
+
+.tabs {
+  display: inline-flex;
+  margin: 18px 0 24px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--wash);
+}
+
+.tabs button {
+  padding: 8px 18px;
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tabs button[aria-selected='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+/* ---------- surah notes ---------- */
+.notes {
+  display: grid;
+  gap: 0;
+}
+
+.note {
+  padding: 22px 0 24px;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 20px;
+}
+
+.note.is-focus {
+  border-inline-start: 3px solid var(--saffron);
+  padding-inline-start: 16px;
+}
+
+.note__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.note__head h2 {
+  font-size: var(--t-2xl);
+  color: var(--glaze);
+}
+
+.note__seal {
+  font-size: var(--t-xs);
+  padding: 1px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glaze);
+  color: var(--glaze);
+}
+
+.note__theme {
+  margin-top: 6px;
+  font-size: var(--t-lg);
+  line-height: 1.75;
+  max-width: 60ch;
+}
+
+.note__pause {
+  position: relative;
+  margin-top: 14px;
+  padding: 14px 16px 12px;
+  border-radius: var(--r-md);
+  background: var(--wash);
+  max-width: 60ch;
+}
+
+.note__pause-label {
+  font-family: var(--f-display);
+  color: var(--saffron);
+  font-size: var(--t-lg);
+}
+
+.note__pause cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: var(--t-xs);
+  color: var(--ink-soft);
+}
+
+.note__open {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: var(--t-sm);
+  color: var(--glaze);
+}
+
+/* ---------- prophets ---------- */
+.prophets {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.prophet {
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 20px;
+}
+
+.prophet__head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 4px;
+  text-align: start;
+}
+
+.prophet__num {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: var(--t-xs);
+  color: var(--ink-soft);
+}
+
+/* diamond frame behind upright digits */
+.prophet__num::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  transform: rotate(45deg);
+}
+
+.prophet.is-open .prophet__num::before {
+  border-color: var(--saffron);
+}
+
+.prophet__name {
+  flex: 1;
+  font-size: var(--t-xl);
+}
+
+.prophet__chev {
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--ink-soft);
+  border-bottom: 2px solid var(--ink-soft);
+  transform: translateY(-3px) rotate(45deg);
+  transition: transform 0.25s var(--ease);
+  margin-inline-end: 6px;
+}
+
+.prophet.is-open .prophet__chev {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.prophet.is-open .prophet__name {
+  color: var(--glaze);
+}
+
+.prophet__body {
+  overflow: hidden;
+}
+
+.prophet__inner {
+  padding: 0 48px 20px 4px;
+  display: grid;
+  gap: 10px;
+  max-width: 64ch;
+  line-height: 1.85;
+}
+
+.prophet__lesson {
+  padding-inline-start: 14px;
+  border-inline-start: 3px solid var(--saffron);
+  font-weight: 500;
+}
+
+.prophet__where {
+  font-size: var(--t-sm);
+}
+
+.prophet__refs {
+  list-style: none;
+  padding: 0;
+  margin: -6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prophet__refs a {
+  display: inline-block;
+  font-size: var(--t-sm);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--glaze);
+  text-decoration: none;
+}

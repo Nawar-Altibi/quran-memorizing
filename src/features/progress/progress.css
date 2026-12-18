@@ -1,0 +1,272 @@
+.progress__title {
+  font-size: var(--t-3xl);
+  margin-bottom: 18px;
+}
+
+.progress__top {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 1fr;
+  gap: 26px;
+  align-items: center;
+}
+
+@media (max-width: 560px) {
+  .progress__top {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+.shamsa {
+  margin: 0;
+  width: 100%;
+  max-width: 260px;
+}
+
+.shamsa svg {
+  display: block;
+  width: 100%;
+}
+
+.shamsa__pct {
+  font-family: var(--f-ui);
+  font-size: 20px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.shamsa__sub {
+  font-family: var(--f-ui);
+  font-size: 9.5px;
+  fill: var(--ink-soft);
+}
+
+.progress__lede {
+  font-size: var(--t-lg);
+  line-height: 1.75;
+  max-width: 36ch;
+}
+
+.facts {
+  display: flex;
+  gap: 28px;
+  margin: 16px 0 0;
+}
+
+@media (max-width: 560px) {
+  .facts {
+    justify-content: center;
+  }
+}
+
+.facts dt {
+  font-size: var(--t-xs);
+  color: var(--ink-soft);
+}
+
+.facts dd {
+  margin: 0;
+  font-family: var(--f-display);
+  font-size: var(--t-2xl);
+  line-height: 1.2;
+  color: var(--glaze);
+}
+
+.progress__section {
+  margin-top: 40px;
+}
+
+.progress__section > h2 {
+  font-size: var(--t-xl);
+  margin-bottom: 12px;
+}
+
+/* ---------- calendar ---------- */
+.cal__grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.cal__day {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: var(--tile-empty);
+  transform: rotate(45deg) scale(0.78);
+}
+
+.cal__day.l1 { background: var(--s0); }
+.cal__day.l2 { background: var(--s2); }
+.cal__day.l3 { background: var(--s4); }
+.cal__day.lx { background: transparent; }
+
+.cal__day.is-today {
+  outline: 2px solid var(--saffron);
+  outline-offset: 1px;
+}
+
+@media (max-width: 420px) {
+  .cal__day {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.cal__legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: var(--t-xs);
+}
+
+/* ---------- settings ---------- */
+.settings__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings__label {
+  width: 120px;
+  font-weight: 500;
+}
+
+.settings__control {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pseg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--wash);
+}
+
+.pseg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+  transition: background 0.2s, color 0.2s;
+}
+
+.pseg button.on {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.settings__select,
+.settings__text,
+.settings__num {
+  font: inherit;
+  font-size: var(--t-sm);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 14px;
+}
+
+.settings__num {
+  width: 90px;
+}
+
+.backup {
+  margin-top: 26px;
+  padding: 18px;
+  border-radius: var(--r-md);
+  border: 1.5px dashed var(--line);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+}
+
+.backup__icon {
+  color: var(--lapis);
+  grid-row: span 2;
+}
+
+.backup__text strong {
+  font-weight: 600;
+}
+
+.backup__text p {
+  font-size: var(--t-sm);
+}
+
+.backup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.backup__msg {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  font-size: var(--t-sm);
+}
+
+.backup__msg.ok { color: var(--glaze); }
+.backup__msg.err { color: var(--rose); }
+
+.danger {
+  margin-top: 28px;
+  font-size: var(--t-sm);
+}
+
+.danger p {
+  color: var(--rose);
+  max-width: 54ch;
+}
+
+.danger__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.danger__btn {
+  border-color: var(--rose);
+  color: var(--rose);
+}
+
+.danger__link {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.facts dd small {
+  font-family: var(--f-ui);
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 560px) {
+  .settings__row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .settings__label {
+    width: auto;
+  }
+}
