@@ -180,3 +180,13 @@
   background: var(--glaze);
   box-shadow: inset 0 0 0 3px var(--paper);
 }
+
+.ob .signin,
+.ob__account {
+  text-align: center;
+}
+
+.ob__account {
+  padding-top: 10px;
+  font-size: var(--t-sm);
+}

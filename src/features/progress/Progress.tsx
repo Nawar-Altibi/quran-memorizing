@@ -6,9 +6,11 @@ import { lettersOnPages } from '../../lib/passages';
 import { addDays, isActive, khatmDay, type DayLog } from '../../lib/scheduler';
 import { download, parse } from '../../lib/backup';
 import { downloadReminder } from '../../lib/reminder';
+import { useAccount } from '../../lib/account';
 import { JuzPicker } from '../../components/JuzPicker';
 import { Sheet } from '../../components/Sheet';
 import { ANCHORS } from '../onboarding/Onboarding';
+import { AccountCard } from '../account/AccountCard';
 import { AnimatePresence } from 'motion/react';
 import { CrescentIcon, InkwellIcon, SunIcon } from '../../icons/icons';
 import './progress.css';
@@ -166,7 +168,8 @@ function describeDay(d?: DayLog) {
 function SettingsPanel() {
   const settings = useStore((s) => s.settings);
   const update = useStore((s) => s.updateSettings);
-  const replaceAll = useStore((s) => s.replaceAll);
+  const restore = useStore((s) => s.restore);
+  const signedIn = useAccount((s) => !!s.user);
   const reset = useStore((s) => s.reset);
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -183,8 +186,9 @@ function SettingsPanel() {
   const importFile = async (file: File) => {
     try {
       const data = parse(await file.text());
-      replaceAll(data);
-      setMsg({ ok: true, text: `استُعيدت النسخة: ${pagesCount(Object.keys(data.pages).length)} محفوظة.` });
+      restore(data);
+      const held = pagesCount(Object.keys(data.pages).length);
+      setMsg({ ok: true, text: signedIn ? `انضمّت النسخة إلى حفظك، وفيها ${held}.` : `استُعيدت النسخة، وفيها ${held}.` });
     } catch (e) {
       setMsg({ ok: false, text: (e as Error).message });
     }
@@ -297,13 +301,15 @@ function SettingsPanel() {
 
       <AnimatePresence>{picking && <ImportSheet onClose={() => setPicking(false)} />}</AnimatePresence>
 
+      <AccountCard />
+
       <div className="backup">
         <span className="backup__icon">
           <InkwellIcon size={28} />
         </span>
         <div className="backup__text">
           <strong>نسخة احتياطية</strong>
-          <p className="muted">تقدّمك محفوظ على هذا الجهاز فقط. صدّر نسخة من وقت لآخر، أو انقلها لجهاز آخر.</p>
+          <p className="muted">ملف فيه تقدّمك كله، تحتفظ به أو تنقله بنفسك، من دون حساب.</p>
         </div>
         <div className="backup__actions">
           <button className="btn btn--primary" onClick={exportNow}>
@@ -334,9 +340,11 @@ function SettingsPanel() {
       <div className="danger">
         {confirmReset ? (
           <>
-            <p>سيُحذف كل تقدّمك من هذا الجهاز ولا يمكن التراجع. صدّر نسخة أولًا إن أردت الاحتفاظ بها.</p>
+            <p>
+              {signedIn ? 'سيُحذف كل تقدّمك من حسابك ومن كل أجهزتك' : 'سيُحذف كل تقدّمك من هذا الجهاز'} ولا يمكن التراجع. صدّر نسخة أولًا إن أردت الاحتفاظ بها.
+            </p>
             <div className="danger__actions">
-              <button className="btn btn--line danger__btn" onClick={reset}>
+              <button className="btn btn--line danger__btn" onClick={() => reset(signedIn)}>
                 احذف كل التقدّم
               </button>
               <button className="btn btn--quiet" onClick={() => setConfirmReset(false)}>

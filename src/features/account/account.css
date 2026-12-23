@@ -1,0 +1,151 @@
+/* ---------- Google button (their colours, our shape) ---------- */
+.signin__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 1px solid #747775;
+  background: #fff;
+  color: #1f1f1f;
+  font-weight: 500;
+  transition: transform 0.15s var(--ease);
+}
+
+.signin__btn:active {
+  transform: scale(0.97);
+}
+
+.signin__btn:disabled,
+.signin__link:disabled {
+  opacity: 0.6;
+}
+
+.signin__link,
+.account__link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.signin__error {
+  margin-top: 10px;
+  font-size: var(--t-sm);
+  color: var(--rose-ink);
+}
+
+/* ---------- in the settings ---------- */
+.account {
+  margin-top: 26px;
+  padding: 20px 18px 10px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.account__title {
+  font-weight: 600;
+  font-size: var(--t-lg);
+}
+
+.account > .muted,
+.account__ask p {
+  font-size: var(--t-sm);
+  max-width: 54ch;
+}
+
+.account__who {
+  font-size: var(--t-sm);
+  overflow-wrap: anywhere;
+}
+
+.account__state {
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+}
+
+.account__state.is-idle { color: var(--glaze); }
+.account__state.is-error { color: var(--rose-ink); }
+
+.account__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.account__ask {
+  display: grid;
+  gap: 12px;
+}
+
+.account__note { font-size: var(--t-sm); }
+.account__note.ok { color: var(--glaze); }
+.account__note.err { color: var(--rose-ink); }
+
+/* ---------- on the finish screen ---------- */
+.invite {
+  width: 100%;
+  margin-top: 18px;
+  padding: 18px 16px 6px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--line);
+  background: var(--paper);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.invite strong { font-weight: 600; }
+.invite > .muted { font-size: var(--t-sm); max-width: 38ch; text-wrap: balance; }
+.invite .signin { margin-top: 6px; }
+
+.invite--done {
+  padding: 16px;
+  color: var(--glaze);
+  font-weight: 500;
+}
+
+/* ---------- privacy ---------- */
+.privacy {
+  width: min(100%, 680px);
+  margin-inline: auto;
+  padding: 22px 20px 80px;
+}
+
+.privacy h1 {
+  margin: 22px 0 8px;
+  font-size: var(--t-2xl);
+}
+
+.privacy h2 {
+  margin: 28px 0 6px;
+  font-size: var(--t-lg);
+  font-weight: 600;
+}
+
+.privacy p,
+.privacy li {
+  max-width: 62ch;
+  line-height: 1.95;
+}
+
+.privacy ul {
+  padding-inline-start: 20px;
+  list-style: disc;
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.privacy a:not(.btn) { color: var(--glaze); }

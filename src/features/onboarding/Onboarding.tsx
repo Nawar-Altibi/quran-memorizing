@@ -8,6 +8,8 @@ import type { Period } from '../../lib/sky';
 import { Arch, type ArchTile } from '../../components/Arch';
 import { JuzPicker } from '../../components/JuzPicker';
 import { BackIcon } from '../../icons/icons';
+import { useAccount } from '../../lib/account';
+import { SignIn } from '../account/SignIn';
 import './onboarding.css';
 
 type Option<T> = { value: T; title: string; note: string };
@@ -41,6 +43,7 @@ export function Onboarding() {
   const update = useStore((s) => s.updateSettings);
   const importPages = useStore((s) => s.importPages);
   const [step, setStep] = useState(0);
+  const user = useAccount((s) => s.user);
   const [juz, setJuz] = useState<number[]>([]);
   const [draft, setDraft] = useState({
     name: '',
@@ -174,6 +177,7 @@ export function Onboarding() {
             {step === 0 ? 'لنبدأ' : step === last ? 'بسم الله' : 'التالي'}
           </button>
         </footer>
+        {step === 0 && (user ? <p className="ob__account muted">دخلت بحسابك. لا يوجد فيه حفظ سابق، فلنبدأ معًا.</p> : <SignIn quiet />)}
       </div>
     </div>
   );

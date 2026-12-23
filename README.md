@@ -31,7 +31,8 @@ Your daily *wird* of the Quran: memorize a page, review it on schedule, and buil
 | 🎧 **Recitation** | Verse-by-verse audio from [EveryAyah](https://everyayah.com), with a choice of reciters. Played audio is cached for offline use. |
 | 📚 **Tales and notes** | Fourteen illustrated tales of the people of the Quran, each from a cited hadith, that open as you memorize. Plus daily stories, prophet stories and short surah notes. |
 | 📊 **Progress** | Streaks, daily logs and rating history (*itqan* / good / weak). |
-| 💾 **Backup** | Export and import your data. Everything is stored locally on your device. |
+| ☁️ **Optional account** | Sign in with Google to keep your progress and carry it between devices. Work done offline on two devices is joined, not overwritten. Without an account, everything stays on your device. |
+| 💾 **Backup** | Export and import your data as a file. |
 | 📱 **Installable PWA** | Works offline and installs on phone or desktop. Arabic-first, RTL. |
 
 ## 🚀 Getting started
@@ -50,7 +51,7 @@ npm run dev
 | `npm run dev` | Start the dev server |
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build |
-| `npm test` | Run unit tests (scheduler) |
+| `npm test` | Run unit tests (scheduler, sync) |
 | `npm run data` | Re-download the Quran text from [api.quran.com](https://api.quran.com) into `public/data/quran.json` |
 
 ## 🗂️ Project structure
@@ -58,22 +59,25 @@ npm run dev
 ```
 src/
 ├─ app/          App shell, routing, layout
-├─ features/     memorize · onboarding · progress · riwaq · stories · today
+├─ features/     account · memorize · onboarding · progress · riwaq · stories · today
 ├─ components/   Shared UI (Arch, Sheet, JuzPicker, Tile)
 ├─ content/      Tales, surah notes, prophet stories, daily content
-├─ lib/          Scheduler, passages, sky, Quran data, audio, backup, hooks
+├─ lib/          Scheduler, passages, sky, Quran data, audio, backup, sync, cloud, hooks
 └─ store/        Zustand state (persisted locally)
 scripts/         Quran data fetcher
 public/data/     Bundled Quran text
+firestore.rules  Who may read and write a save (its owner, nobody else)
 ```
 
 ## 🧱 Tech stack
 
-React 19 · TypeScript · Vite · Zustand · React Router · Motion · Vitest · vite-plugin-pwa
+React 19 · TypeScript · Vite · Zustand · React Router · Motion · Vitest · vite-plugin-pwa · Firebase (Auth, Firestore), loaded only when an account is used
 
 ## 🌐 Deployment
 
 Pushes to `master` are built and published to GitHub Pages by `.github/workflows/deploy.yml`.
+
+To try accounts without touching real data, run `npx firebase-tools emulators:start --only auth,firestore` and `npm run dev -- --mode emulator`. After editing `firestore.rules`, publish them with `npx firebase-tools deploy --only firestore`.
 
 ## 🔒 Contributions
 

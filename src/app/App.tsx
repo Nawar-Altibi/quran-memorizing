@@ -1,8 +1,9 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { useStore } from '../store/store';
 import { useThemeEffect } from '../lib/hooks';
+import { startCloud } from '../lib/account';
 import { Layout } from './Layout';
 import { Today } from '../features/today/Today';
 import { Mushaf } from '../features/memorize/Mushaf';
@@ -12,9 +13,11 @@ import { Riwaq } from '../features/riwaq/Riwaq';
 import { Stories } from '../features/stories/Stories';
 import { Progress } from '../features/progress/Progress';
 import { Onboarding } from '../features/onboarding/Onboarding';
+import { Privacy } from '../features/account/Privacy';
 
 export function App() {
   useThemeEffect();
+  useEffect(startCloud, []);
   const onboarded = useStore((s) => s.settings.onboarded);
   return (
     <MotionConfig reducedMotion="user">
@@ -31,10 +34,14 @@ export function App() {
             </Route>
             <Route path="page/:n" element={<PageView />} />
             <Route path="done/:n?" element={<Done />} />
+            <Route path="privacy" element={<Privacy />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         ) : (
-          <Onboarding />
+          <Routes>
+            <Route path="privacy" element={<Privacy />} />
+            <Route path="*" element={<Onboarding />} />
+          </Routes>
         )}
       </HashRouter>
     </MotionConfig>

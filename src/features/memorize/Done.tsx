@@ -10,6 +10,7 @@ import { noteFor } from '../../content/surah-notes';
 import { Arch } from '../../components/Arch';
 import { TaleCover } from '../stories/TaleCover';
 import { TaleReader } from '../stories/Tales';
+import { SaveInvite } from '../account/SaveInvite';
 import './done.css';
 
 /**
@@ -128,6 +129,7 @@ export function Done() {
             {allDone ? 'إلى الغد إن شاء الله' : 'أكتفي الآن'}
           </Link>
         </div>
+        {page !== null && <SaveInvite />}
       </motion.div>
       <TaleReader tale={tale ? opened : null} onClose={() => setTale(false)} />
       <span className="sr-only" role="status">

@@ -9,6 +9,7 @@ export interface PageState {
   lastReviewed: string;
   nextDue: string;
   reviews: number;
+  at?: number; // ms of the last change, to settle two devices disagreeing
 }
 
 export interface DayLog {
