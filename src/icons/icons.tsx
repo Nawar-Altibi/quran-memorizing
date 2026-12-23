@@ -41,11 +41,44 @@ export const RahlIcon = (p: P) => (
   </Svg>
 );
 
-/** Eight-pointed star (khatam) — the mosaic. */
+/** Eight-pointed star (khatam), one per memorized page. */
 export const StarIcon = (p: P) => (
   <Svg {...p}>
     <path d="M12 2.5l2.7 2.8h3.9v3.9L21.5 12l-2.9 2.8v3.9h-3.9L12 21.5l-2.7-2.8H5.4v-3.9L2.5 12l2.9-2.8V5.3h3.9z" />
     <circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+/** Three arches of an arcade — the riwaq. */
+export const RiwaqIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M2.5 20.5v-8c0-2.2 1.2-3.6 3.2-4.7 2 1.1 3.2 2.5 3.2 4.7v8" />
+    <path d="M8.9 20.5V10c0-2.6 1.1-4.3 3.1-5.7 2 1.4 3.1 3.1 3.1 5.7v10.500" />
+    <path d="M15.100 12.500c0-2.200 1.200-3.600 3.200-4.700 2 1.100 3.200 2.500 3.200 4.700v8" />
+    <path d="M1.500 20.500h21" />
+  </Svg>
+);
+
+export const LockIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M6 11h12v9H6z" />
+    <path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3" />
+    <path d="M12 14.500v2" />
+  </Svg>
+);
+
+/** Ear with sound — listen. */
+export const EarIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M7 9.500a5 5 0 0 1 10 0c0 3.500-3.500 4.200-3.500 7.500a3 3 0 0 1-5.500 1.500" />
+    <path d="M10 10a2.200 2.200 0 0 1 4.200-.8" />
+  </Svg>
+);
+
+export const HintIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M9 17.500h6M10 20.500h4" />
+    <path d="M8.500 14.500a6 6 0 1 1 7 0c-.7.500-.5 1.500-.5 3H9c0-1.500.2-2.500-.5-3z" />
   </Svg>
 );
 

@@ -4,6 +4,7 @@ import {
   afterMemorize,
   afterReview,
   dateKey,
+  importedPages,
   type DayLog,
   type PageState,
   type Rating,
@@ -20,6 +21,17 @@ export interface Settings {
   repeat: number;
   theme: 'day' | 'night' | 'auto';
   fontScale: number;
+  /** why they memorize, in their own words; shown back when it helps */
+  intention: string;
+  /** the daily moment they tied the wird to, e.g. «بعد الفجر» */
+  anchor: string;
+}
+
+/** Where the guided flow stopped, so leaving a page never loses the work. */
+export interface GuideState {
+  page: number;
+  passage: number;
+  step: number;
 }
 
 export interface AppState {
@@ -28,8 +40,8 @@ export interface AppState {
   log: Record<string, DayLog>;
   pendingHalf: number | null;
   seenStories: string[];
-  /** last page that triggered the glaze animation on the mosaic */
-  lastGlazed: number | null;
+  readTales: string[];
+  guide: GuideState | null;
 
   updateSettings: (s: Partial<Settings>) => void;
   memorize: (page: number, rating: Rating) => void;
@@ -37,8 +49,13 @@ export interface AppState {
   review: (page: number, rating: Rating) => void;
   unmark: (page: number) => void;
   markStorySeen: (id: string) => void;
-  clearGlaze: () => void;
-  replaceAll: (data: Pick<AppState, 'settings' | 'pages' | 'log' | 'pendingHalf' | 'seenStories'>) => void;
+  markTaleRead: (id: string) => void;
+  setGuide: (g: GuideState | null) => void;
+  /** one passage learned: enough to count the day */
+  logPassage: () => void;
+  /** pages already known before using the app */
+  importPages: (pages: number[]) => void;
+  replaceAll: (data: Pick<AppState, 'settings' | 'pages' | 'log' | 'pendingHalf' | 'seenStories' | 'readTales'>) => void;
   reset: () => void;
 }
 
@@ -52,6 +69,8 @@ export const defaultSettings: Settings = {
   repeat: 3,
   theme: 'auto',
   fontScale: 1,
+  intention: '',
+  anchor: '',
 };
 
 const emptyDay = (): DayLog => ({ newPages: [], reviewed: [] });
@@ -68,7 +87,8 @@ export const useStore = create<AppState>()(
       log: {},
       pendingHalf: null,
       seenStories: [],
-      lastGlazed: null,
+      readTales: [],
+      guide: null,
 
       updateSettings: (s) => set((st) => ({ settings: { ...st.settings, ...s } })),
 
@@ -82,7 +102,7 @@ export const useStore = create<AppState>()(
               newPages: d.newPages.includes(page) ? d.newPages : [...d.newPages, page],
             })),
             pendingHalf: st.pendingHalf === page ? null : st.pendingHalf,
-            lastGlazed: page,
+            guide: st.guide?.page === page ? null : st.guide,
           };
         }),
 
@@ -116,23 +136,47 @@ export const useStore = create<AppState>()(
       markStorySeen: (id) =>
         set((st) => (st.seenStories.includes(id) ? {} : { seenStories: [...st.seenStories, id].slice(-60) })),
 
-      clearGlaze: () => set({ lastGlazed: null }),
+      markTaleRead: (id) =>
+        set((st) => (st.readTales.includes(id) ? {} : { readTales: [...st.readTales, id] })),
 
-      replaceAll: (data) => set({ ...data, lastGlazed: null }),
+      setGuide: (guide) => set({ guide }),
+
+      logPassage: () =>
+        set((st) => ({ log: withDay(st.log, dateKey(), (d) => ({ ...d, passages: (d.passages ?? 0) + 1 })) })),
+
+      importPages: (list) =>
+        set((st) => ({ pages: { ...importedPages(list.filter((p) => !st.pages[p]), dateKey()), ...st.pages } })),
+
+      replaceAll: (data) => set({ ...data, settings: { ...defaultSettings, ...data.settings }, guide: null }),
 
       reset: () =>
-        set({ settings: defaultSettings, pages: {}, log: {}, pendingHalf: null, seenStories: [], lastGlazed: null }),
+        set({
+          settings: defaultSettings,
+          pages: {},
+          log: {},
+          pendingHalf: null,
+          seenStories: [],
+          readTales: [],
+          guide: null,
+        }),
     }),
     {
       name: 'fusaifisa',
       version: 1,
-      partialize: ({ settings, pages, log, pendingHalf, seenStories }) => ({
+      partialize: ({ settings, pages, log, pendingHalf, seenStories, readTales, guide }) => ({
         settings,
         pages,
         log,
         pendingHalf,
         seenStories,
+        readTales,
+        guide,
       }),
+      // settings gained fields over time; keep defaults for the ones an older save lacks
+      merge: (saved, current) => {
+        const s = (saved ?? {}) as Partial<AppState>;
+        return { ...current, ...s, settings: { ...current.settings, ...s.settings } };
+      },
     },
   ),
 );

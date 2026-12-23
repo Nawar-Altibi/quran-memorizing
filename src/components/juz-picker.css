@@ -1,0 +1,76 @@
+.juz-pick {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* little arches */
+.juz-pick button {
+  height: 50px;
+  padding-top: 6px;
+  border-radius: 26px 26px 6px 6px / 28px 28px 6px 6px;
+  border: 1.5px solid var(--stone);
+  background: var(--paper);
+  font-weight: 600;
+  transition: transform 0.15s var(--ease), background-color 0.2s, color 0.2s;
+}
+
+.juz-pick button:active {
+  transform: scale(0.95);
+}
+
+.juz-pick button[aria-pressed='true'] {
+  background: var(--glaze);
+  border-color: var(--glaze);
+  color: var(--glaze-ink);
+}
+
+.juz-pick button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--stone);
+  background: var(--paper);
+  transition: transform 0.15s var(--ease), background-color 0.2s, color 0.2s;
+}
+
+.chips button:active {
+  transform: scale(0.97);
+}
+
+.chips button[aria-checked='true'] {
+  background: var(--glaze);
+  border-color: var(--glaze);
+  color: var(--glaze-ink);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+}
+
+.field input {
+  width: 100%;
+  background: var(--paper);
+  border: 1.5px solid var(--stone);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: var(--glaze);
+}

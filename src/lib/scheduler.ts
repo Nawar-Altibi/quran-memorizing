@@ -15,6 +15,7 @@ export interface DayLog {
   newPages: number[];
   reviewed: number[];
   halfPage?: number; // first half of this page done (half-page plan)
+  passages?: number; // passages learned in the guided flow, even if the page isn't finished
 }
 
 export const INTERVALS = [1, 3, 7, 14, 30, 60];
@@ -163,18 +164,56 @@ export function dailyPlan(opts: {
 
 /* ---------- streak ---------- */
 
-export function streak(log: Record<string, DayLog>, today: string): number {
-  const active = (k: string) => {
-    const d = log[k];
-    return !!d && (d.newPages.length > 0 || d.reviewed.length > 0 || !!d.halfPage);
-  };
-  let day = active(today) ? today : addDays(today, -1);
-  let n = 0;
-  while (active(day)) {
-    n++;
-    day = addDays(day, -1);
+export const isActive = (d?: DayLog) =>
+  !!d && (d.newPages.length > 0 || d.reviewed.length > 0 || !!d.halfPage || !!d.passages);
+
+export interface StreakInfo {
+  days: number;
+  /** missed days that were forgiven (at most one in any seven) */
+  rests: string[];
+  /** whole days since the last activity; null when there was never any */
+  away: number | null;
+}
+
+/**
+ * Consecutive active days ending today or yesterday. One missed day a week is a
+ * rest day: it isn't counted, but it doesn't put the lantern out either.
+ */
+export function streakInfo(log: Record<string, DayLog>, today: string): StreakInfo {
+  const on = (k: string) => isActive(log[k]);
+  const rests: string[] = [];
+  let day = on(today) ? today : addDays(today, -1);
+  let days = 0;
+  for (;;) {
+    if (on(day)) {
+      days++;
+      day = addDays(day, -1);
+      continue;
+    }
+    const before = addDays(day, -1);
+    const last = rests.at(-1);
+    if (!on(before) || (last && daysBetween(day, last) < 7)) break;
+    rests.push(day);
+    day = before;
   }
-  return n;
+  const lastActive = Object.keys(log).filter((k) => k <= today && on(k)).sort().at(-1);
+  return { days, rests, away: lastActive ? daysBetween(lastActive, today) : null };
+}
+
+/** The day the last page would be memorized at a steady daily amount. */
+export function khatmDay(memorized: number, dailyNew: number, today: string): string {
+  return addDays(today, Math.ceil(Math.max(0, TOTAL_PAGES - memorized) / dailyNew));
+}
+
+/** Pages memorized before using the app: held, but due for a check spread over the coming days. */
+export function importedPages(list: number[], today: string): Record<number, PageState> {
+  const at = addDays(today, -30);
+  return Object.fromEntries(
+    list.map((p, i) => [
+      p,
+      { strength: 2, memorizedAt: at, lastReviewed: at, nextDue: addDays(today, 1 + Math.floor(i / 5)), reviews: 0 },
+    ]),
+  );
 }
 
 /* ---------- helpers ---------- */

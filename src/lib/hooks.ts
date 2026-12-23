@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { loadQuran, type Quran } from './quran';
-import { dailyPlan, dateKey, pageOrder, streak } from './scheduler';
+import { juzPages, loadQuran, type Quran } from './quran';
+import { dailyPlan, dateKey, pageOrder, streakInfo } from './scheduler';
 import { useStore } from '../store/store';
 
 export function useQuran() {
@@ -55,8 +55,19 @@ export function usePlan(quran: Quran | null) {
       log: log[today],
       prevHalf: pendingHalf ?? undefined,
     });
-    return { plan, today, streak: streak(log, today), order };
+    return { plan, today, streak: streakInfo(log, today), order };
   }, [pages, order, dailyNew, today, log, pendingHalf]);
+}
+
+/** A juz as a wall: its pages in the order they're memorized, so it fills from the floor up. */
+export function useJuzTiles(juz: number, order: number[]) {
+  const pages = useStore((s) => s.pages);
+  return useMemo(() => {
+    const rank = new Map(order.map((p, i) => [p, i]));
+    return juzPages(juz)
+      .sort((a, b) => (rank.get(a) ?? a) - (rank.get(b) ?? b))
+      .map((page) => ({ page, state: pages[page] }));
+  }, [juz, order, pages]);
 }
 
 export function useThemeEffect() {
@@ -77,15 +88,21 @@ export function useThemeEffect() {
 }
 
 export function hijriToday() {
+  return hijri(new Date(), { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function hijri(d: Date, opts: Intl.DateTimeFormatOptions) {
   try {
-    return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    }).format(new Date());
+    return new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura', opts).format(d);
   } catch {
     return '';
   }
+}
+
+/** «رجب ١٤٥٠ هـ» for a date key. */
+export function hijriMonth(key: string) {
+  const [y, m, d] = key.split('-').map(Number);
+  return hijri(new Date(y, m - 1, d), { month: 'long', year: 'numeric' });
 }
 
 export function weekdayToday() {

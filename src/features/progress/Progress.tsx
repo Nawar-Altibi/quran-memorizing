@@ -1,9 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
 import { useStore, type Settings } from '../../store/store';
-import { useToday } from '../../lib/hooks';
-import { ar, daysCount, juzPages, pagesCount, RECITERS, TOTAL_PAGES } from '../../lib/quran';
-import { addDays, type DayLog } from '../../lib/scheduler';
+import { hijriMonth, useQuran, useToday } from '../../lib/hooks';
+import { ar, countOf, juzPages, pagesCount, pagesObj, RECITERS, TOTAL_PAGES } from '../../lib/quran';
+import { lettersOnPages } from '../../lib/passages';
+import { addDays, isActive, khatmDay, type DayLog } from '../../lib/scheduler';
 import { download, parse } from '../../lib/backup';
+import { downloadReminder } from '../../lib/reminder';
+import { JuzPicker } from '../../components/JuzPicker';
+import { Sheet } from '../../components/Sheet';
+import { ANCHORS } from '../onboarding/Onboarding';
+import { AnimatePresence } from 'motion/react';
 import { CrescentIcon, InkwellIcon, SunIcon } from '../../icons/icons';
 import './progress.css';
 
@@ -13,7 +19,13 @@ export function Progress() {
   const today = useToday();
 
   const total = Object.keys(pages).length;
-  const activeDays = Object.values(log).filter((d) => d.newPages.length || d.reviewed.length || d.halfPage).length;
+  const { quran } = useQuran();
+  const dailyNew = useStore((s) => s.settings.dailyNew);
+  const activeDays = Object.values(log).filter(isActive).length;
+  const letters = useMemo(
+    () => (quran ? lettersOnPages(quran, Object.values(log).flatMap((d) => [...d.newPages, ...d.reviewed])) : 0),
+    [quran, log],
+  );
   const reviews = Object.values(pages).reduce((n, p) => n + p.reviews, 0);
   const juzFill = useMemo(
     () => Array.from({ length: 30 }, (_, i) => juzPages(i + 1)).map((ps) => ps.filter((p) => pages[p]).length / ps.length),
@@ -31,7 +43,9 @@ export function Progress() {
           <p className="progress__lede">
             {total === 0
               ? 'لم تبدأ بعد. أول صفحة تحفظها ستضيء أول قطعة في هذه الشمسة.'
-              : `حفظت ${pagesCount(total)} خلال ${daysCount(activeDays)} من العمل، وراجعت ${reviews === 0 ? 'لا شيء بعد' : `${ar(reviews)} مرة`}.`}
+              : total === TOTAL_PAGES
+                ? 'المصحف كلّه في صدرك، ما شاء الله.'
+                : `في صدرك ${pagesCount(total)}. على مقدارك الحالي تختم في ${hijriMonth(khatmDay(total, dailyNew, today))} بإذن الله.`}
           </p>
           <dl className="facts">
             <div>
@@ -39,12 +53,19 @@ export function Progress() {
               <dd>{ar(fullJuz)}</dd>
             </div>
             <div>
-              <dt>الباقي</dt>
-              <dd>
-                {ar(TOTAL_PAGES - total)} <small>صفحة</small>
-              </dd>
+              <dt>أيام مع القرآن</dt>
+              <dd>{ar(activeDays)}</dd>
+            </div>
+            <div>
+              <dt>مرات المراجعة</dt>
+              <dd>{ar(reviews)}</dd>
             </div>
           </dl>
+          {letters > 0 && (
+            <p className="progress__letters muted">
+              مرّ على لسانك نحو {countOf(letters, 'حرف واحد', 'حرفين', 'أحرف', 'حرفًا')} من كتاب الله.
+            </p>
+          )}
         </div>
       </section>
 
@@ -105,7 +126,7 @@ function Calendar({ log, today }: { log: Record<string, DayLog>; today: string }
   const level = (k: string) => {
     const d = log[k];
     if (!d) return 0;
-    const n = d.newPages.length * 2 + d.reviewed.length + (d.halfPage ? 1 : 0);
+    const n = d.newPages.length * 2 + d.reviewed.length + (d.halfPage || (d.passages && !d.newPages.length) ? 1 : 0);
     return n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : 3;
   };
   return (
@@ -131,11 +152,12 @@ function Calendar({ log, today }: { log: Record<string, DayLog>; today: string }
 }
 
 function describeDay(d?: DayLog) {
-  if (!d || (!d.newPages.length && !d.reviewed.length && !d.halfPage)) return 'لا نشاط';
+  if (!d || !isActive(d)) return 'لا نشاط';
   const parts = [];
-  if (d.newPages.length) parts.push(`حفظ ${pagesCount(d.newPages.length)}`);
+  if (d.newPages.length) parts.push(`حفظ ${pagesObj(d.newPages.length)}`);
   if (d.halfPage) parts.push('نصف صفحة');
-  if (d.reviewed.length) parts.push(`مراجعة ${pagesCount(d.reviewed.length)}`);
+  if (d.passages && !d.newPages.length) parts.push(`حفظ ${countOf(d.passages, 'مقطع واحد', 'مقطعين', 'مقاطع', 'مقطعًا')}`);
+  if (d.reviewed.length) parts.push(`مراجعة ${pagesObj(d.reviewed.length)}`);
   return parts.join('، ');
 }
 
@@ -149,10 +171,12 @@ function SettingsPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [time, setTime] = useState('05:30');
+  const [picking, setPicking] = useState(false);
 
   const exportNow = () => {
-    const { settings, pages, log, pendingHalf, seenStories } = useStore.getState();
-    download({ settings, pages, log, pendingHalf, seenStories });
+    const { settings, pages, log, pendingHalf, seenStories, readTales } = useStore.getState();
+    download({ settings, pages, log, pendingHalf, seenStories, readTales });
     setMsg({ ok: true, text: 'حُفظت النسخة في مجلد التنزيلات. احتفظ بها في مكان آمن.' });
   };
 
@@ -237,6 +261,42 @@ function SettingsPanel() {
         />
       </Row>
 
+      <Row label="نيّتك">
+        <input
+          className="settings__text settings__text--wide"
+          value={settings.intention}
+          maxLength={80}
+          onChange={(e) => update({ intention: e.target.value })}
+          placeholder="لماذا تحفظ القرآن؟"
+          aria-label="نيّتك"
+        />
+      </Row>
+
+      <Row label="وقت الورد">
+        <select className="settings__select" value={settings.anchor} onChange={(e) => update({ anchor: e.target.value })} aria-label="وقت الورد">
+          <option value="">غير محدد</option>
+          {ANCHORS.map((t) => (
+            <option key={t}>{t}</option>
+          ))}
+        </select>
+      </Row>
+
+      <Row label="تذكير يومي">
+        <input className="settings__num" type="time" value={time} onChange={(e) => setTime(e.target.value || '05:30')} aria-label="ساعة التذكير" />
+        <button className="btn btn--quiet" onClick={() => downloadReminder(time)}>
+          أضفه إلى تقويمك
+        </button>
+        <small className="muted settings__note">ينزل ملف تقويم، افتحه ليذكّرك هاتفك كل يوم في هذه الساعة.</small>
+      </Row>
+
+      <Row label="محفوظ سابق">
+        <button className="btn btn--quiet" onClick={() => setPicking(true)}>
+          أضف أجزاء تحفظها
+        </button>
+      </Row>
+
+      <AnimatePresence>{picking && <ImportSheet onClose={() => setPicking(false)} />}</AnimatePresence>
+
       <div className="backup">
         <span className="backup__icon">
           <InkwellIcon size={28} />
@@ -291,6 +351,36 @@ function SettingsPanel() {
         )}
       </div>
     </section>
+  );
+}
+
+function ImportSheet({ onClose }: { onClose: () => void }) {
+  const pages = useStore((s) => s.pages);
+  const importPages = useStore((s) => s.importPages);
+  const [picked, setPicked] = useState<number[]>([]);
+  const held = useMemo(
+    () => Array.from({ length: 30 }, (_, i) => i + 1).filter((j) => juzPages(j).every((p) => pages[p])),
+    [pages],
+  );
+  const adding = picked.flatMap(juzPages).filter((p) => !pages[p]).length;
+  return (
+    <Sheet label="أضف أجزاء تحفظها" onClose={onClose}>
+      <h2 className="display sheet__title">أجزاء تحفظها من قبل</h2>
+      <p className="muted" style={{ textAlign: 'center' }}>
+        تُضاف إلى رِواقك، وتوزَّع مراجعتها على الأيام القادمة.
+      </p>
+      <JuzPicker value={picked} onChange={setPicked} held={held} />
+      <button
+        className="btn btn--primary btn--big"
+        disabled={!adding}
+        onClick={() => {
+          importPages(picked.flatMap(juzPages));
+          onClose();
+        }}
+      >
+        {adding ? `أضف ${pagesObj(adding)}` : 'اختر جزءًا'}
+      </button>
+    </Sheet>
   );
 }
 

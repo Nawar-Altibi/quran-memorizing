@@ -6,7 +6,7 @@
 
 ### A Quran memorization tracker, page by page
 
-Your daily *wird* of the Quran: memorize a page, review it on schedule, and watch your mosaic of pages fill in.
+Your daily *wird* of the Quran: memorize a page, review it on schedule, and build your *riwaq*, an arcade of thirty arches, one star at a time.
 
 [![Live demo](https://img.shields.io/badge/Live-Demo-0E5E5A?style=for-the-badge)](https://nawar-altibi.github.io/quran-memorizing/)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
@@ -24,10 +24,12 @@ Your daily *wird* of the Quran: memorize a page, review it on schedule, and watc
 |---|---|
 | 🗓️ **Daily plan** | A "Today" screen with new pages to memorize and pages due for review. |
 | 🔁 **Spaced repetition** | Reviews at 1, 3, 7, 14, 30 and 60-day intervals, split into near and far review so the load stays manageable. |
-| 🧩 **Mosaic view** | All 604 Mushaf pages as tiles, so you can see your progress at a glance. |
+| 🧭 **Guided memorizing** | Each page is split into short passages: listen, fill the gaps, recite, then join them together. |
+| 🕌 **Riwaq view** | Every memorized page is a zellige star, and every juz is an arch. Its stones colour in as you go. |
+| 🏮 **Gentle streaks** | A lantern for each day, one rest day a week, and a soft return after time away. No points, no guilt. |
 | 📖 **Mushaf reader** | Uthmani text by page, with juz and surah metadata. |
 | 🎧 **Recitation** | Verse-by-verse audio from [EveryAyah](https://everyayah.com), with a choice of reciters. Played audio is cached for offline use. |
-| 📚 **Stories and notes** | Daily stories, prophet stories and short surah notes, each with a source. |
+| 📚 **Tales and notes** | Fourteen illustrated tales of the people of the Quran, each from a cited hadith, that open as you memorize. Plus daily stories, prophet stories and short surah notes. |
 | 📊 **Progress** | Streaks, daily logs and rating history (*itqan* / good / weak). |
 | 💾 **Backup** | Export and import your data. Everything is stored locally on your device. |
 | 📱 **Installable PWA** | Works offline and installs on phone or desktop. Arabic-first, RTL. |
@@ -56,10 +58,10 @@ npm run dev
 ```
 src/
 ├─ app/          App shell, routing, layout
-├─ features/     memorize · mosaic · onboarding · progress · stories · today
-├─ components/   Shared UI (Tile)
-├─ content/      Surah notes, prophet stories, daily content
-├─ lib/          Scheduler, Quran data, audio, backup, hooks
+├─ features/     memorize · onboarding · progress · riwaq · stories · today
+├─ components/   Shared UI (Arch, Sheet, JuzPicker, Tile)
+├─ content/      Tales, surah notes, prophet stories, daily content
+├─ lib/          Scheduler, passages, sky, Quran data, audio, backup, hooks
 └─ store/        Zustand state (persisted locally)
 scripts/         Quran data fetcher
 public/data/     Bundled Quran text

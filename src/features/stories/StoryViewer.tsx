@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { CloseIcon } from '../../icons/icons';
@@ -44,20 +44,33 @@ export function StoryBar({ stories, seen, onSeen }: { stories: Story[]; seen: st
   );
 }
 
-function StoryViewer({
+export function StoryViewer({
   stories,
   start,
+  auto = true,
+  backdrop,
   onSeen,
   onClose,
 }: {
   stories: Story[];
   start: number;
+  /** advance on a timer; off for tales, which are read at the reader's pace */
+  auto?: boolean;
+  /** full-bleed scene behind the text, given how far through we are (0 to 1) */
+  backdrop?: (progress: number) => ReactNode;
   onSeen: (id: string) => void;
   onClose: () => void;
 }) {
   const [i, setI] = useState(start);
   const [paused, setPaused] = useState(false);
   const story = stories[i];
+  const root = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    root.current?.focus({ preventScroll: true });
+    return () => before?.focus?.({ preventScroll: true });
+  }, []);
 
   const next = useCallback(() => (i + 1 < stories.length ? setI(i + 1) : onClose()), [i, stories.length, onClose]);
   const prev = useCallback(() => setI(Math.max(0, i - 1)), [i]);
@@ -67,10 +80,10 @@ function StoryViewer({
   }, [story.id, onSeen]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !auto) return;
     const t = setTimeout(next, DURATION);
     return () => clearTimeout(t);
-  }, [i, paused, next]);
+  }, [i, paused, auto, next]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -88,20 +101,23 @@ function StoryViewer({
 
   return (
     <motion.div
-      className={`story story--${story.tone}`}
+      ref={root}
+      tabIndex={-1}
+      className={`story story--${story.tone} ${backdrop ? 'has-scene' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label={story.ring}
       initial={{ opacity: 0, scale: 0.94 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.22 }}
+      animate={{ opacity: 1, scale: 1, pointerEvents: 'auto' }}
+      exit={{ opacity: 0, scale: 0.96, pointerEvents: 'none' }}
+      transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
     >
+      {backdrop?.(stories.length > 1 ? i / (stories.length - 1) : 1)}
       <div className="story__bars">
         {stories.map((s, k) => (
           <span key={s.id} className="story__bar">
             <span
-              className={`story__fill ${k < i ? 'is-done' : ''} ${k === i ? 'is-now' : ''}`}
+              className={`story__fill ${k < i || (!auto && k === i) ? 'is-done' : ''} ${auto && k === i ? 'is-now' : ''}`}
               style={k === i ? { animationDuration: `${DURATION}ms`, animationPlayState: paused ? 'paused' : 'running' } : undefined}
             />
           </span>
@@ -115,27 +131,28 @@ function StoryViewer({
         </button>
       </header>
 
-      {/* tap zones: right half = previous, left half = next (RTL) */}
+      {/* tap zones: right half = previous, left half = next (RTL).
+          A tap must not leave focus on a zone, or the next arrow key rings half the screen. */}
       <div
         className="story__stage"
+        onMouseDown={(e) => e.preventDefault()}
         onPointerDown={() => setPaused(true)}
         onPointerUp={() => setPaused(false)}
         onPointerLeave={() => setPaused(false)}
       >
         <button className="story__zone story__zone--prev" onClick={prev} aria-label="السابقة" />
         <button className="story__zone story__zone--next" onClick={next} aria-label="التالية" />
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={story.id}
-            className="story__body"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            {story.body}
-          </motion.div>
-        </AnimatePresence>
+        <motion.div
+          key={story.id}
+          className="story__body"
+          aria-live="polite"
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.3 }}
+        >
+          {story.body}
+        </motion.div>
+        {!auto && i === 0 && <p className="story__tap">انقر على يسار الشاشة لتكمل</p>}
       </div>
 
       {story.action && (

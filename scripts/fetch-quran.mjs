@@ -14,10 +14,13 @@ async function get(path) {
   }
 }
 
+// spellings the API gets wrong or gives in an inflected form
+const NAMES = { 14: 'إبراهيم', 34: 'سبأ', 76: 'الإنسان', 78: 'النبأ', 82: 'الانفطار', 84: 'الانشقاق' };
+
 const { chapters } = await get('/chapters?language=ar');
 const surahs = chapters.map((c) => ({
   id: c.id,
-  name: c.name_arabic,
+  name: NAMES[c.id] ?? c.name_arabic,
   latin: c.name_simple,
   place: c.revelation_place === 'makkah' ? 'مكية' : 'مدنية',
   ayahs: c.verses_count,

@@ -1,5 +1,5 @@
 import type { NavigateFunction } from 'react-router-dom';
-import { ar, daysCount, pagesCount, type Quran } from '../../lib/quran';
+import { ar, daysObj, pagesObj, type Quran } from '../../lib/quran';
 import { addDays, type DailyPlan, type DayLog, type PageState } from '../../lib/scheduler';
 import { DAILY_AYAT, HADITH, dayIndex } from '../../content/daily';
 import { SURAH_NOTES, noteFor } from '../../content/surah-notes';
@@ -66,8 +66,8 @@ export function buildStories(args: {
               newCount > 0 &&
                 (plan.half
                   ? `حفظ ${plan.half === 'first' ? 'النصف الأول' : 'النصف الثاني'} من صفحة جديدة`
-                  : `حفظ ${pagesCount(newCount)}`),
-              reviewCount > 0 && `مراجعة ${pagesCount(reviewCount)}`,
+                  : `حفظ ${pagesObj(newCount)}`),
+              reviewCount > 0 && `مراجعة ${pagesObj(reviewCount)}`,
             ]
               .filter(Boolean)
               .join('، و')}
@@ -76,7 +76,7 @@ export function buildStories(args: {
           <p className="story__ref">أحبّ الأعمال إلى الله أدومها وإن قلّ.</p>
         </>
       ),
-      action: { label: 'ابدأ الآن', onClick: () => navigate(`/page/${first}`) },
+      action: { label: 'ابدأ الآن', onClick: () => navigate(`/page/${first}?mode=${plan.newPages.length ? 'new' : 'review'}`) },
     });
   }
 
@@ -88,7 +88,7 @@ export function buildStories(args: {
     const yRev = yesterday?.reviewed.length ?? 0;
     stories.push({
       id: `${today}-progress-${total}`,
-      ring: 'إنجازك',
+      ring: 'محفوظك',
       tone: 'saffron',
       icon: <LanternIcon size={26} lit={streak > 0} />,
       body: (
@@ -96,19 +96,19 @@ export function buildStories(args: {
           <p className="story__big">{ar(total)}</p>
           <p className="story__text">
             {total >= 3 && total <= 10 ? 'صفحات' : 'صفحة'} من ٦٠٤ في صدرك
-            {streak > 1 && `، وفانوسك مضيء منذ ${daysCount(streak)}`}.
+            {streak > 1 && `، وقنديلك مضيء منذ ${daysObj(streak)}`}.
           </p>
           {(yNew > 0 || yRev > 0) && (
             <p className="story__ref">
               أمس:{' '}
-              {[yNew > 0 && `حفظت ${pagesCount(yNew)}`, yRev > 0 && `راجعت ${pagesCount(yRev)}`]
+              {[yNew > 0 && `حفظت ${pagesObj(yNew)}`, yRev > 0 && `راجعت ${pagesObj(yRev)}`]
                 .filter(Boolean)
                 .join(' و')}
             </p>
           )}
         </>
       ),
-      action: { label: 'شاهد الفسيفساء', onClick: () => navigate('/mosaic') },
+      action: { label: 'شاهد رِواقك', onClick: () => navigate('/riwaq') },
     });
   }
 
@@ -139,7 +139,7 @@ export function buildStories(args: {
     icon: <PalmIcon size={26} />,
     body: (
       <>
-        <p className="story__title">{p.name} عليه السلام</p>
+        <p className="story__title">{p.id === 'muhammad' ? p.name : `${p.name} عليه السلام`}</p>
         <p className="story__text">{p.story}</p>
       </>
     ),

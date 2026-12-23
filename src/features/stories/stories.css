@@ -1,9 +1,16 @@
-/* ---------- rings ---------- */
+/* ---------- niches ---------- */
+:root {
+  --n-glaze: #0e5e5a;
+  --n-lapis: #24407f;
+  --n-saffron: #7a5414;
+  --n-rose: #7c3c35;
+}
+
 .ring-bar {
   display: flex;
   gap: 14px;
   overflow-x: auto;
-  padding: 4px 2px 10px;
+  padding-block: 6px 10px;
   margin-inline: -18px;
   padding-inline: 18px;
   scrollbar-width: none;
@@ -17,36 +24,37 @@
   flex: none;
   display: grid;
   justify-items: center;
-  gap: 6px;
-  width: 70px;
+  gap: 8px;
+  width: 68px;
 }
 
+/* a niche in the wall: lit while there's something new in it */
 .ring__circle {
-  --c: var(--glaze);
+  --c: var(--n-glaze);
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  color: var(--c);
-  background: var(--paper);
-  /* dashed ring, like a mosaic border, solid once seen */
-  box-shadow: 0 0 0 2.5px var(--plaster), 0 0 0 5px var(--c);
-  transition: box-shadow 0.3s, transform 0.2s var(--ease);
+  width: 60px;
+  height: 76px;
+  border-radius: 30px 30px 8px 8px / 38px 38px 8px 8px;
+  color: #fff;
+  background: var(--c);
+  box-shadow: 0 0 0 3px var(--plaster), 0 0 0 5px var(--saffron);
+  transition: box-shadow 0.3s, transform 0.16s var(--ease), background-color 0.3s;
 }
 
 .ring:active .ring__circle {
-  transform: scale(0.94);
+  transform: scale(0.95);
 }
 
 .ring.is-seen .ring__circle {
-  box-shadow: 0 0 0 2.5px var(--plaster), 0 0 0 4px var(--line);
+  background: var(--wash);
   color: var(--ink-soft);
+  box-shadow: 0 0 0 3px var(--plaster), 0 0 0 4px var(--stone);
 }
 
-.ring--lapis .ring__circle { --c: var(--lapis); }
-.ring--saffron .ring__circle { --c: var(--saffron); }
-.ring--rose .ring__circle { --c: var(--rose); }
+.ring--lapis .ring__circle { --c: var(--n-lapis); }
+.ring--saffron .ring__circle { --c: var(--n-saffron); }
+.ring--rose .ring__circle { --c: var(--n-rose); }
 
 .ring__label {
   font-size: var(--t-xs);
@@ -58,6 +66,10 @@
 }
 
 /* ---------- viewer ---------- */
+.story:focus {
+  outline: none;
+}
+
 .story {
   --bg: #0e5e5a;
   position: fixed;
@@ -160,11 +172,45 @@
 .story__zone--prev { inset-inline-start: 0; }
 .story__zone--next { inset-inline-end: 0; }
 
+/* Tab focus: a small arrow at the edge instead of a ring around half the screen */
+.story__zone:focus-visible {
+  outline: none;
+}
+
+.story__zone:focus-visible::before,
+.story__zone:focus-visible::after {
+  content: '';
+  position: absolute;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.story__zone:focus-visible::before {
+  background: #fff;
+}
+
+.story__zone:focus-visible::after {
+  clip-path: polygon(38% 28%, 45% 21%, 72% 50%, 45% 79%, 38% 72%, 58% 50%);
+  border-radius: 0;
+  background: #0d2b3e;
+}
+
+.story__zone--prev:focus-visible::before,
+.story__zone--prev:focus-visible::after { right: 0; }
+
+.story__zone--next:focus-visible::before,
+.story__zone--next:focus-visible::after { left: 0; }
+
+.story__zone--next:focus-visible::after { transform: scaleX(-1); }
+
 .story__body {
   position: relative;
   text-align: center;
   padding-inline: 6px;
   pointer-events: none;
+  text-wrap: pretty;
 }
 
 .story__ayah {
@@ -209,4 +255,134 @@
   background: #f5f6f3;
   color: #18222b;
   min-width: 200px;
+}
+
+/* ---------- telling a tale ---------- */
+.story__beat {
+  font-size: clamp(1.25rem, 5.4vw, 1.5rem);
+  line-height: 1.95;
+  max-width: 28ch;
+  margin-inline: auto;
+}
+
+.story__you {
+  font-family: var(--f-display);
+  font-size: var(--t-xl);
+  margin-bottom: 12px;
+}
+
+.story__tap {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 6px;
+  text-align: center;
+  font-size: var(--t-sm);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.has-scene {
+  overflow: hidden;
+  background-image: none;
+}
+
+.has-scene > :not(.scene) {
+  position: relative;
+  z-index: 1;
+}
+
+.has-scene .story__stage {
+  align-items: start;
+}
+
+.has-scene .story__body {
+  padding-top: clamp(24px, 7vh, 64px);
+}
+
+.has-scene .story__title {
+  font-size: clamp(2.1rem, 10vw, 2.7rem);
+  line-height: 1.45;
+}
+
+.has-scene .story__tap {
+  top: 40%;
+  bottom: auto;
+  opacity: 1;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+
+.scene__land {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 50%;
+  overflow: visible;
+}
+
+/* walking closer: what is near grows faster than what is far */
+.scene__orb,
+.scene__far,
+.scene__place,
+.scene__near,
+.scene__glow,
+.scene .motif-lamps {
+  transition: transform 1.2s var(--ease), opacity 1.2s;
+}
+
+.scene__orb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 52px;
+  height: 52px;
+  overflow: visible;
+  transform: translate(calc((78 - var(--p) * 64) * 1cqw), calc((52 + var(--p) * 4) * 1cqh));
+}
+
+/* too short to hold both the words and the sky */
+@container (max-height: 600px) {
+  .scene__orb {
+    display: none;
+  }
+}
+
+.scene__far {
+  transform-origin: 195px 420px;
+  transform: scale(calc(1 + var(--p) * 0.08));
+}
+
+.scene__place {
+  transform-origin: 150px 352px;
+  transform: translate(45px, 34px) scale(calc(0.94 + var(--p) * 0.3));
+}
+
+.scene__near {
+  transform-origin: 195px 420px;
+  transform: scale(calc(1 + var(--p) * 0.35), calc(1 + var(--p) * 0.12));
+}
+
+.scene__glow {
+  opacity: calc(0.1 + var(--p) * 0.7);
+}
+
+/* the lamps over Usayd's house climb until they are out of sight */
+.scene .motif-lamps {
+  transform: translateY(calc(var(--p) * -60px));
+  opacity: calc(1 - var(--p) * var(--p));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene__orb,
+  .scene__far,
+  .scene__place,
+  .scene__near,
+  .scene__glow,
+  .scene .motif-lamps {
+    transition: none;
+  }
 }

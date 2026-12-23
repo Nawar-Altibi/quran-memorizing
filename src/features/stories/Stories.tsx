@@ -7,33 +7,39 @@ import { ar, type Quran } from '../../lib/quran';
 import { SURAH_NOTES } from '../../content/surah-notes';
 import { PROPHETS } from '../../content/prophets';
 import { ayahText } from './dailyStories';
+import { Tales } from './Tales';
 import './stories-page.css';
 
-type Tab = 'surahs' | 'prophets';
+type Tab = 'tales' | 'prophets' | 'surahs';
+const TABS: [Tab, string][] = [
+  ['tales', 'أهل القرآن'],
+  ['prophets', 'الأنبياء'],
+  ['surahs', 'السور'],
+];
 
 export function Stories() {
   const { quran } = useQuran();
   const [params, setParams] = useSearchParams();
   const focusSurah = Number(params.get('surah')) || null;
   const focusProphet = params.get('prophet');
-  const tab: Tab = (params.get('tab') as Tab) ?? (focusProphet ? 'prophets' : 'surahs');
+  const tab: Tab = (params.get('tab') as Tab) ?? (focusProphet ? 'prophets' : focusSurah ? 'surahs' : 'tales');
 
   return (
     <div className="page stories">
       <header className="stories__head">
-        <h1 className="display">القصص</h1>
-        <p className="muted">وقفات قصيرة تعين على فهم ما تحفظ. للتوسع ارجع إلى تفسير موثوق كتفسير ابن كثير أو السعدي.</p>
+        <h1 className="display">الحكايات</h1>
         <div className="tabs" role="tablist">
-          <button role="tab" aria-selected={tab === 'surahs'} onClick={() => setParams({ tab: 'surahs' })}>
-            مع السور
-          </button>
-          <button role="tab" aria-selected={tab === 'prophets'} onClick={() => setParams({ tab: 'prophets' })}>
-            قصص الأنبياء
-          </button>
+          {TABS.map(([id, label]) => (
+            <button key={id} role="tab" aria-selected={tab === id} onClick={() => setParams({ tab: id }, { replace: true })}>
+              {label}
+            </button>
+          ))}
         </div>
       </header>
 
-      {quran && (tab === 'surahs' ? <SurahNotes quran={quran} focus={focusSurah} /> : <Prophets quran={quran} focus={focusProphet} />)}
+      {tab === 'tales' && <Tales focus={params.get('tale')} />}
+      {quran && tab === 'surahs' && <SurahNotes quran={quran} focus={focusSurah} />}
+      {quran && tab === 'prophets' && <Prophets quran={quran} focus={focusProphet} />}
     </div>
   );
 }
@@ -47,6 +53,7 @@ function SurahNotes({ quran, focus }: { quran: Quran; focus: number | null }) {
 
   return (
     <div className="notes">
+      <p className="stories__intro muted">وقفات قصيرة تعين على فهم ما تحفظ. للتوسع ارجع إلى تفسير موثوق كتفسير ابن كثير أو السعدي.</p>
       {SURAH_NOTES.map((n) => {
         const s = quran.surahs[n.surah - 1];
         const mine = (() => {

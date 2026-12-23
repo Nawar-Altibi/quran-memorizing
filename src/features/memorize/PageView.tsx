@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { useStore } from '../../store/store';
-import { useQuran, useToday } from '../../lib/hooks';
+import { usePlan, useQuran, useToday } from '../../lib/hooks';
 import { useRecitation } from '../../lib/audio';
-import { ar, juzOf, surahsOnPage, TOTAL_PAGES, type Ayah, type Quran } from '../../lib/quran';
+import { ar, juzOf, surahsOnPage, TOTAL_PAGES } from '../../lib/quran';
 import { RATING_LABEL, type Rating } from '../../lib/scheduler';
+import { Sheet } from '../../components/Sheet';
 import { Tile } from '../../components/Tile';
+import { Guide } from './Guide';
+import { PageText } from './PageText';
 import { BackIcon, NextPageIcon, PauseIcon, PlayIcon, RepeatIcon, VeilIcon } from '../../icons/icons';
 import './memorize.css';
 
@@ -17,10 +20,11 @@ const REPEATS = [1, 3, 5, 10];
 export function PageView() {
   const { n } = useParams();
   const page = Math.min(TOTAL_PAGES, Math.max(1, Number(n) || 1));
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const today = useToday();
   const { quran, error } = useQuran();
+  const { plan } = usePlan(quran);
 
   const state = useStore((s) => s.pages[page]);
   const settings = useStore((s) => s.settings);
@@ -32,8 +36,10 @@ export function PageView() {
   const mode: 'new' | 'review' = (params.get('mode') as 'new' | 'review') ?? (state ? 'review' : 'new');
   const ayahs = useMemo(() => quran?.pages[page] ?? [], [quran, page]);
 
-  const [veil, setVeil] = useState<Veil>('off');
-  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  // opened from the plan, a new page starts guided and a review starts from memory
+  const guided = params.get('mode') === 'new' && !state && params.get('view') !== 'page';
+  const [veil, setVeil] = useState<Veil>(params.get('mode') === 'review' ? 'starts' : 'off');
+  const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [loop, setLoop] = useState(false);
   const [sheet, setSheet] = useState(false);
   const rec = useRecitation(ayahs, settings.reciter, settings.repeat, loop);
@@ -46,19 +52,36 @@ export function PageView() {
   const half = settings.dailyNew < 1 && mode === 'new' && !state;
   const isSecondHalf = half && pendingHalf === page && !halfDoneToday;
 
+  const due = [...plan.near, ...plan.far];
+  const inPlan = due.includes(page);
+
   const finish = (rating: Rating) => {
     rec.stop();
-    if (mode === 'new' && !state) {
+    setSheet(false);
+    if (!state) {
       memorize(page, rating);
-      navigate('/mosaic');
-    } else {
-      review(page, rating);
-      navigate('/');
+      return navigate(`/done/${page}`, { replace: true });
     }
+    review(page, rating);
+    // straight to the next page of today's review; the day ends on its own screen
+    const rest = due.filter((p) => p !== page);
+    if (inPlan && rest.length) navigate(`/page/${rest[0]}?mode=review`, { replace: true });
+    else if (inPlan && !plan.newPages.length) navigate('/done', { replace: true });
+    else navigate('/', { replace: true });
+  };
+
+  const askOrStoreHalf = () => {
+    if (half && !isSecondHalf) {
+      memorizeHalf(page);
+      useStore.getState().setGuide(null);
+      navigate('/done', { replace: true });
+    } else setSheet(true);
   };
 
   const go = (p: number) => navigate(`/page/${p}`, { replace: true });
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'));
+  const setView = (view: 'guide' | 'page') =>
+    setParams(view === 'page' ? { mode: 'new', view: 'page' } : { mode: 'new' }, { replace: true });
 
   return (
     <div className="mz" style={{ ['--q-scale' as string]: settings.fontScale }}>
@@ -72,7 +95,17 @@ export function PageView() {
             الصفحة {ar(page)}، الجزء {ar(juzOf(page))}
           </small>
         </div>
-        <div className="mz__pager">
+        {params.get('mode') === 'new' && !state && !halfDoneToday && (
+          <button className="mz__view" onClick={() => setView(guided ? 'page' : 'guide')}>
+            {guided ? 'الصفحة كاملة' : 'خطوة خطوة'}
+          </button>
+        )}
+        {inPlan && params.get('mode') === 'review' && (
+          <span className="mz__count">
+            {ar(plan.doneReview.length + 1)} من {ar(due.length + plan.doneReview.length)}
+          </span>
+        )}
+        <div className="mz__pager" hidden={params.has('mode')}>
           <button className="mz__icon-btn" disabled={page <= 1} onClick={() => go(page - 1)} aria-label="الصفحة السابقة">
             <BackIcon />
           </button>
@@ -82,21 +115,15 @@ export function PageView() {
         </div>
       </header>
 
+      {guided && !halfDoneToday ? (
+        quran ? (
+          <Guide key={page} quran={quran} page={page} half={half ? (isSecondHalf ? 'second' : 'first') : null} onFinish={askOrStoreHalf} />
+        ) : (
+          <main className="mz__sheet">{error ? <p className="mz__error">{error}</p> : <div className="mz__loading" />}</main>
+        )
+      ) : (
+        <>
       <div className="mz__tools">
-        <span className={`mz__mode mz__mode--${mode}`}>
-          <span className="mz__mode-tile">
-            <Tile state={state ? { strength: state.strength, due: false } : null} current={!state} />
-          </span>
-          {mode === 'new'
-            ? half
-              ? isSecondHalf
-                ? 'حفظ: النصف الثاني'
-                : 'حفظ: النصف الأول'
-              : state
-                ? 'محفوظة'
-                : 'حفظ جديد'
-            : `مراجعة، القوة ${ar(state?.strength ?? 0)} من ٥`}
-        </span>
         <div className="seg" role="radiogroup" aria-label="وضع التسميع">
           <VeilIcon size={18} className="seg__icon" />
           {(Object.keys(VEIL_LABEL) as Veil[]).map((v) => (
@@ -129,11 +156,11 @@ export function PageView() {
             quran={quran}
             ayahs={ayahs}
             current={rec.index}
-            veil={veil}
-            revealed={revealed}
+            hide={veil === 'off' ? 'none' : veil}
+            shown={revealed}
             onAyah={(i) => {
-              if (veil !== 'off' && !revealed.has(i)) {
-                setRevealed(new Set(revealed).add(i));
+              if (veil !== 'off' && !revealed.has(`${i}:*`)) {
+                setRevealed(new Set(revealed).add(`${i}:*`));
               } else {
                 rec.playFrom(i);
               }
@@ -190,21 +217,24 @@ export function PageView() {
         {half && !isSecondHalf && !halfDoneToday ? (
           <button
             className="btn btn--primary mz__done"
-            onClick={() => {
-              memorizeHalf(page);
-              navigate('/');
-            }}
+            onClick={askOrStoreHalf}
           >
             سجّل النصف الأول
           </button>
         ) : halfDoneToday && !state ? (
           <p className="mz__note muted">سجّلت النصف الأول اليوم. النصف الثاني ينتظرك غدًا.</p>
+        ) : !state && !params.has('mode') ? (
+          <button className="btn btn--primary mz__done" onClick={() => setView('guide')}>
+            احفظ هذه الصفحة خطوة خطوة
+          </button>
         ) : (
           <button className="btn btn--primary mz__done" onClick={() => setSheet(true)}>
-            {mode === 'new' && !state ? 'سجّل الحفظ' : 'سجّل المراجعة'}
+            {state ? 'سجّل المراجعة' : 'سجّل الحفظ'}
           </button>
         )}
       </footer>
+        </>
+      )}
 
       <AnimatePresence>
         {sheet && (
@@ -219,81 +249,6 @@ export function PageView() {
   );
 }
 
-function PageText({
-  quran,
-  ayahs,
-  current,
-  veil,
-  revealed,
-  onAyah,
-}: {
-  quran: Quran;
-  ayahs: Ayah[];
-  current: number | null;
-  veil: Veil;
-  revealed: Set<number>;
-  onAyah: (i: number) => void;
-}) {
-  // group consecutive ayahs by surah so each surah opening gets its header
-  const blocks: { surah: number; start: boolean; items: { a: Ayah; i: number }[] }[] = [];
-  ayahs.forEach((a, i) => {
-    const last = blocks.at(-1);
-    if (!last || last.surah !== a.surah) blocks.push({ surah: a.surah, start: a.ayah === 1, items: [] });
-    blocks.at(-1)!.items.push({ a, i });
-  });
-  const bismillah = quran.pages[1][0].text;
-
-  return (
-    <>
-      {blocks.map((b) => {
-        const s = quran.surahs[b.surah - 1];
-        return (
-          <section key={b.surah} className="mz__surah">
-            {b.start && (
-              <header className="surah-band">
-                <span className="surah-band__name display">سورة {s.name}</span>
-                <span className="surah-band__meta">
-                  {s.place}، آياتها {ar(s.ayahs)}
-                </span>
-              </header>
-            )}
-            {b.start && s.bismillah && <p className="mz__bismillah">{bismillah}</p>}
-            <p className="mz__text">
-              {b.items.map(({ a, i }) => {
-                const hidden = veil !== 'off' && !revealed.has(i);
-                const words = a.text.split(' ');
-                return (
-                  <span key={i}>
-                    <span
-                      role="button"
-                      tabIndex={0}
-                      className={`ayah ${current === i ? 'is-playing' : ''} ${hidden ? 'is-veiled' : ''}`}
-                      onClick={() => onAyah(i)}
-                      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onAyah(i))}
-                      aria-label={hidden ? `الآية ${ar(a.ayah)} مخفية، انقر لكشفها` : undefined}
-                    >
-                      {hidden && veil === 'starts' ? (
-                        <>
-                          {words[0]} <span className="veil">{words.slice(1).join(' ')}</span>
-                        </>
-                      ) : hidden ? (
-                        <span className="veil">{a.text}</span>
-                      ) : (
-                        a.text
-                      )}
-                    </span>
-                    <span className="ayah-end">{'۝' + ar(a.ayah)}</span>{' '}
-                  </span>
-                );
-              })}
-            </p>
-          </section>
-        );
-      })}
-    </>
-  );
-}
-
 const RATINGS: { r: Rating; note: string; strength: number }[] = [
   { r: 'itqan', note: 'سمّعتها بلا خطأ تقريبًا', strength: 3 },
   { r: 'good', note: 'أخطاء قليلة صحّحتها بنفسي', strength: 1 },
@@ -301,40 +256,22 @@ const RATINGS: { r: Rating; note: string; strength: number }[] = [
 ];
 
 function RatingSheet({ title, onPick, onClose }: { title: string; onPick: (r: Rating) => void; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
   return (
-    <motion.div className="scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div
-        className="sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        initial={{ y: '100%' }}
-        animate={{ y: 0 }}
-        exit={{ y: '100%' }}
-        transition={{ type: 'spring', stiffness: 380, damping: 36 }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <span className="sheet__grip" aria-hidden="true" />
-        <h2 className="display sheet__title">{title}</h2>
-        <div className="sheet__opts">
-          {RATINGS.map(({ r, note, strength }, k) => (
-            <button key={r} className={`rate rate--${r}`} onClick={() => onPick(r)} autoFocus={k === 0}>
-              <span className="rate__tile">
-                <Tile state={{ strength, due: r === 'weak' }} />
-              </span>
-              <span>
-                <strong>{RATING_LABEL[r]}</strong>
-                <small>{note}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-      </motion.div>
-    </motion.div>
+    <Sheet label={title} onClose={onClose}>
+      <h2 className="display sheet__title">{title}</h2>
+      <div className="sheet__opts">
+        {RATINGS.map(({ r, note, strength }) => (
+          <button key={r} className={`rate rate--${r}`} onClick={() => onPick(r)}>
+            <span className="rate__tile">
+              <Tile state={{ strength, due: r === 'weak' }} />
+            </span>
+            <span>
+              <strong>{RATING_LABEL[r]}</strong>
+              <small>{note}</small>
+            </span>
+          </button>
+        ))}
+      </div>
+    </Sheet>
   );
 }

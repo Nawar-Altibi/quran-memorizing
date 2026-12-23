@@ -1,44 +1,112 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore, type Settings } from '../../store/store';
-import { RECITERS, ar } from '../../lib/quran';
-import { STAR_POINTS } from '../../components/Tile';
+import { ar, juzPages, pagesObj } from '../../lib/quran';
+import { dateKey, khatmDay } from '../../lib/scheduler';
+import { hijriMonth } from '../../lib/hooks';
+import type { Period } from '../../lib/sky';
+import { Arch, type ArchTile } from '../../components/Arch';
+import { JuzPicker } from '../../components/JuzPicker';
 import { BackIcon } from '../../icons/icons';
 import './onboarding.css';
 
 type Option<T> = { value: T; title: string; note: string };
 
 const STARTS: Option<Settings['startMode']>[] = [
-  { value: 'backward', title: 'من جزء عمّ صعودًا', note: 'تبدأ بالناس والفلق والسور القصيرة، ثم تتجه نحو البقرة. الطريقة الأشيع للمبتدئين.' },
-  { value: 'forward', title: 'من الفاتحة والبقرة', note: 'ترتيب المصحف من أوله. يناسب من يريد البدء بالسور الطويلة.' },
-  { value: 'custom', title: 'من صفحة أختارها', note: 'لو كنت حافظًا جزءًا من قبل وتريد الإكمال من مكان معيّن.' },
+  { value: 'backward', title: 'من جزء عمّ صعودًا', note: 'سور قصيرة أولًا، ثم نحو البقرة. الأنسب لأغلب الناس.' },
+  { value: 'forward', title: 'من البقرة', note: 'على ترتيب المصحف من أوله.' },
+  { value: 'custom', title: 'من صفحة أختارها', note: 'لتكمل من حيث توقفت.' },
 ];
 
 const AMOUNTS: Option<number>[] = [
-  { value: 0.5, title: 'نصف صفحة', note: 'نحو ٧ أسطر يوميًا. صفحة كل يومين، ثابتة ومريحة.' },
-  { value: 1, title: 'صفحة واحدة', note: '١٥ سطرًا يوميًا. تختم الحفظ في أقل من سنتين بإذن الله.' },
-  { value: 2, title: 'صفحتان', note: 'لمن عنده وقت أطول ونَفَس طويل.' },
+  { value: 0.5, title: 'نصف صفحة', note: 'نحو سبعة أسطر. خفيفة وثابتة.' },
+  { value: 1, title: 'صفحة', note: 'خمسة عشر سطرًا، على ثلاثة أو أربعة مقاطع.' },
+  { value: 2, title: 'صفحتان', note: 'لمن عنده وقت أطول.' },
 ];
+
+export const INTENTIONS = [
+  'لأكون من أهل القرآن',
+  'ليكون القرآن رفيقي كل يوم',
+  'لأقرأ به في صلاتي',
+  'هديّة لأمّي وأبي',
+  'لأعلّمه أولادي',
+];
+
+export const ANCHORS = ['بعد الفجر', 'بعد الظهر', 'بعد العصر', 'بعد المغرب', 'بعد العشاء', 'قبل النوم'];
+
+// night turns to morning as you go through the steps
+const SKIES: Period[] = ['isha', 'fajr', 'duha', 'zuhr'];
 
 export function Onboarding() {
   const update = useStore((s) => s.updateSettings);
+  const importPages = useStore((s) => s.importPages);
   const [step, setStep] = useState(0);
-  const [draft, setDraft] = useState({ name: '', startMode: 'backward' as Settings['startMode'], startPage: 1, dailyNew: 1, reciter: RECITERS[0].id as string });
+  const [juz, setJuz] = useState<number[]>([]);
+  const [draft, setDraft] = useState({
+    name: '',
+    intention: '',
+    startMode: 'backward' as Settings['startMode'],
+    startPage: 1,
+    dailyNew: 1,
+    anchor: '',
+  });
   const set = (p: Partial<typeof draft>) => setDraft((d) => ({ ...d, ...p }));
 
-  const finish = () => update({ ...draft, onboarded: true });
+  const known = useMemo(() => juz.flatMap(juzPages), [juz]);
+  const finish = () => {
+    if (known.length) importPages(known);
+    update({ ...draft, name: draft.name.trim(), intention: draft.intention.trim(), onboarded: true });
+  };
+
+  // the arch fills a little with every step, before a single page is memorized
+  const tiles = useMemo<ArchTile[]>(
+    () =>
+      Array.from({ length: 20 }, (_, i) => ({
+        page: i,
+        state: i < step * 5 ? { strength: 1 + (i % 3), memorizedAt: '', lastReviewed: '', nextDue: '9', reviews: 0 } : null,
+      })),
+    [step],
+  );
 
   const steps = [
-    <section key="start" className="ob__step">
-      <h2 className="ob__q display">من وين حابب تبلّش؟</h2>
-      <label className="ob__name">
-        <span>اسمك (اختياري)</span>
-        <input value={draft.name} onChange={(e) => set({ name: e.target.value })} placeholder="ليناديك الموقع به" maxLength={30} />
+    <section key="hi" className="ob__step ob__step--hi">
+      <h1 className="ob__title display">وِرد</h1>
+      <p className="ob__lede">كل صفحة تحفظها نجمة، وكل جزء قوس. وحين تكتمل الأقواس الثلاثون، يكون المصحف كلّه في صدرك.</p>
+    </section>,
+
+    <section key="why" className="ob__step">
+      <h2 className="ob__q display">لماذا تريد أن تحفظ؟</h2>
+      <p className="muted">سنذكّرك بها حين يثقل عليك الطريق.</p>
+      <div className="chips" role="radiogroup" aria-label="النيّة">
+        {INTENTIONS.map((t) => (
+          <button key={t} role="radio" aria-checked={draft.intention === t} onClick={() => set({ intention: draft.intention === t ? '' : t })}>
+            {t}
+          </button>
+        ))}
+      </div>
+      <label className="field">
+        <span>أو اكتبها بكلماتك</span>
+        <input value={draft.intention} onChange={(e) => set({ intention: e.target.value })} maxLength={80} enterKeyHint="done" />
       </label>
+      <label className="field">
+        <span>بماذا نناديك؟ (اختياري)</span>
+        <input value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={30} enterKeyHint="done" autoComplete="given-name" />
+      </label>
+    </section>,
+
+    <section key="know" className="ob__step">
+      <h2 className="ob__q display">ماذا تحفظ الآن؟</h2>
+      <p className="muted">
+        {known.length
+          ? `سنضع ${pagesObj(known.length)} في رِواقك، ونوزّع مراجعتها على الأيام القادمة.`
+          : 'اختر الأجزاء التي تحفظها، أو تابع إن كنت تبدأ من الصفر.'}
+      </p>
+      <JuzPicker value={juz} onChange={setJuz} />
+      <h3 className="ob__sub">ومن أين تكمل؟</h3>
       <Choices options={STARTS} value={draft.startMode} onChange={(startMode) => set({ startMode })} name="start" />
       {draft.startMode === 'custom' && (
-        <label className="ob__name">
-          <span>رقم الصفحة (١–٦٠٤)</span>
+        <label className="field">
+          <span>رقم الصفحة، من ١ إلى ٦٠٤</span>
           <input
             type="number"
             inputMode="numeric"
@@ -50,83 +118,63 @@ export function Onboarding() {
         </label>
       )}
     </section>,
-    <section key="amount" className="ob__step">
-      <h2 className="ob__q display">كم بدك تحفظ كل يوم؟</h2>
-      <p className="muted">القليل الدائم خير من الكثير المنقطع. تقدر تغيّرها بعدين من «تقدّمي».</p>
+
+    <section key="much" className="ob__step">
+      <h2 className="ob__q display">كم تحفظ كل يوم؟</h2>
       <Choices options={AMOUNTS} value={draft.dailyNew} onChange={(dailyNew) => set({ dailyNew })} name="amount" />
-    </section>,
-    <section key="reciter" className="ob__step">
-      <h2 className="ob__q display">بصوت مين بتحب تسمع؟</h2>
-      <p className="muted">التكرار بالسماع يثبّت الحفظ. القارئ يُحمَّل آيةً آية ويُحفظ للاستماع بدون إنترنت.</p>
-      <Choices
-        options={RECITERS.map((r) => ({ value: r.id as string, title: r.name, note: r.note }))}
-        value={draft.reciter}
-        onChange={(reciter) => set({ reciter })}
-        name="reciter"
-      />
-    </section>,
-  ];
-
-  return (
-    <div className="ob">
-      <header className="ob__hero">
-        <svg className="ob__star" viewBox="-55 -55 110 110" aria-hidden="true">
-          <motion.polygon
-            points={STAR_POINTS}
-            fill="none"
-            stroke="var(--saffron)"
-            strokeWidth="2"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: 1 }}
-            transition={{ duration: 2.2, ease: 'easeInOut' }}
-          />
-          <motion.polygon
-            points={STAR_POINTS}
-            fill="var(--glaze)"
-            transform="scale(.72)"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.6, duration: 0.8 }}
-          />
-        </svg>
-        <h1 className="ob__title display">وِرد</h1>
-        <p className="ob__lede">كل صفحة تحفظها بلاطة. وبعد ستمئة وأربع بلاطات، يكتمل المصحف في صدرك.</p>
-      </header>
-
-      <div className="ob__dots" aria-label={`الخطوة ${ar(step + 1)} من ٣`}>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className={i <= step ? 'on' : ''} />
+      <p className="ob__khatm" aria-live="polite">
+        على هذا المقدار تختم في <strong>{hijriMonth(khatmDay(known.length, draft.dailyNew, dateKey()))}</strong> بإذن الله.
+      </p>
+      <h3 className="ob__sub">ومتى يكون وقتك مع القرآن؟</h3>
+      <p className="muted">اربطه بشيء تفعله كل يوم، فيسهل عليك أن تداوم.</p>
+      <div className="chips" role="radiogroup" aria-label="وقت الورد">
+        {ANCHORS.map((t) => (
+          <button key={t} role="radio" aria-checked={draft.anchor === t} onClick={() => set({ anchor: draft.anchor === t ? '' : t })}>
+            {t}
+          </button>
         ))}
       </div>
+    </section>,
+  ];
+  const last = steps.length - 1;
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={step}
-          initial={{ opacity: 0, x: -24 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 24 }}
-          transition={{ duration: 0.25 }}
-        >
-          {steps[step]}
-        </motion.div>
-      </AnimatePresence>
+  return (
+    <div className={`ob ${step === 0 ? 'ob--hi' : ''}`}>
+      <div className="ob__arch">
+        <Arch tiles={tiles} light={step / last} period={SKIES[step]} label={`الخطوة ${ar(step + 1)} من ${ar(steps.length)}`} />
+      </div>
 
-      <footer className="ob__actions">
-        {step > 0 && (
-          <button className="btn btn--quiet" onClick={() => setStep(step - 1)}>
-            <BackIcon size={18} /> رجوع
+      <div className="ob__body">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          >
+            {steps[step]}
+          </motion.div>
+        </AnimatePresence>
+
+        <footer className="ob__actions">
+          {step > 0 && (
+            <button className="btn btn--quiet" onClick={() => setStep(step - 1)}>
+              <BackIcon size={18} /> رجوع
+            </button>
+          )}
+          <button
+            className="btn btn--primary btn--big"
+            onClick={() => {
+              if (step === last) return finish();
+              setStep(step + 1);
+              window.scrollTo({ top: 0 });
+            }}
+          >
+            {step === 0 ? 'لنبدأ' : step === last ? 'بسم الله' : 'التالي'}
           </button>
-        )}
-        {step < 2 ? (
-          <button className="btn btn--primary" onClick={() => setStep(step + 1)}>
-            التالي
-          </button>
-        ) : (
-          <button className="btn btn--primary" onClick={finish}>
-            بسم الله، نبدأ
-          </button>
-        )}
-      </footer>
+        </footer>
+      </div>
     </div>
   );
 }

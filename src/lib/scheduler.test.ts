@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, afterMemorize, afterReview, dailyPlan, pageOrder, streak, type PageState } from './scheduler';
+import { addDays, afterMemorize, afterReview, dailyPlan, importedPages, khatmDay, pageOrder, streakInfo, type PageState } from './scheduler';
 import { parse, serialize } from './backup';
 import { defaultSettings } from '../store/store';
+import { splitPassages, wordsOf } from './passages';
+import { countOf, daysCount, type Ayah } from './quran';
+import { reminderIcs } from './reminder';
+import { TALES, nextTale, openTales, taleOpenedAt } from '../content/tales';
 
 const T = '2026-12-17';
 const surahPages: [number, number][] = [[1, 1], [2, 50], [50, 76]];
@@ -79,11 +83,85 @@ describe('dailyPlan', () => {
 });
 
 describe('streak', () => {
+  const day = { newPages: [1], reviewed: [] };
+  const log = (...back: number[]) => Object.fromEntries(back.map((n) => [addDays(T, -n), day]));
+
   it('counts consecutive days ending yesterday or today', () => {
-    const day = { newPages: [1], reviewed: [] };
-    expect(streak({ [addDays(T, -1)]: day, [addDays(T, -2)]: day }, T)).toBe(2);
-    expect(streak({ [T]: day, [addDays(T, -2)]: day }, T)).toBe(1);
-    expect(streak({}, T)).toBe(0);
+    expect(streakInfo(log(1, 2), T)).toMatchObject({ days: 2, rests: [], away: 1 });
+    expect(streakInfo({}, T)).toEqual({ days: 0, rests: [], away: null });
+  });
+  it('forgives one missed day a week without counting it', () => {
+    expect(streakInfo(log(0, 2, 3), T)).toMatchObject({ days: 3, rests: [addDays(T, -1)] });
+  });
+  it('stops at two missed days in a row, or two misses within a week', () => {
+    expect(streakInfo(log(0, 3), T).days).toBe(1);
+    expect(streakInfo(log(0, 2, 4), T).days).toBe(2);
+    expect(streakInfo(log(3, 4), T)).toMatchObject({ days: 0, away: 3 });
+  });
+  it('allows another rest after seven days', () => {
+    expect(streakInfo(log(0, 2, 3, 4, 5, 6, 7, 9), T).days).toBe(8);
+  });
+  it('a learned passage counts the day', () => {
+    expect(streakInfo({ [T]: { newPages: [], reviewed: [], passages: 1 } }, T).days).toBe(1);
+  });
+});
+
+describe('khatm and imports', () => {
+  it('projects the last page from the daily amount', () => {
+    expect(khatmDay(600, 1, T)).toBe(addDays(T, 4));
+    expect(khatmDay(603, 0.5, T)).toBe(addDays(T, 2));
+  });
+  it('imported pages are held and their first checks are spread out', () => {
+    const p = importedPages(Array.from({ length: 12 }, (_, i) => i + 1), T);
+    expect(Object.keys(p)).toHaveLength(12);
+    expect(p[1].nextDue).toBe(addDays(T, 1));
+    expect(p[12].nextDue).toBe(addDays(T, 3));
+  });
+});
+
+describe('passages', () => {
+  const ay = (surah: number, ayah: number, letters: number): Ayah => ({ surah, ayah, page: 1, juz: 1, text: 'ب'.repeat(letters) });
+  it('covers every ayah once, in order', () => {
+    const list = Array.from({ length: 12 }, (_, i) => ay(2, i + 1, 50));
+    const ps = splitPassages(list);
+    expect(ps[0][0]).toBe(0);
+    expect(ps.at(-1)![1]).toBe(12);
+    ps.slice(1).forEach((p, i) => expect(p[0]).toBe(ps[i][1]));
+  });
+  it('starts a new passage with a new surah and absorbs a tiny tail', () => {
+    expect(splitPassages([ay(113, 5, 20), ay(114, 1, 20)])).toEqual([[0, 1], [1, 2]]);
+    expect(splitPassages([ay(2, 1, 180), ay(2, 2, 20)])).toEqual([[0, 2]]);
+  });
+  it('keeps waqf signs with the word before them', () => {
+    expect(wordsOf('رَيْبَ ۛ فِيهِ')).toEqual(['رَيْبَ ۛ', 'فِيهِ']);
+  });
+});
+
+describe('arabic counts', () => {
+  it('follows the number', () => {
+    expect([1, 2, 3, 11, 99, 100, 105].map(daysCount)).toEqual([
+      'يوم واحد', 'يومان', '٣ أيام', '١١ يومًا', '٩٩ يومًا', '١٠٠ يوم', '١٠٥ أيام',
+    ]);
+    expect(countOf(0, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة')).toBe('٠ صفحة');
+  });
+});
+
+describe('reminder', () => {
+  it('is a daily event at the chosen local time', () => {
+    const ics = reminderIcs('05:30', new Date(2026, 11, 17, 9));
+    expect(ics).toContain('DTSTART:20261217T053000');
+    expect(ics).toContain('RRULE:FREQ=DAILY');
+    expect(ics).toMatch(/DTSTAMP:\d{8}T\d{6}Z/);
+  });
+});
+
+describe('tales', () => {
+  it('open in order as pages are held', () => {
+    expect(TALES.map((t) => t.unlock)).toEqual([...TALES.map((t) => t.unlock)].sort((a, b) => a - b));
+    expect(openTales(0)).toHaveLength(1);
+    expect(nextTale(1)?.unlock).toBe(3);
+    expect(taleOpenedAt(5)?.id).toBe('usayd');
+    expect(nextTale(604)).toBeNull();
   });
 });
 
@@ -95,6 +173,7 @@ describe('backup', () => {
       log: { [T]: { newPages: [5], reviewed: [] } },
       pendingHalf: null,
       seenStories: ['a'],
+      readTales: ['amr'],
     };
     expect(parse(serialize(data))).toEqual(data);
   });

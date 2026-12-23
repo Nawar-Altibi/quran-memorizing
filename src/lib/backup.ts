@@ -7,6 +7,7 @@ export interface BackupData {
   log: Record<string, DayLog>;
   pendingHalf: number | null;
   seenStories: string[];
+  readTales: string[];
 }
 
 const KIND = 'fusaifisa-backup';
@@ -41,6 +42,7 @@ export function parse(text: string): BackupData {
     log,
     pendingHalf: o.data.pendingHalf ?? null,
     seenStories: Array.isArray(o.data.seenStories) ? o.data.seenStories : [],
+    readTales: Array.isArray(o.data.readTales) ? o.data.readTales : [],
   };
 }
 

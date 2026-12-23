@@ -1,13 +1,13 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { BeadsIcon, MihrabIcon, PalmIcon, RahlIcon, StarIcon } from '../icons/icons';
+import { BeadsIcon, MihrabIcon, PalmIcon, RahlIcon, RiwaqIcon } from '../icons/icons';
 import './layout.css';
 
 const TABS = [
   { to: '/', label: 'اليوم', Icon: MihrabIcon },
   { to: '/mushaf', label: 'المصحف', Icon: RahlIcon },
-  { to: '/mosaic', label: 'الفسيفساء', Icon: StarIcon },
-  { to: '/stories', label: 'القصص', Icon: PalmIcon },
+  { to: '/riwaq', label: 'الرِّواق', Icon: RiwaqIcon },
+  { to: '/stories', label: 'الحكايات', Icon: PalmIcon },
   { to: '/progress', label: 'تقدّمي', Icon: BeadsIcon },
 ];
 

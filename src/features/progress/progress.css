@@ -43,6 +43,7 @@
 }
 
 .progress__lede {
+  text-wrap: balance;
   font-size: var(--t-lg);
   line-height: 1.75;
   max-width: 36ch;
@@ -50,7 +51,8 @@
 
 .facts {
   display: flex;
-  gap: 28px;
+  flex-wrap: wrap;
+  gap: 12px 28px;
   margin: 16px 0 0;
 }
 
@@ -176,9 +178,6 @@
 .settings__select,
 .settings__text,
 .settings__num {
-  font: inherit;
-  font-size: var(--t-sm);
-  color: var(--ink);
   background: var(--paper);
   border: 1.5px solid var(--line);
   border-radius: 999px;
@@ -186,7 +185,22 @@
 }
 
 .settings__num {
-  width: 90px;
+  min-width: 90px;
+}
+
+.settings__text--wide {
+  flex: 1;
+  min-width: 220px;
+}
+
+.settings__note {
+  flex-basis: 100%;
+  font-size: var(--t-xs);
+}
+
+.progress__letters {
+  margin-top: 14px;
+  font-size: var(--t-sm);
 }
 
 .backup {
@@ -226,7 +240,7 @@
 }
 
 .backup__msg.ok { color: var(--glaze); }
-.backup__msg.err { color: var(--rose); }
+.backup__msg.err { color: var(--rose-ink); }
 
 .danger {
   margin-top: 28px;
@@ -234,7 +248,7 @@
 }
 
 .danger p {
-  color: var(--rose);
+  color: var(--rose-ink);
   max-width: 54ch;
 }
 
@@ -246,7 +260,7 @@
 
 .danger__btn {
   border-color: var(--rose);
-  color: var(--rose);
+  color: var(--rose-ink);
 }
 
 .danger__link {

@@ -10,7 +10,18 @@
   --lapis: #24407f;
   --saffron: #d6a13a;
   --rose: #b5645a;
-  --wash: #e8efec; /* glaze tinted plaster for quiet fills */
+  --wash: #e6eeea; /* glaze tinted plaster for quiet fills */
+  --saffron-ink: #855a0c; /* saffron that reads as text */
+  --rose-ink: #9a463c;
+
+  /* the arcade */
+  --stone: #c9d0c9;
+  --stone-pale: #e6eae4;
+  --grout: #f7f8f5;
+  --cross-empty: #edf0ec;
+  --cross: #b9cfe6;
+  --on-tile: #ffffff;
+  --mark-metal: #9aa39b;
 
   /* tile strengths: unglazed → deep lapis */
   --s0: #a9d3cb;
@@ -19,7 +30,8 @@
   --s3: #0e5e5a;
   --s4: #24407f;
   --s5: #1a2d5c;
-  --tile-empty: #e4e8e3;
+  --tile-empty: #d9dfd9;
+  --tile-call: #d8c391;
 
   --f-display: 'Aref Ruqaa', serif;
   --f-ui: 'Readex Pro Variable', 'Readex Pro', system-ui, sans-serif;
@@ -36,10 +48,10 @@
 
   --r-sm: 6px;
   --r-md: 14px;
-  --r-arch: 999px 999px 18px 18px; /* mihrab arch top */
 
   --nav-h: 68px;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   color-scheme: light;
 }
 
@@ -54,7 +66,16 @@
   --lapis: #8ea9e8;
   --saffron: #e6b95a;
   --rose: #e08c80;
-  --wash: #172640;
+  --wash: #1a2b49;
+  --saffron-ink: #e6b95a;
+  --rose-ink: #eba197;
+  --stone: #33466c;
+  --stone-pale: #1d2c4a;
+  --grout: #101b30;
+  --cross-empty: #1d2c4a;
+  --cross: #45639c;
+  --on-tile: #0f1a2e;
+  --mark-metal: #5d7098;
   --s0: #1f4d55;
   --s1: #24706c;
   --s2: #2f9289;
@@ -62,6 +83,7 @@
   --s4: #6f8fd8;
   --s5: #a3bbf0;
   --tile-empty: #2a3c60;
+  --tile-call: #7f745d;
   color-scheme: dark;
 }
 
@@ -75,6 +97,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  scrollbar-color: var(--stone) transparent;
 }
 
 body {
@@ -107,6 +131,28 @@ button {
   border: 0;
   padding: 0;
   cursor: pointer;
+  user-select: none;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+/* 16px keeps iOS from zooming the page into a focused field */
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  caret-color: var(--glaze);
+}
+
+::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
 }
 
 a {
@@ -120,7 +166,8 @@ a {
 }
 
 ::selection {
-  background: var(--s0);
+  background: var(--saffron);
+  color: #18222b;
 }
 
 .sr-only {
@@ -156,6 +203,7 @@ a {
   padding: 0 20px;
   border-radius: 999px;
   font-weight: 500;
+  text-decoration: none;
   transition: transform 0.15s var(--ease), background-color 0.2s;
 }
 
@@ -186,14 +234,42 @@ a {
   color: var(--ink-soft);
 }
 
-/* A thin band of eight-point stars, used sparingly as a section seam. */
-.seam {
-  height: 14px;
-  margin-block: 28px;
-  background:
-    radial-gradient(circle at 7px 7px, var(--saffron) 1.6px, transparent 2px) 0 0 / 28px 14px,
-    linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat;
-  opacity: 0.9;
+.btn--big {
+  width: 100%;
+  min-height: 58px;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 40px;
+}
+
+.section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section__head h2 {
+  font-family: var(--f-display);
+  font-size: var(--t-xl);
+}
+
+.section__head span {
+  font-size: var(--t-sm);
+  color: var(--ink-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover {
+    background: color-mix(in srgb, var(--glaze) 88%, var(--ink));
+  }
+  .btn--quiet:hover {
+    background: color-mix(in srgb, var(--wash) 80%, var(--glaze));
+  }
 }
 
 /* ---------- bottom sheet (shared) ---------- */
@@ -208,12 +284,45 @@ a {
 }
 
 .sheet {
+  position: relative;
   width: min(100%, 520px);
   background: var(--plaster);
   border-radius: 22px 22px 0 0;
   padding: 10px 18px max(22px, env(safe-area-inset-bottom));
   display: grid;
   gap: 14px;
+  max-height: 92dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet:focus {
+  outline: none;
+}
+
+.sheet__close {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink-soft);
+}
+
+@media (min-width: 700px) {
+  .scrim {
+    align-items: center;
+  }
+  .sheet {
+    border-radius: 22px;
+    padding: 24px 28px 28px;
+  }
+  .sheet .sheet__grip {
+    display: none;
+  }
 }
 
 .sheet__grip {

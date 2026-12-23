@@ -83,17 +83,29 @@ export function audioUrl(reciter: string, surah: number, ayah: number) {
 }
 
 export const RECITERS = [
-  { id: 'Husary_Muallim_128kbps', name: 'الحصري — المعلّم', note: 'بطيء وواضح، الأنسب للحفظ' },
-  { id: 'Minshawy_Murattal_128kbps', name: 'المنشاوي — مرتل', note: 'هادئ وخاشع' },
+  { id: 'Husary_Muallim_128kbps', name: 'الحصري، المصحف المعلّم', note: 'بطيء وواضح، الأنسب للحفظ' },
+  { id: 'Minshawy_Murattal_128kbps', name: 'المنشاوي، مرتّل', note: 'هادئ وخاشع' },
   { id: 'Alafasy_128kbps', name: 'مشاري العفاسي', note: 'إيقاع متوسط' },
 ] as const;
 
-/** Arabic count phrase: «صفحة واحدة»، «صفحتان»، «٣ صفحات»، «١١ صفحة». */
+/**
+ * Arabic count phrase: «صفحة واحدة»، «صفحتان»، «٣ صفحات»، «١١ يومًا»، «١٠٠ يوم»، «١٠٥ أيام».
+ * `many` is the accusative form used after 11–99.
+ */
 export function countOf(n: number, one: string, two: string, few: string, many = one) {
   if (n === 1) return one;
   if (n === 2) return two;
-  if (n >= 3 && n <= 10) return `${ar(n)} ${few}`;
-  return `${ar(n)} ${many}`;
+  const tail = n % 100;
+  if (tail >= 3 && tail <= 10) return `${ar(n)} ${few}`;
+  if (tail >= 11) return `${ar(n)} ${many}`;
+  return `${ar(n)} ${many.replace(/\u064B\u0627$/, '')}`;
 }
+/** "نصف صفحة", "٣ صفحات ونصف"… for a day that may include half a page. */
+export const dayPages = (done: number, half: boolean) =>
+  !half ? pagesCount(done) : done === 0 ? 'نصف صفحة' : `${pagesCount(done)} ونصف`;
+
 export const pagesCount = (n: number) => countOf(n, 'صفحة واحدة', 'صفحتان', 'صفحات', 'صفحة');
+/** the same after a verb or preposition: «بعد صفحتين», «راجع صفحتين» */
+export const pagesObj = (n: number) => countOf(n, 'صفحة واحدة', 'صفحتين', 'صفحات', 'صفحة');
 export const daysCount = (n: number) => countOf(n, 'يوم واحد', 'يومان', 'أيام', 'يومًا');
+export const daysObj = (n: number) => countOf(n, 'يوم واحد', 'يومين', 'أيام', 'يومًا');
