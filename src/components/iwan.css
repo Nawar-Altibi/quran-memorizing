@@ -1,0 +1,75 @@
+.iwan {
+  position: relative;
+  display: block;
+  filter: drop-shadow(0 14px 22px rgb(12 24 40 / 0.18));
+}
+
+.iwan__roof {
+  --step: 18px;
+  height: 10px;
+  margin-bottom: -0.5px;
+  background: var(--wall);
+}
+
+.iwan__body {
+  display: block;
+  padding: 6px 7px 0;
+  background: var(--wall);
+  border-radius: 0 0 6px 6px;
+}
+
+.iwan__frieze {
+  display: block;
+  width: 100%;
+  padding-bottom: 5px;
+}
+
+.iwan__frieze path { fill: var(--niche); }
+.iwan__frieze .is-begun { fill: var(--s1); }
+.iwan__frieze .is-full { fill: var(--glaze-deep); }
+.iwan__frieze .is-here { fill: var(--saffron); }
+
+/* gold on glaze, like the band of writing over a doorway */
+.iwan__name {
+  display: block;
+  margin-bottom: 2px;
+  padding: 3px 10px 7px;
+  border-block: 1.5px solid var(--saffron);
+  background: var(--band);
+  color: var(--band-ink);
+  font-size: clamp(1.05rem, 0.7rem + 1.4vw, 1.5rem);
+  line-height: 1.45;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* the lantern is pierced brass: once lit, it throws its own stars on the wall */
+.iwan::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 34%;
+  width: 260%;
+  aspect-ratio: 1;
+  margin: -130% -130% 0;
+  background: var(--pierced) center / 100% no-repeat;
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 68%);
+  mask: radial-gradient(circle, #000 18%, transparent 68%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.6s var(--ease) 0.3s;
+}
+
+.iwan.is-lit::before {
+  opacity: 0.8;
+  animation: turn 160s linear infinite;
+}
+
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iwan.is-lit::before { animation: none; }
+}

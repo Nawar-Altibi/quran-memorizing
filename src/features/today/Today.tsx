@@ -1,17 +1,28 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../../store/store';
-import { hijriToday, useJuzTiles, usePlan, useQuran, weekdayToday } from '../../lib/hooks';
+import { hijriToday, useJuzTiles, useMedia, usePlan, useQuran, useRiwaq, useSkyTone, weekdayToday } from '../../lib/hooks';
 import { ar, countOf, dayPages, daysCount, juzOf, juzPages, pagesCount, pagesObj, surahsOnPage, type Quran } from '../../lib/quran';
 import { addDays, isActive, type DailyPlan, type StreakInfo } from '../../lib/scheduler';
-import { Arch, LanternMark } from '../../components/Arch';
-import { Tile } from '../../components/Tile';
-import { TaleCover } from '../stories/TaleCover';
+import { Iwan } from '../../components/Iwan';
+import { LampMark } from '../../components/Lamp';
+import { TaleCard } from '../stories/TaleCard';
 import { nextTale, openTales } from '../../content/tales';
-import { CheckIcon } from '../../icons/icons';
+import { BeadsIcon, CheckIcon, NextPageIcon, RahlIcon, StarIcon } from '../../icons/icons';
 import { StoryBar } from '../stories/StoryViewer';
 import { buildStories } from '../stories/dailyStories';
 import './today.css';
+
+/** The wall is tiled in front of the reader once a day; after that it is simply there. */
+const firstOfDay = (today: string) => {
+  try {
+    if (sessionStorage.getItem('wall') === today) return false;
+    sessionStorage.setItem('wall', today);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 export function Today() {
   const { quran, error } = useQuran();
@@ -23,6 +34,10 @@ export function Today() {
   const seen = useStore((s) => s.seenStories);
   const markSeen = useStore((s) => s.markStorySeen);
   const navigate = useNavigate();
+  const riwaq = useRiwaq();
+  const sky = useSkyTone();
+  const wide = useMedia('(min-width: 960px)');
+  const [arriving] = useState(() => firstOfDay(today));
 
   const stories = useMemo(
     () => (quran ? buildStories({ quran, plan, pages, log, today, streak: streak.days, navigate }) : []),
@@ -47,66 +62,67 @@ export function Today() {
 
   return (
     <div className="page page--wide today">
-      <section className="hero">
-        <header className="hero__head">
-          <p className="muted">
+      <section className="court">
+        <header className="court__hi">
+          <p>
             {weekdayToday()}، {hijriToday()}
           </p>
           <h1 className="display">{settings.name ? `أهلًا يا ${settings.name}` : 'أهلًا بك في وِردك'}</h1>
+          {streak.days > 0 && (
+            <Link to="/progress" className="sky-btn court__streak">
+              <LampMark lit />
+              <span className="court__num" aria-hidden="true">
+                {ar(streak.days)}
+              </span>
+              <span className="court__days">{daysCount(streak.days)} على التوالي</span>
+            </Link>
+          )}
         </header>
 
-        <Link to={`/riwaq?juz=${juz}`} className="hero__arch">
-          <Arch
-            tiles={tiles}
-            light={light}
-            current={plan.newPages[0]}
-            label={`قوس الجزء ${ar(juz)}: محفوظ ${ar(tiles.length - juzLeft)} من ${ar(tiles.length)} صفحة. افتح الرِّواق.`}
-          />
+        <Link to={`/riwaq?juz=${juz}`} className="court__iwan">
+          {/* on a phone the arch covers the middle of the sky, so the sun is seen through it instead */}
+          <Iwan juz={juz} tiles={tiles} light={light} current={plan.newPages[0]} riwaq={riwaq} orb={!wide && sky.t > 0.2 && sky.t < 0.8} arriving={arriving && order.length > 0} />
         </Link>
 
-        <div className="hero__act">
+        <div className="court__act">
           {error ? (
-            <p className="hero__error">{error}. تأكد من الاتصال ثم أعد فتح الصفحة.</p>
+            <p className="court__error">{error}. تأكد من الاتصال ثم أعد فتح الصفحة.</p>
           ) : (
             <>
-              <h2 className="hero__line">{lead.title}</h2>
-              <p className="hero__sub muted">{lead.sub}</p>
+              <h2 className="court__line display">{lead.title}</h2>
+              <p className="court__sub muted">{lead.sub}</p>
               {lead.to && (
                 <Link to={lead.to} className="btn btn--primary btn--big">
                   {lead.cta}
                 </Link>
               )}
               {streak.away !== null && streak.away >= 3 && settings.intention && (
-                <p className="hero__why">كتبتَ يوم بدأت: «{settings.intention}»</p>
+                <p className="court__why">كتبتَ يوم بدأت: «{settings.intention}»</p>
               )}
-              <p className="hero__juz muted">
+              <p className="court__juz muted">
                 {juzLeft === 0
-                  ? `اكتمل قوس الجزء ${ar(juz)}.`
+                  ? 'اكتمل هذا القوس.'
                   : juzLeft === tiles.length
-                    ? `هذا قوس الجزء ${ar(juz)}، وكل صفحة تحفظها نجمة فيه.`
-                    : `${juzLeft === 1 ? 'بقيت' : 'بقي'} ${pagesCount(juzLeft)} ليكتمل قوس الجزء ${ar(juz)}.`}
+                    ? 'كل صفحة تحفظها نجمة في هذا القوس.'
+                    : `${juzLeft === 1 ? 'بقيت' : 'بقي'} ${pagesCount(juzLeft)} ليكتمل هذا القوس.`}
               </p>
             </>
           )}
         </div>
       </section>
 
-      <div className="today__cols">
-        <div>
-          <Week log={log} today={today} streak={streak} />
-          {quran && left + done > 0 && <Wird quran={quran} plan={plan} />}
-        </div>
-        <div>
-          {stories.length > 0 && (
-            <section className="section">
-              <header className="section__head">
-                <h2>نافذة اليوم</h2>
-              </header>
-              <StoryBar stories={stories} seen={seen} onSeen={markSeen} />
-            </section>
-          )}
-          <NextTale held={held} />
-        </div>
+      <div className="today__grid">
+        {quran && left + done > 0 && <Wird quran={quran} plan={plan} left={left} done={done} today={today} />}
+        <Week log={log} today={today} streak={streak} />
+        {stories.length > 0 && (
+          <section className="section today__stories">
+            <header className="section__head">
+              <h2>نافذة اليوم</h2>
+            </header>
+            <StoryBar stories={stories} seen={seen} onSeen={markSeen} />
+          </section>
+        )}
+        <NextTale held={held} />
       </div>
     </div>
   );
@@ -171,7 +187,7 @@ function leadFor(a: {
   };
 }
 
-/* ---------- the week, as lanterns ---------- */
+/* ---------- the week: seven lanterns on one rope ---------- */
 
 const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 
@@ -183,58 +199,82 @@ function Week({ log, today, streak }: { log: ReturnType<typeof useStore.getState
         <h2>قناديل الأسبوع</h2>
         {streak.days > 0 && <span>{daysCount(streak.days)} على التوالي</span>}
       </header>
-      <ol className="week__row">
-        {DAYS.map((name, i) => {
-          const key = addDays(today, i - dow);
-          const lit = isActive(log[key]);
-          const rest = streak.rests.includes(key);
-          return (
-            <li key={name} className={`week__day ${key === today ? 'is-today' : ''} ${key > today ? 'is-ahead' : ''}`}>
-              <span className="week__lamp">
-                <LanternMark lit={lit} />
-              </span>
-              <span>{name}</span>
-              <span className="sr-only">{lit ? 'أُنجز' : rest ? 'يوم راحة' : key > today ? 'لم يأتِ بعد' : 'لم يُنجز'}</span>
-              {rest && <small aria-hidden="true">راحة</small>}
-            </li>
-          );
-        })}
-      </ol>
-      <p className="week__note muted">لك يوم راحة كل أسبوع لا يقطع التوالي.</p>
+      <div className="card week__card">
+        <svg className="week__rope" viewBox="0 0 700 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 4Q350 72 700 4" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <ol className="week__row">
+          {DAYS.map((name, i) => {
+            const key = addDays(today, i - dow);
+            const lit = isActive(log[key]);
+            const rest = streak.rests.includes(key);
+            return (
+              <li key={name} className={`week__day ${key === today ? 'is-today' : ''} ${key > today ? 'is-ahead' : ''}`} style={{ '--i': i } as CSSProperties}>
+                <span className="week__lamp">
+                  <LampMark lit={lit} />
+                </span>
+                <span>{name}</span>
+                <span className="sr-only">{lit ? 'أُنجز' : rest ? 'يوم راحة' : key > today ? 'لم يأتِ بعد' : 'لم يُنجز'}</span>
+                {rest && <small aria-hidden="true">راحة</small>}
+              </li>
+            );
+          })}
+        </ol>
+        <p className="week__note muted">لك يوم راحة كل أسبوع لا يقطع التوالي.</p>
+      </div>
     </section>
   );
 }
 
 /* ---------- today's wird ---------- */
 
-function Wird({ quran, plan }: { quran: Quran; plan: DailyPlan }) {
-  const doneNear = plan.doneReview;
+function Wird({ quran, plan, left, done, today }: { quran: Quran; plan: DailyPlan; left: number; done: number; today: string }) {
+  const newTitle = plan.half ? (plan.half === 'first' ? 'حفظ النصف الأول' : 'حفظ النصف الثاني') : 'حفظ جديد';
   return (
-    <section className="section">
+    <section className="section wird">
       <header className="section__head">
         <h2>وِرد اليوم</h2>
+        <span>{!left ? 'تمّ كلّه' : done ? `تمّ ${ar(done)} من ${ar(left + done)}` : pagesCount(left)}</span>
       </header>
-      <ul className="wird">
-        <WirdRow
-          quran={quran}
-          title={plan.half ? (plan.half === 'first' ? 'حفظ النصف الأول' : 'حفظ النصف الثاني') : 'حفظ جديد'}
-          todo={plan.newPages}
-          done={plan.doneNew}
-          mode="new"
-        />
-        <WirdRow quran={quran} title="مراجعة القريب" todo={plan.near} done={doneNear} mode="review" />
-        <WirdRow quran={quran} title="مراجعة البعيد" todo={plan.far} done={[]} mode="review" />
-      </ul>
+      <div className="card wird__card">
+        <Beads done={done} total={left + done} day={today} />
+        <ul>
+          <WirdRow quran={quran} title={newTitle} todo={plan.newPages} done={plan.doneNew} mode="new" icon={<StarIcon size={22} />} />
+          <WirdRow quran={quran} title="مراجعة القريب" todo={plan.near} done={plan.doneReview} mode="review" icon={<RahlIcon size={22} />} />
+          <WirdRow quran={quran} title="مراجعة البعيد" todo={plan.far} done={[]} mode="review" icon={<BeadsIcon size={22} />} />
+        </ul>
+      </div>
     </section>
   );
 }
 
-function WirdRow({ quran, title, todo, done, mode }: { quran: Quran; title: string; todo: number[]; done: number[]; mode: 'new' | 'review' }) {
-  const pages = useStore((s) => s.pages);
+let shown = { day: '', done: 0 };
+
+/** The wird as a string of beads: what is done has been passed along the thread. */
+function Beads({ done, total, day }: { done: number; total: number; day: string }) {
+  // coming back from a page, its bead slides over in front of the reader
+  const [from] = useState(() => (shown.day === day ? shown.done : 0));
+  const [at, setAt] = useState(from);
+  useEffect(() => {
+    shown = { day, done };
+    const id = setTimeout(() => setAt(done), 350);
+    return () => clearTimeout(id);
+  }, [day, done]);
+  return (
+    <div className="beads" aria-hidden="true" style={{ '--n': total } as CSSProperties}>
+      {Array.from({ length: total }, (_, i) => (
+        <i key={i} className={i < at ? 'is-done' : undefined} style={{ '--i': i, '--k': Math.max(0, i - from) } as CSSProperties} />
+      ))}
+    </div>
+  );
+}
+
+function WirdRow({ quran, title, todo, done, mode, icon }: { quran: Quran; title: string; todo: number[]; done: number[]; mode: 'new' | 'review'; icon: ReactNode }) {
   if (!todo.length && !done.length) return null;
   const names = [...new Set((todo.length ? todo : done).flatMap((p) => surahsOnPage(quran, p).map((s) => s.name)))];
   const body = (
     <>
+      <span className="wird__icon">{todo.length ? icon : <CheckIcon size={20} strokeWidth={2.6} />}</span>
       <span className="wird__what">
         <strong>{title}</strong>
         <small className="muted">
@@ -242,17 +282,8 @@ function WirdRow({ quran, title, todo, done, mode }: { quran: Quran; title: stri
           {names.length > 3 && ` و${countOf(names.length - 3, 'سورة أخرى', 'سورتان', 'سور أخرى', 'سورة أخرى')}`}
         </small>
       </span>
-      <span className="wird__tiles" aria-hidden="true">
-        {done.map((p) => (
-          <span key={p} className="wird__done">
-            <CheckIcon size={14} strokeWidth={3} />
-          </span>
-        ))}
-        {todo.map((p) => (
-          <Tile key={p} size={24} state={pages[p] ? { strength: pages[p].strength, due: false } : null} current={mode === 'new'} />
-        ))}
-      </span>
       <span className="wird__state">{todo.length ? pagesCount(todo.length) : 'تمّ'}</span>
+      {todo.length > 0 && <NextPageIcon size={18} className="wird__go" />}
     </>
   );
   return (
@@ -275,22 +306,12 @@ function NextTale({ held }: { held: number }) {
   const waiting = openTales(held).find((t) => !read.includes(t.id));
   const tale = waiting ?? nextTale(held);
   if (!tale) return null;
-  const left = tale.unlock - held;
   return (
-    <section className="section">
+    <section className="section next">
       <header className="section__head">
         <h2>{waiting ? 'حكاية فُتحت لك' : 'الحكاية القادمة'}</h2>
       </header>
-      <Link to={waiting ? `/stories?tale=${tale.id}` : '/stories'} className="next-tale">
-        <span className="next-tale__cover">
-          <TaleCover tale={tale} locked={!waiting} />
-        </span>
-        <span className="next-tale__text">
-          <strong className="display">{tale.title}</strong>
-          <span>{tale.hook}</span>
-          <small>{waiting ? 'اقرأها الآن' : `تُفتح بعد ${pagesObj(left)}`}</small>
-        </span>
-      </Link>
+      <TaleCard tale={tale} held={held} to={waiting ? `/stories?tale=${tale.id}` : '/stories'} />
     </section>
   );
 }

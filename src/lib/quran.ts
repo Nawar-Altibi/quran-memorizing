@@ -68,6 +68,24 @@ export function juzOf(page: number): number {
   return j;
 }
 
+const ORDINALS = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن', 'التاسع', 'العاشر'];
+const UNITS = ['الحادي', ...ORDINALS.slice(1, 9)];
+
+/** «الجزء الثامن والعشرون», the way it is written over a page. */
+export function juzName(juz: number) {
+  const word =
+    juz <= 10
+      ? ORDINALS[juz - 1]
+      : juz < 20
+        ? `${UNITS[juz - 11]} عشر`
+        : juz === 20
+          ? 'العشرون'
+          : juz === 30
+            ? 'الثلاثون'
+            : `${UNITS[juz - 21]} والعشرون`;
+  return `الجزء ${word}`;
+}
+
 /** Surahs that appear on a given page (a page can hold several). */
 export function surahsOnPage(q: Quran, page: number): Surah[] {
   const ids = [...new Set(q.pages[page].map((a) => a.surah))];

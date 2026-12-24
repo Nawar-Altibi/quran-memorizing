@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useDragControls } from 'motion/react';
 import { CloseIcon } from '../../icons/icons';
 import './stories.css';
 
@@ -17,6 +17,7 @@ const DURATION = 7000;
 
 export function StoryBar({ stories, seen, onSeen }: { stories: Story[]; seen: string[]; onSeen: (id: string) => void }) {
   const [open, setOpen] = useState<number | null>(null);
+  const [from, setFrom] = useState('50% 50%');
   return (
     <>
       <div className="ring-bar" role="list" aria-label="قصص اليوم">
@@ -25,7 +26,11 @@ export function StoryBar({ stories, seen, onSeen }: { stories: Story[]; seen: st
             key={s.id}
             role="listitem"
             className={`ring ring--${s.tone} ${seen.includes(s.id) ? 'is-seen' : ''}`}
-            onClick={() => setOpen(i)}
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              setFrom(`${Math.round(((r.left + r.width / 2) / innerWidth) * 100)}% ${Math.round(((r.top + r.height / 2) / innerHeight) * 100)}%`);
+              setOpen(i);
+            }}
           >
             <span className="ring__circle">{s.icon}</span>
             <span className="ring__label">{s.ring}</span>
@@ -35,7 +40,7 @@ export function StoryBar({ stories, seen, onSeen }: { stories: Story[]; seen: st
       {createPortal(
         <AnimatePresence>
           {open !== null && (
-            <StoryViewer stories={stories} start={open} onSeen={onSeen} onClose={() => setOpen(null)} />
+            <StoryViewer stories={stories} start={open} from={from} onSeen={onSeen} onClose={() => setOpen(null)} />
           )}
         </AnimatePresence>,
         document.body,
@@ -49,6 +54,7 @@ export function StoryViewer({
   start,
   auto = true,
   backdrop,
+  from = '50% 50%',
   onSeen,
   onClose,
 }: {
@@ -58,6 +64,8 @@ export function StoryViewer({
   auto?: boolean;
   /** full-bleed scene behind the text, given how far through we are (0 to 1) */
   backdrop?: (progress: number) => ReactNode;
+  /** the point it opens out of */
+  from?: string;
   onSeen: (id: string) => void;
   onClose: () => void;
 }) {
@@ -65,6 +73,7 @@ export function StoryViewer({
   const [paused, setPaused] = useState(false);
   const story = stories[i];
   const root = useRef<HTMLDivElement>(null);
+  const pull = useDragControls();
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -107,10 +116,19 @@ export function StoryViewer({
       role="dialog"
       aria-modal="true"
       aria-label={story.ring}
-      initial={{ opacity: 0, scale: 0.94 }}
+      style={{ transformOrigin: from }}
+      initial={{ opacity: 0, scale: 0.86 }}
       animate={{ opacity: 1, scale: 1, pointerEvents: 'auto' }}
-      exit={{ opacity: 0, scale: 0.96, pointerEvents: 'none' }}
-      transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+      exit={{ opacity: 0, scale: 0.92, pointerEvents: 'none' }}
+      transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+      drag="y"
+      dragListener={false}
+      dragControls={pull}
+      dragDirectionLock
+      dragConstraints={{ top: 0, bottom: 0 }}
+      dragElastic={{ top: 0, bottom: 0.7 }}
+      onPointerDown={(e) => e.pointerType === 'touch' && pull.start(e)}
+      onDragEnd={(_, { offset, velocity }) => (offset.y > 120 || velocity.y > 600) && onClose()}
     >
       {backdrop?.(stories.length > 1 ? i / (stories.length - 1) : 1)}
       <div className="story__bars">

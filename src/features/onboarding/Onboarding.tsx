@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { motion } from 'motion/react';
 import { useStore, type Settings } from '../../store/store';
 import { ar, juzPages, pagesObj } from '../../lib/quran';
 import { dateKey, khatmDay } from '../../lib/scheduler';
-import { hijriMonth } from '../../lib/hooks';
-import type { Period } from '../../lib/sky';
+import { isNight, hijriMonth } from '../../lib/hooks';
+import { toneOf, type Period } from '../../lib/sky';
 import { Arch, type ArchTile } from '../../components/Arch';
 import { JuzPicker } from '../../components/JuzPicker';
+import { Lamp } from '../../components/Lamp';
+import { Sky } from '../../components/Sky';
 import { BackIcon } from '../../icons/icons';
 import { useAccount } from '../../lib/account';
 import { SignIn } from '../account/SignIn';
@@ -71,94 +73,109 @@ export function Onboarding() {
     [step],
   );
 
-  const steps = [
-    <section key="hi" className="ob__step ob__step--hi">
-      <h1 className="ob__title display">وِرد</h1>
-      <p className="ob__lede">كل صفحة تحفظها نجمة، وكل جزء قوس. وحين تكتمل الأقواس الثلاثون، يكون المصحف كلّه في صدرك.</p>
-    </section>,
-
-    <section key="why" className="ob__step">
-      <h2 className="ob__q display">لماذا تريد أن تحفظ؟</h2>
-      <p className="muted">سنذكّرك بها حين يثقل عليك الطريق.</p>
-      <div className="chips" role="radiogroup" aria-label="النيّة">
-        {INTENTIONS.map((t) => (
-          <button key={t} role="radio" aria-checked={draft.intention === t} onClick={() => set({ intention: draft.intention === t ? '' : t })}>
-            {t}
-          </button>
-        ))}
-      </div>
-      <label className="field">
-        <span>أو اكتبها بكلماتك</span>
-        <input value={draft.intention} onChange={(e) => set({ intention: e.target.value })} maxLength={80} enterKeyHint="done" />
-      </label>
-      <label className="field">
-        <span>بماذا نناديك؟ (اختياري)</span>
-        <input value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={30} enterKeyHint="done" autoComplete="given-name" />
-      </label>
-    </section>,
-
-    <section key="know" className="ob__step">
-      <h2 className="ob__q display">ماذا تحفظ الآن؟</h2>
-      <p className="muted">
-        {known.length
-          ? `سنضع ${pagesObj(known.length)} في رِواقك، ونوزّع مراجعتها على الأيام القادمة.`
-          : 'اختر الأجزاء التي تحفظها، أو تابع إن كنت تبدأ من الصفر.'}
-      </p>
-      <JuzPicker value={juz} onChange={setJuz} />
-      <h3 className="ob__sub">ومن أين تكمل؟</h3>
-      <Choices options={STARTS} value={draft.startMode} onChange={(startMode) => set({ startMode })} name="start" />
-      {draft.startMode === 'custom' && (
-        <label className="field">
-          <span>رقم الصفحة، من ١ إلى ٦٠٤</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={604}
-            value={draft.startPage}
-            onChange={(e) => set({ startPage: Math.min(604, Math.max(1, Number(e.target.value) || 1)) })}
-          />
-        </label>
-      )}
-    </section>,
-
-    <section key="much" className="ob__step">
-      <h2 className="ob__q display">كم تحفظ كل يوم؟</h2>
-      <Choices options={AMOUNTS} value={draft.dailyNew} onChange={(dailyNew) => set({ dailyNew })} name="amount" />
-      <p className="ob__khatm" aria-live="polite">
-        على هذا المقدار تختم في <strong>{hijriMonth(khatmDay(known.length, draft.dailyNew, dateKey()))}</strong> بإذن الله.
-      </p>
-      <h3 className="ob__sub">ومتى يكون وقتك مع القرآن؟</h3>
-      <p className="muted">اربطه بشيء تفعله كل يوم، فيسهل عليك أن تداوم.</p>
-      <div className="chips" role="radiogroup" aria-label="وقت الورد">
-        {ANCHORS.map((t) => (
-          <button key={t} role="radio" aria-checked={draft.anchor === t} onClick={() => set({ anchor: draft.anchor === t ? '' : t })}>
-            {t}
-          </button>
-        ))}
-      </div>
-    </section>,
+  // the question stands in the sky, the answers under it on the wall
+  const steps: { title: string; hint: ReactNode; body: ReactNode }[] = [
+    {
+      title: 'وِرد',
+      hint: 'كل صفحة تحفظها نجمة، وكل جزء قوس. وحين تكتمل الأقواس الثلاثون، يكون المصحف كلّه في صدرك.',
+      body: null,
+    },
+    {
+      title: 'لماذا تريد أن تحفظ؟',
+      hint: 'سنذكّرك بها حين يثقل عليك الطريق.',
+      body: (
+        <>
+          <div className="chips" role="radiogroup" aria-label="النيّة">
+            {INTENTIONS.map((t) => (
+              <button key={t} role="radio" aria-checked={draft.intention === t} onClick={() => set({ intention: draft.intention === t ? '' : t })}>
+                {t}
+              </button>
+            ))}
+          </div>
+          <label className="field">
+            <span>أو اكتبها بكلماتك</span>
+            <input value={draft.intention} onChange={(e) => set({ intention: e.target.value })} maxLength={80} enterKeyHint="done" />
+          </label>
+          <label className="field">
+            <span>بماذا نناديك؟ (اختياري)</span>
+            <input value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={30} enterKeyHint="done" autoComplete="given-name" />
+          </label>
+        </>
+      ),
+    },
+    {
+      title: 'ماذا تحفظ الآن؟',
+      hint: known.length
+        ? `سنضع ${pagesObj(known.length)} في رِواقك، ونوزّع مراجعتها على الأيام القادمة.`
+        : 'اختر الأجزاء التي تحفظها، أو تابع إن كنت تبدأ من الصفر.',
+      body: (
+        <>
+          <JuzPicker value={juz} onChange={setJuz} />
+          <h2 className="ob__sub">ومن أين تكمل؟</h2>
+          <Choices options={STARTS} value={draft.startMode} onChange={(startMode) => set({ startMode })} name="start" />
+          {draft.startMode === 'custom' && (
+            <label className="field">
+              <span>رقم الصفحة، من ١ إلى ٦٠٤</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={604}
+                value={draft.startPage}
+                onChange={(e) => set({ startPage: Math.min(604, Math.max(1, Number(e.target.value) || 1)) })}
+              />
+            </label>
+          )}
+        </>
+      ),
+    },
+    {
+      title: 'كم تحفظ كل يوم؟',
+      hint: (
+        <span aria-live="polite">
+          على هذا المقدار تختم في <strong>{hijriMonth(khatmDay(known.length, draft.dailyNew, dateKey()))}</strong> بإذن الله.
+        </span>
+      ),
+      body: (
+        <>
+          <Choices options={AMOUNTS} value={draft.dailyNew} onChange={(dailyNew) => set({ dailyNew })} name="amount" />
+          <h2 className="ob__sub">ومتى يكون وقتك مع القرآن؟</h2>
+          <p className="muted">اربطه بشيء تفعله كل يوم، فيسهل عليك أن تداوم.</p>
+          <div className="chips" role="radiogroup" aria-label="وقت الورد">
+            {ANCHORS.map((t) => (
+              <button key={t} role="radio" aria-checked={draft.anchor === t} onClick={() => set({ anchor: draft.anchor === t ? '' : t })}>
+                {t}
+              </button>
+            ))}
+          </div>
+        </>
+      ),
+    },
   ];
   const last = steps.length - 1;
+  const { title, hint, body } = steps[step];
 
   return (
     <div className={`ob ${step === 0 ? 'ob--hi' : ''}`}>
-      <div className="ob__arch">
-        <Arch tiles={tiles} light={step / last} period={SKIES[step]} label={`الخطوة ${ar(step + 1)} من ${ar(steps.length)}`} />
+      <div className="ob__sky">
+        <Sky size="full" tone={toneOf(SKIES[step], isNight())} />
+        <motion.header key={step} className="ob__head" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}>
+          <h1 className="display">{title}</h1>
+          <p>{hint}</p>
+        </motion.header>
+        <div className="ob__arch bay">
+          <Arch tiles={tiles} period={SKIES[step]} orb={false} label={`الخطوة ${ar(step + 1)} من ${ar(steps.length)}`} />
+          <Lamp light={step / last} />
+        </div>
+        <i className="roof ob__roof" aria-hidden="true" />
       </div>
 
       <div className="ob__body">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={step}
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          >
-            {steps[step]}
+        {body && (
+          <motion.div key={step} className="ob__step" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}>
+            {body}
           </motion.div>
-        </AnimatePresence>
+        )}
 
         <footer className="ob__actions">
           {step > 0 && (
@@ -177,7 +194,7 @@ export function Onboarding() {
             {step === 0 ? 'لنبدأ' : step === last ? 'بسم الله' : 'التالي'}
           </button>
         </footer>
-        {step === 0 && (user ? <p className="ob__account muted">دخلت بحسابك. لا يوجد فيه حفظ سابق، فلنبدأ معًا.</p> : <SignIn quiet />)}
+        {step === 0 && (user ? <p className="ob__account">دخلت بحسابك. لا يوجد فيه حفظ سابق، فلنبدأ معًا.</p> : <SignIn quiet />)}
       </div>
     </div>
   );

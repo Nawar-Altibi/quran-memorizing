@@ -12,6 +12,7 @@ import { Done } from '../features/memorize/Done';
 import { Riwaq } from '../features/riwaq/Riwaq';
 import { Stories } from '../features/stories/Stories';
 import { Progress } from '../features/progress/Progress';
+import { Settings } from '../features/progress/Settings';
 import { Onboarding } from '../features/onboarding/Onboarding';
 import { Privacy } from '../features/account/Privacy';
 
@@ -31,6 +32,7 @@ export function App() {
               <Route path="riwaq" element={<Riwaq />} />
               <Route path="stories" element={<Stories />} />
               <Route path="progress" element={<Progress />} />
+              <Route path="settings" element={<Settings />} />
             </Route>
             <Route path="page/:n" element={<PageView />} />
             <Route path="done/:n?" element={<Done />} />

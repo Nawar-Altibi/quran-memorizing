@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect, useRef, type CSSProperties } from 'react';
 import { ar, type Ayah, type Quran } from '../../lib/quran';
 import { wordsOf } from '../../lib/passages';
 
@@ -39,8 +39,19 @@ export const PageText = memo(function PageText({
   });
   const bismillah = quran.pages[1][0].text;
 
+  // the page follows the reciter when the ayah is out of sight
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = current === null ? null : box.current?.querySelector('.is-playing');
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.top > 80 && r.bottom < window.innerHeight - 170) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: r.top - window.innerHeight * 0.28, behavior: calm ? 'auto' : 'smooth' });
+  }, [current]);
+
   return (
-    <>
+    <div ref={box}>
       {blocks.map((b) => {
         const s = quran.surahs[b.surah - 1];
         return (
@@ -80,12 +91,13 @@ export const PageText = memo(function PageText({
                         },
                       })}
                     >
-                      {anyVeiled
+                      {hide !== 'none'
                         ? words.map((w, k) => (
                             <span key={w.key}>
                               {k > 0 && ' '}
                               <span
-                                className={w.veiled ? 'veil' : undefined}
+                                className={`word ${w.veiled ? 'veil' : ''}`}
+                                style={open ? ({ '--w': Math.min(k, 24) } as CSSProperties) : undefined}
                                 aria-hidden={w.veiled || undefined}
                                 onClick={w.veiled && onWord ? () => onWord(w.key) : undefined}
                               >
@@ -103,6 +115,6 @@ export const PageText = memo(function PageText({
           </section>
         );
       })}
-    </>
+    </div>
   );
 });

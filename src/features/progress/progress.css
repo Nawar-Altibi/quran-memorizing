@@ -1,286 +1,321 @@
-.progress__title {
-  font-size: var(--t-3xl);
-  margin-bottom: 18px;
-}
-
-.progress__top {
-  display: grid;
-  grid-template-columns: minmax(180px, 260px) 1fr;
-  gap: 26px;
-  align-items: center;
-}
-
-@media (max-width: 560px) {
-  .progress__top {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center;
-  }
+/* ---------- the shamsa rises over the city ---------- */
+.sun .head {
+  height: auto;
 }
 
 .shamsa {
-  margin: 0;
-  width: 100%;
-  max-width: 260px;
+  position: relative;
+  width: 236px;
+  margin: 0 auto;
+}
+
+/* its light on the sky */
+.shamsa::before {
+  content: '';
+  position: absolute;
+  inset: -22%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 224 150 / 0.42), rgb(255 214 130 / 0.14) 46%, transparent 68%);
 }
 
 .shamsa svg {
+  position: relative;
   display: block;
   width: 100%;
+  overflow: visible;
+}
+
+.shamsa__rim {
+  fill: rgb(8 24 52 / 0.32);
+  stroke: rgb(255 217 138 / 0.55);
+  stroke-width: 1;
+}
+
+.shamsa__empty { fill: rgb(255 255 255 / 0.2); }
+.shamsa__gold { fill: #ffd27a; }
+.shamsa__seal { fill: #ffe6ad; }
+
+.shamsa__ray {
+  cursor: pointer;
+}
+
+.shamsa__ray > * {
+  transition: opacity 0.2s;
+}
+
+.shamsa:has(.is-on) .shamsa__ray:not(.is-on) .shamsa__gold { opacity: 0.55; }
+.shamsa__ray.is-on .shamsa__empty { fill: rgb(255 255 255 / 0.5); }
+
+/* the gold runs out along the rays once, when the sun comes up */
+.shamsa__gold {
+  animation: ray-out 0.8s var(--ease) calc(0.15s + var(--i) * 14ms) backwards;
+}
+
+@keyframes ray-out {
+  from { transform: scale(0.46); }
+}
+
+.shamsa__hub { fill: var(--band); }
+
+.shamsa__ring {
+  fill: none;
+  stroke: var(--saffron);
+  stroke-width: 1;
 }
 
 .shamsa__pct {
+  fill: #fff;
   font-family: var(--f-ui);
-  font-size: 20px;
-  font-weight: 600;
-  fill: var(--ink);
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.shamsa__pct.is-juz {
+  fill: var(--band-ink);
+  font-family: var(--f-display);
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .shamsa__sub {
+  fill: #dfeae4;
   font-family: var(--f-ui);
   font-size: 9.5px;
-  fill: var(--ink-soft);
 }
 
-.progress__lede {
-  text-wrap: balance;
-  font-size: var(--t-lg);
+.sun__text {
+  margin-top: 30px;
+  text-align: center;
+}
+
+.sun__lede {
+  max-width: 32ch;
+  margin-inline: auto;
+  font-size: 1.18rem;
+  font-weight: 500;
   line-height: 1.75;
-  max-width: 36ch;
+  text-wrap: balance;
 }
 
+.sun__text .muted {
+  max-width: 44ch;
+  margin: 6px auto 0;
+  font-size: var(--t-sm);
+  text-wrap: balance;
+}
+
+/* ---------- three facts ---------- */
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 28px;
-  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 22px 0 0;
+  padding: 14px 4px 16px;
+  text-align: center;
 }
 
-@media (max-width: 560px) {
-  .facts {
-    justify-content: center;
-  }
-}
-
-.facts dt {
-  font-size: var(--t-xs);
-  color: var(--ink-soft);
+.facts > div + div {
+  border-inline-start: 1px solid var(--line);
 }
 
 .facts dd {
   margin: 0;
-  font-family: var(--f-display);
-  font-size: var(--t-2xl);
-  line-height: 1.2;
   color: var(--glaze);
+  font-size: 2.1rem;
+  line-height: 1.4;
 }
 
-.progress__section {
-  margin-top: 40px;
-}
-
-.progress__section > h2 {
-  font-size: var(--t-xl);
-  margin-bottom: 12px;
+.facts dt {
+  color: var(--ink-soft);
+  font-size: var(--t-xs);
 }
 
 /* ---------- calendar ---------- */
+.cal {
+  --cell-0: var(--niche);
+  --cell-1: #7fc0b5;
+  --cell-2: #3a978b;
+  --cell-3: #0e5e5a;
+  padding: 14px 14px 16px;
+}
+
+:root[data-theme='night'] .cal {
+  --cell-1: #3a7f7d;
+  --cell-2: #45b3a6;
+  --cell-3: #a3ebdf;
+}
+
+.cal__box {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 8px;
+}
+
+.cal__months {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  height: 1.7em;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.cal__days {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  align-items: center;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
 .cal__grid {
   display: grid;
+  grid-template-rows: repeat(7, auto);
   grid-auto-flow: column;
-  grid-template-rows: repeat(7, 1fr);
-  gap: 4px;
-  width: fit-content;
-  max-width: 100%;
+  grid-auto-columns: minmax(0, 1fr);
+  touch-action: pan-y;
+  cursor: crosshair;
 }
 
+/* the same star that holds a page in the riwaq */
 .cal__day {
-  width: 15px;
-  height: 15px;
-  border-radius: 3px;
-  background: var(--tile-empty);
-  transform: rotate(45deg) scale(0.78);
+  display: block;
+  aspect-ratio: 1;
+  background: var(--cell-0);
+  clip-path: polygon(50% 0, 64.600% 14.600%, 85.400% 14.600%, 85.400% 35.400%, 100% 50%, 85.400% 64.600%, 85.400% 85.400%, 64.600% 85.400%, 50% 100%, 35.400% 85.400%, 14.600% 85.400%, 14.600% 64.600%, 0 50%, 14.600% 35.400%, 14.600% 14.600%, 35.400% 14.600%);
+  transform: scale(0.88);
+  transition: transform 0.16s var(--ease), background-color 0.16s;
 }
 
-.cal__day.l1 { background: var(--s0); }
-.cal__day.l2 { background: var(--s2); }
-.cal__day.l3 { background: var(--s4); }
-.cal__day.lx { background: transparent; }
+.cal__day.l1 { background: var(--cell-1); }
+.cal__day.l2 { background: var(--cell-2); }
+.cal__day.l3 { background: var(--cell-3); }
+.cal__day.lx { visibility: hidden; }
 
-.cal__day.is-today {
-  outline: 2px solid var(--saffron);
-  outline-offset: 1px;
+.cal__day.is-read {
+  background: var(--saffron);
+  transform: scale(1.24) rotate(45deg);
 }
 
-@media (max-width: 420px) {
-  .cal__day {
-    width: 13px;
-    height: 13px;
-  }
+.cal__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 14px;
+  font-size: var(--t-sm);
+}
+
+.cal__foot p {
+  min-height: 1.65em;
+}
+
+.cal__foot strong {
+  font-weight: 650;
 }
 
 .cal__legend {
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-top: 10px;
+  margin-inline-start: auto;
   font-size: var(--t-xs);
 }
 
-/* ---------- settings ---------- */
-.settings__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
+.cal__legend .cal__day {
+  width: 15px;
 }
 
-.settings__label {
-  width: 120px;
-  font-weight: 500;
-}
-
-.settings__control {
-  flex: 1;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-
-.pseg {
-  display: inline-flex;
-  flex-wrap: wrap;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--wash);
-}
-
-.pseg button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  font-size: var(--t-sm);
-  color: var(--ink-soft);
-  transition: background 0.2s, color 0.2s;
-}
-
-.pseg button.on {
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-}
-
-.settings__select,
-.settings__text,
-.settings__num {
-  background: var(--paper);
-  border: 1.5px solid var(--line);
-  border-radius: 999px;
-  padding: 8px 14px;
-}
-
-.settings__num {
-  min-width: 90px;
-}
-
-.settings__text--wide {
-  flex: 1;
-  min-width: 220px;
-}
-
-.settings__note {
-  flex-basis: 100%;
-  font-size: var(--t-xs);
-}
-
-.progress__letters {
-  margin-top: 14px;
-  font-size: var(--t-sm);
-}
-
-.backup {
-  margin-top: 26px;
-  padding: 18px;
-  border-radius: var(--r-md);
-  border: 1.5px dashed var(--line);
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 14px;
-}
-
-.backup__icon {
-  color: var(--lapis);
-  grid-row: span 2;
-}
-
-.backup__text strong {
-  font-weight: 600;
-}
-
-.backup__text p {
-  font-size: var(--t-sm);
-}
-
-.backup__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.backup__msg {
-  grid-column: 1 / -1;
-  margin-top: 10px;
-  font-size: var(--t-sm);
-}
-
-.backup__msg.ok { color: var(--glaze); }
-.backup__msg.err { color: var(--rose-ink); }
-
-.danger {
-  margin-top: 28px;
-  font-size: var(--t-sm);
-}
-
-.danger p {
-  color: var(--rose-ink);
-  max-width: 54ch;
-}
-
-.danger__actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.danger__btn {
-  border-color: var(--rose);
-  color: var(--rose-ink);
-}
-
-.danger__link {
-  color: var(--ink-soft);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.facts dd small {
-  font-family: var(--f-ui);
-  font-size: var(--t-sm);
-  color: var(--ink-soft);
-}
-
-@media (max-width: 560px) {
-  .settings__row {
-    flex-direction: column;
-    align-items: flex-start;
+@media (min-width: 960px) {
+  .sun {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) 356px;
+    align-items: start;
+    min-height: 424px;
   }
-  .settings__label {
-    width: auto;
+
+  .sun .head__row {
+    justify-content: flex-start;
+    gap: 26px;
+  }
+
+  .shamsa {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 340px;
+    margin: 52px 0 0;
+  }
+
+  .sun__text {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    margin: 6px 0 0;
+    color: #fff;
+    text-align: start;
+  }
+
+  .sun__lede {
+    max-width: 30ch;
+    margin: 0;
+    font-size: 1.45rem;
+    text-wrap: pretty;
+  }
+
+  .sun__text .muted {
+    margin-inline: 0;
+    color: #fff;
+  }
+
+  .progress {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 0 28px;
+  }
+
+  .sun {
+    grid-column: 1 / -1;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 1fr;
+    margin-top: 66px;
+    padding-block: 10px;
+  }
+
+  .facts > div {
+    display: grid;
+    align-content: center;
+  }
+
+  .facts > div + div {
+    border-top: 1px solid var(--line);
+    border-inline-start: 0;
+  }
+
+  .facts dd {
+    font-size: 2.7rem;
+  }
+
+  .facts dt {
+    font-size: var(--t-sm);
+  }
+
+  .progress__cal {
+    margin-top: 26px;
+  }
+
+  .cal {
+    padding: 20px 26px 22px;
+  }
+
+  .cal__grid {
+    max-width: 780px;
+  }
+
+  .cal__months,
+  .cal__days {
+    font-size: var(--t-xs);
   }
 }

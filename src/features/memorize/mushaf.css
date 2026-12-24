@@ -1,0 +1,151 @@
+/* ---------- the index: a printed one, with the page at the end of every line ---------- */
+.index__search {
+  position: sticky;
+  z-index: 5;
+  top: calc(env(safe-area-inset-top) + 10px);
+  display: flex;
+  align-items: center;
+  margin: -30px 0 18px;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink-soft);
+  box-shadow: var(--lift-high);
+}
+
+.index__search svg {
+  flex: none;
+  margin-inline-start: 16px;
+}
+
+.index__search input {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 20px;
+  background: none;
+  outline: none;
+}
+
+.index__search:focus-within {
+  box-shadow: var(--lift-high), 0 0 0 2.5px var(--saffron);
+}
+
+.index__none {
+  padding: 24px 4px;
+  text-align: center;
+}
+
+.index__list {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+
+.index__list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.index__row {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+  content-visibility: auto;
+  contain-intrinsic-height: 72px;
+}
+
+.index__row:active {
+  background: var(--wash);
+}
+
+.index__num {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.index__num svg {
+  position: absolute;
+  inset: 0;
+  transition: rotate 0.5s var(--ease);
+}
+
+.index__num span {
+  position: relative;
+}
+
+.index__star { fill: var(--tile-empty); }
+
+/* light enough for the number to stay dark over it, until the surah is whole */
+.index__fill { fill: var(--s0); }
+.is-whole .index__fill { fill: var(--glaze); }
+.is-whole .index__num { color: var(--glaze-ink); }
+
+.index__name {
+  display: grid;
+  line-height: 1.5;
+}
+
+.index__name strong {
+  font-size: 1.3rem;
+  font-weight: 400;
+}
+
+.index__name small,
+.index__at small {
+  color: var(--ink-soft);
+  font-size: var(--t-xs);
+}
+
+.index__at {
+  display: grid;
+  justify-items: end;
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+  line-height: 1.5;
+}
+
+.index__at small {
+  color: var(--glaze);
+  font-weight: 600;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .index__row:hover {
+    background: var(--wash);
+  }
+  .index__row:hover .index__num svg {
+    rotate: 45deg;
+  }
+}
+
+@media (min-width: 760px) {
+  .index__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 0 26px;
+    padding: 12px 18px;
+  }
+  .index__list li + li {
+    border-top: 0;
+  }
+  .index__list li {
+    border-bottom: 1px solid var(--line);
+  }
+  .index__search {
+    top: 16px;
+    width: min(100%, 460px);
+    margin-bottom: 26px;
+  }
+}

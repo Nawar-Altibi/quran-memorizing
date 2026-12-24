@@ -1,16 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { AnimatePresence } from 'motion/react';
+import { AnimatePresence, motion, useDragControls } from 'motion/react';
 import { useStore } from '../../store/store';
-import { usePlan, useQuran, useToday } from '../../lib/hooks';
+import { usePageBar, usePlan, useQuietScroll, useQuran, useToday } from '../../lib/hooks';
 import { useRecitation } from '../../lib/audio';
 import { ar, juzOf, surahsOnPage, TOTAL_PAGES } from '../../lib/quran';
 import { RATING_LABEL, type Rating } from '../../lib/scheduler';
+import { Pick } from '../../components/Pick';
 import { Sheet } from '../../components/Sheet';
-import { Tile } from '../../components/Tile';
+import { STAR_POINTS, Tile } from '../../components/Tile';
 import { Guide } from './Guide';
 import { PageText } from './PageText';
-import { BackIcon, NextPageIcon, PauseIcon, PlayIcon, RepeatIcon, VeilIcon } from '../../icons/icons';
+import { Voice } from './Voice';
+import { BackIcon, NextPageIcon, PauseIcon, PlayIcon, RepeatIcon } from '../../icons/icons';
 import './memorize.css';
 
 type Veil = 'off' | 'starts' | 'all';
@@ -43,6 +45,10 @@ export function PageView() {
   const [loop, setLoop] = useState(false);
   const [sheet, setSheet] = useState(false);
   const rec = useRecitation(ayahs, settings.reciter, settings.repeat, loop);
+  const quiet = useQuietScroll();
+  const leaf = useDragControls();
+  const side = useRef(0);
+  usePageBar();
 
   useEffect(() => {
     setRevealed(new Set());
@@ -78,19 +84,39 @@ export function PageView() {
     } else setSheet(true);
   };
 
-  const go = (p: number) => navigate(`/page/${p}`, { replace: true });
+  // plain reading turns pages, by button, by finger or by the arrow keys; the mushaf runs right to left
+  const turns = !params.has('mode');
+  const go = (p: number) => {
+    if (p < 1 || p > TOTAL_PAGES) return;
+    side.current = Math.sign(p - page);
+    navigate(`/page/${p}`, { replace: true });
+  };
+  const turn = useRef(go);
+  turn.current = go;
+  useEffect(() => {
+    if (!turns) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || (e.target as HTMLElement).closest?.('select, input, [role=dialog], [role=radiogroup]')) return;
+      if (e.key === 'ArrowLeft') turn.current(page + 1);
+      if (e.key === 'ArrowRight') turn.current(page - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [turns, page]);
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/'));
   const setView = (view: 'guide' | 'page') =>
     setParams(view === 'page' ? { mode: 'new', view: 'page' } : { mode: 'new' }, { replace: true });
 
+  const names = quran ? surahsOnPage(quran, page).map((s) => s.name).join('، ') : ' ';
+
   return (
-    <div className="mz" style={{ ['--q-scale' as string]: settings.fontScale }}>
+    <div className={`mz ${guided ? 'is-guided' : ''} ${quiet ? 'is-quiet' : ''} ${rec.playing ? 'is-reciting' : ''}`} style={{ '--q-scale': settings.fontScale } as CSSProperties}>
       <header className="mz__bar">
         <button onClick={back} className="mz__icon-btn" aria-label="رجوع">
           <BackIcon />
         </button>
         <div className="mz__where">
-          <strong>{quran ? surahsOnPage(quran, page).map((s) => s.name).join('، ') : ' '}</strong>
+          <strong className="display">{names}</strong>
           <small>
             الصفحة {ar(page)}، الجزء {ar(juzOf(page))}
           </small>
@@ -105,14 +131,16 @@ export function PageView() {
             {ar(plan.doneReview.length + 1)} من {ar(due.length + plan.doneReview.length)}
           </span>
         )}
-        <div className="mz__pager" hidden={params.has('mode')}>
-          <button className="mz__icon-btn" disabled={page <= 1} onClick={() => go(page - 1)} aria-label="الصفحة السابقة">
-            <BackIcon />
-          </button>
-          <button className="mz__icon-btn" disabled={page >= TOTAL_PAGES} onClick={() => go(page + 1)} aria-label="الصفحة التالية">
-            <NextPageIcon />
-          </button>
-        </div>
+        {turns && (
+          <div className="mz__pager">
+            <button className="mz__icon-btn" disabled={page <= 1} onClick={() => go(page - 1)} aria-label="الصفحة السابقة">
+              <BackIcon />
+            </button>
+            <button className="mz__icon-btn" disabled={page >= TOTAL_PAGES} onClick={() => go(page + 1)} aria-label="الصفحة التالية">
+              <NextPageIcon />
+            </button>
+          </div>
+        )}
       </header>
 
       {guided && !halfDoneToday ? (
@@ -122,118 +150,121 @@ export function PageView() {
           <main className="mz__sheet">{error ? <p className="mz__error">{error}</p> : <div className="mz__loading" />}</main>
         )
       ) : (
-        <>
-      <div className="mz__tools">
-        <div className="seg" role="radiogroup" aria-label="وضع التسميع">
-          <VeilIcon size={18} className="seg__icon" />
-          {(Object.keys(VEIL_LABEL) as Veil[]).map((v) => (
-            <button key={v} role="radio" aria-checked={veil === v} className={veil === v ? 'on' : ''} onClick={() => setVeil(v)}>
-              {VEIL_LABEL[v]}
-            </button>
-          ))}
-        </div>
-        <div className="mz__font" aria-label="حجم الخط">
-          <button onClick={() => update({ fontScale: Math.max(0.8, +(settings.fontScale - 0.1).toFixed(1)) })} aria-label="تصغير الخط">
-            أ−
-          </button>
-          <button onClick={() => update({ fontScale: Math.min(1.6, +(settings.fontScale + 0.1).toFixed(1)) })} aria-label="تكبير الخط">
-            أ+
-          </button>
-        </div>
-      </div>
-
-      {veil !== 'off' && (
-        <p className="mz__veil-hint muted">
-          {veil === 'starts' ? 'سمّع الآية من أولها، ثم انقر عليها لتتأكد.' : 'سمّع الصفحة من حفظك، وانقر على أي آية لكشفها.'}
-        </p>
-      )}
-
-      <main className="mz__sheet">
-        {error && <p className="mz__error">{error}</p>}
-        {!quran && !error && <div className="mz__loading" aria-label="جارٍ تحميل الصفحة" />}
-        {quran && (
-          <PageText
-            quran={quran}
-            ayahs={ayahs}
-            current={rec.index}
-            hide={veil === 'off' ? 'none' : veil}
-            shown={revealed}
-            onAyah={(i) => {
-              if (veil !== 'off' && !revealed.has(`${i}:*`)) {
-                setRevealed(new Set(revealed).add(`${i}:*`));
-              } else {
-                rec.playFrom(i);
-              }
-            }}
-          />
-        )}
-        <p className="mz__page-no">{ar(page)}</p>
-      </main>
-
-      <footer className="mz__dock">
-        {rec.error && <p className="mz__audio-error">{rec.error}</p>}
-        <div className="player">
-          <button className="player__play" onClick={rec.toggle} aria-label={rec.playing ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}>
-            {rec.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
-            {rec.loading && <span className="player__spin" />}
-          </button>
-          <div className="player__now">
-            {rec.index === null ? (
-              <span className="muted">انقر على أي آية لتسمعها</span>
-            ) : (
-              <>
-                <strong>الآية {ar(ayahs[rec.index].ayah)}</strong>
-                {settings.repeat > 1 && (
-                  <span className="muted">
-                    {' '}
-                    التكرار {ar(rec.round)} من {ar(settings.repeat)}
-                  </span>
-                )}
-              </>
+        <div className="mz__body">
+          <div className="mz__tools">
+            <Pick label="وضع التسميع" value={veil} onChange={setVeil} options={Object.entries(VEIL_LABEL) as [Veil, string][]} />
+            <div className="mz__font" role="group" aria-label="حجم الخط">
+              <button onClick={() => update({ fontScale: Math.max(0.8, +(settings.fontScale - 0.1).toFixed(1)) })} aria-label="تصغير الخط" data-mark="أ−" />
+              <button onClick={() => update({ fontScale: Math.min(1.6, +(settings.fontScale + 0.1).toFixed(1)) })} aria-label="تكبير الخط" data-mark="أ+" />
+            </div>
+            {veil !== 'off' && (
+              <p className="mz__veil-hint muted">
+                {veil === 'starts' ? 'سمّع الآية من أولها، ثم انقر عليها لتتأكد.' : 'سمّع الصفحة من حفظك، وانقر على أي آية لكشفها.'}
+              </p>
             )}
           </div>
-          <div className="player__opts">
-            <label className="player__repeat">
-              <span className="sr-only">عدد تكرار كل آية</span>
-              <select value={settings.repeat} onChange={(e) => update({ repeat: Number(e.target.value) })}>
-                {REPEATS.map((r) => (
-                  <option key={r} value={r}>
-                    ×{ar(r)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              className={`player__loop ${loop ? 'on' : ''}`}
-              onClick={() => setLoop(!loop)}
-              aria-pressed={loop}
-              title="إعادة الصفحة كاملة بعد آخر آية"
-            >
-              <RepeatIcon size={20} />
-              <span className="sr-only">إعادة الصفحة</span>
-            </button>
-          </div>
-        </div>
-        {half && !isSecondHalf && !halfDoneToday ? (
-          <button
-            className="btn btn--primary mz__done"
-            onClick={askOrStoreHalf}
+
+          <motion.main
+            key={page}
+            className="mz__sheet"
+            initial={side.current ? { opacity: 0, x: side.current * -48 } : false}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            drag={turns ? 'x' : false}
+            dragListener={false}
+            dragControls={leaf}
+            dragDirectionLock
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={{ left: page <= 1 ? 0.06 : 0.45, right: page >= TOTAL_PAGES ? 0.06 : 0.45 }}
+            onPointerDown={(e) => turns && e.pointerType === 'touch' && leaf.start(e)}
+            onDragEnd={(_, { offset, velocity }) => {
+              if (offset.x > 70 || velocity.x > 480) go(page + 1);
+              else if (offset.x < -70 || velocity.x < -480) go(page - 1);
+            }}
           >
-            سجّل النصف الأول
-          </button>
-        ) : halfDoneToday && !state ? (
-          <p className="mz__note muted">سجّلت النصف الأول اليوم. النصف الثاني ينتظرك غدًا.</p>
-        ) : !state && !params.has('mode') ? (
-          <button className="btn btn--primary mz__done" onClick={() => setView('guide')}>
-            احفظ هذه الصفحة خطوة خطوة
-          </button>
-        ) : (
-          <button className="btn btn--primary mz__done" onClick={() => setSheet(true)}>
-            {state ? 'سجّل المراجعة' : 'سجّل الحفظ'}
-          </button>
-        )}
-      </footer>
-        </>
+            {error && <p className="mz__error">{error}</p>}
+            {!quran && !error && <div className="mz__loading" aria-label="جارٍ تحميل الصفحة" />}
+            {quran && (
+              <PageText
+                quran={quran}
+                ayahs={ayahs}
+                current={rec.index}
+                hide={veil === 'off' ? 'none' : veil}
+                shown={revealed}
+                onAyah={(i) => {
+                  if (veil !== 'off' && !revealed.has(`${i}:*`)) {
+                    setRevealed(new Set(revealed).add(`${i}:*`));
+                  } else {
+                    rec.playFrom(i);
+                  }
+                }}
+              />
+            )}
+            <p className="mz__page-no">
+              <svg viewBox="-52 -52 104 104" aria-hidden="true">
+                <polygon points={STAR_POINTS} />
+              </svg>
+              <span>{ar(page)}</span>
+            </p>
+          </motion.main>
+
+          <footer className="mz__dock">
+            {rec.error && <p className="mz__audio-error">{rec.error}</p>}
+            <div className="player">
+              <button className="player__play" onClick={rec.toggle} aria-label={rec.playing ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}>
+                {rec.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
+                {rec.loading && <span className="player__spin" />}
+              </button>
+              <div className="player__now">
+                {rec.index === null ? (
+                  <span className="muted">انقر على أي آية لتسمعها</span>
+                ) : (
+                  <>
+                    <Voice on={rec.playing} />
+                    <strong>الآية {ar(ayahs[rec.index].ayah)}</strong>
+                    {settings.repeat > 1 && (
+                      <span className="muted">
+                        {' '}
+                        التكرار {ar(rec.round)} من {ar(settings.repeat)}
+                      </span>
+                    )}
+                  </>
+                )}
+              </div>
+              <div className="player__opts">
+                <label className="player__repeat">
+                  <span className="sr-only">عدد تكرار كل آية</span>
+                  <select value={settings.repeat} onChange={(e) => update({ repeat: Number(e.target.value) })}>
+                    {REPEATS.map((r) => (
+                      <option key={r} value={r}>
+                        ×{ar(r)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button className={`player__loop ${loop ? 'on' : ''}`} onClick={() => setLoop(!loop)} aria-pressed={loop} title="إعادة الصفحة كاملة بعد آخر آية">
+                  <RepeatIcon size={20} />
+                  <span className="sr-only">إعادة الصفحة</span>
+                </button>
+              </div>
+            </div>
+            {half && !isSecondHalf && !halfDoneToday ? (
+              <button className="btn btn--primary mz__done" onClick={askOrStoreHalf}>
+                سجّل النصف الأول
+              </button>
+            ) : halfDoneToday && !state ? (
+              <p className="mz__note muted">سجّلت النصف الأول اليوم. النصف الثاني ينتظرك غدًا.</p>
+            ) : !state && !params.has('mode') ? (
+              <button className="btn btn--primary mz__done" onClick={() => setView('guide')}>
+                احفظ هذه الصفحة خطوة خطوة
+              </button>
+            ) : (
+              <button className="btn btn--primary mz__done" onClick={() => setSheet(true)}>
+                {state ? 'سجّل المراجعة' : 'سجّل الحفظ'}
+              </button>
+            )}
+          </footer>
+        </div>
       )}
 
       <AnimatePresence>

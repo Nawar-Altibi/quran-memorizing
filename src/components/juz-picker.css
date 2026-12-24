@@ -6,11 +6,11 @@
 
 /* little arches */
 .juz-pick button {
-  height: 50px;
-  padding-top: 6px;
-  border-radius: 26px 26px 6px 6px / 28px 28px 6px 6px;
-  border: 1.5px solid var(--stone);
+  height: 54px;
+  padding-top: 8px;
+  border-radius: 28px 28px 7px 7px / 34px 34px 7px 7px;
   background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--stone);
   font-weight: 600;
   transition: transform 0.15s var(--ease), background-color 0.2s, color 0.2s;
 }
@@ -20,9 +20,9 @@
 }
 
 .juz-pick button[aria-pressed='true'] {
-  background: var(--glaze);
-  border-color: var(--glaze);
-  color: var(--glaze-ink);
+  background: var(--band);
+  box-shadow: inset 0 0 0 1.5px var(--band), inset 0 0 0 3px var(--saffron);
+  color: var(--band-ink);
 }
 
 .juz-pick button:disabled {
@@ -37,11 +37,11 @@
 }
 
 .chips button {
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1.5px solid var(--stone);
+  min-height: 48px;
+  padding: 8px 17px;
+  border-radius: var(--r-md);
   background: var(--paper);
+  box-shadow: var(--lift);
   transition: transform 0.15s var(--ease), background-color 0.2s, color 0.2s;
 }
 
@@ -51,7 +51,6 @@
 
 .chips button[aria-checked='true'] {
   background: var(--glaze);
-  border-color: var(--glaze);
   color: var(--glaze-ink);
 }
 
@@ -64,13 +63,15 @@
 
 .field input {
   width: 100%;
-  background: var(--paper);
-  border: 1.5px solid var(--stone);
+  height: 54px;
+  padding: 0 16px;
+  border: 0;
   border-radius: var(--r-md);
-  padding: 12px 14px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1.5px var(--stone);
 }
 
 .field input:focus {
   outline: none;
-  border-color: var(--glaze);
+  box-shadow: inset 0 0 0 2px var(--glaze);
 }

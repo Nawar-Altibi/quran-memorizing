@@ -1,0 +1,88 @@
+.tale-card {
+  display: grid;
+  width: 100%;
+  overflow: hidden;
+  text-align: start;
+  text-decoration: none;
+  transition: transform 0.2s var(--ease), box-shadow 0.25s;
+}
+
+:is(a, button).tale-card:active {
+  transform: scale(0.985);
+}
+
+.tale-card__pic {
+  position: relative;
+  display: block;
+  height: 196px;
+  overflow: hidden;
+}
+
+/* the whole scene, not only the foot of it */
+.tale-card__pic .scene__land {
+  inset: auto 0 -58px;
+  height: calc(100% + 78px);
+}
+
+.tale-card__pic .scene__orb {
+  --size: 34px;
+  width: 34px;
+  height: 34px;
+  transform: translate(calc((80 - var(--p) * 64) * 1cqw), 22px);
+}
+
+@container (max-height: 600px) {
+  .tale-card__pic .scene__orb { display: block; }
+}
+
+.tale-card.is-locked .scene {
+  filter: saturate(0.5) brightness(0.82);
+}
+
+.tale-card__text {
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding: 14px 18px 12px;
+}
+
+.tale-card__text strong {
+  font-size: 1.55rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.tale-card__text .muted {
+  font-size: var(--t-sm);
+  text-wrap: pretty;
+}
+
+.tale-card__go {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--glaze);
+  font-size: var(--t-sm);
+  font-weight: 650;
+}
+
+.is-locked .tale-card__go {
+  color: var(--ink-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tale-card.is-open:hover {
+    box-shadow: var(--lift-high);
+  }
+  /* walking a little closer to the place */
+  .tale-card.is-open:hover .scene {
+    --p: 0.78 !important;
+  }
+  .tale-card__go svg {
+    transition: transform 0.2s var(--ease);
+  }
+  .tale-card.is-open:hover .tale-card__go svg {
+    transform: translateX(-5px);
+  }
+}

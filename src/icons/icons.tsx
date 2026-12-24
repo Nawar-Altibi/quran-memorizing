@@ -146,13 +146,6 @@ export const RepeatIcon = (p: P) => (
 );
 
 /** Eye with a veil — hide-words (tasmee') mode. */
-export const VeilIcon = (p: P) => (
-  <Svg {...p}>
-    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
-    <path d="M2.5 12c3 1.6 6.2 2.4 9.5 2.4s6.5-.8 9.5-2.4" />
-  </Svg>
-);
-
 export const BackIcon = (p: P) => (
   <Svg {...p}>
     <path d="M9 6l6 6-6 6" />
@@ -197,5 +190,21 @@ export const InkwellIcon = (p: P) => (
     <path d="M6 12h10v6.5a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 6 18.5z" />
     <path d="M8 12V10h6v2" />
     <path d="M13 10l8-8" />
+  </Svg>
+);
+
+export const SearchIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="M15.500 15.500L20.500 20.500" />
+  </Svg>
+);
+
+/** Settings, as three beads on their threads. */
+export const TuneIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M3.500 7h7M15.500 7h5M3.500 17h4M12.500 17h8" />
+    <circle cx="13" cy="7" r="2.500" />
+    <circle cx="10" cy="17" r="2.500" />
   </Svg>
 );

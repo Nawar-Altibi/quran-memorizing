@@ -1,6 +1,7 @@
-import { memo, useId, useMemo, type ReactNode } from 'react';
+import { memo, useId, useMemo, type CSSProperties } from 'react';
 import { ar } from '../lib/quran';
-import { hijriDay, moonPath, periodAt, SKY, type Period } from '../lib/sky';
+import { isNight, useSkyTone } from '../lib/hooks';
+import { hijriDay, moonPath, toneOf, type Period } from '../lib/sky';
 import type { PageState } from '../lib/scheduler';
 import { STAR_POINTS } from './Tile';
 import './arch.css';
@@ -22,7 +23,11 @@ const COLS = 5;
 const CELL = SPAN / COLS;
 const DADO_ROWS = 4;
 
-const OPENING = `M${X0} ${BASE}V${SPRING}A${R} ${R} 0 0 1 ${CX} ${TOP}A${R} ${R} 0 0 1 ${X1} ${SPRING}V${BASE}Z`;
+const opening = (dx = 0, dy = 0) =>
+  `M${X0 + dx} ${BASE + dy}V${SPRING + dy}A${R} ${R} 0 0 1 ${CX + dx} ${TOP + dy}A${R} ${R} 0 0 1 ${X1 + dx} ${SPRING + dy}V${BASE + dy}Z`;
+const OPENING = opening();
+/** the thickness of the wall, seen as shade inside the opening */
+const DEPTH = OPENING + opening(-7, 9);
 
 /** Alternating stones, as in Damascene ablaq: courses up both jambs, then wedges to the crown. */
 const STONES = (() => {
@@ -80,8 +85,7 @@ export interface ArchTile {
 
 export interface ArchProps {
   tiles: ArchTile[];
-  /** 0 = lantern out, 1 = fully lit */
-  light?: number;
+  /** another hour than the present one */
   period?: Period;
   current?: number;
   /** page whose tile is being set right now */
@@ -89,6 +93,10 @@ export interface ArchProps {
   picked?: number | null;
   numbers?: boolean;
   mini?: boolean;
+  /** the sun or the moon, when the arch is the only window on the sky */
+  orb?: boolean;
+  /** the tiles run up the wall once */
+  arriving?: boolean;
   today?: string;
   onPage?: (page: number) => void;
   label: string;
@@ -97,20 +105,22 @@ export interface ArchProps {
 
 export const Arch = memo(function Arch({
   tiles,
-  light = 0,
   period,
   current,
   fresh,
   picked,
   numbers,
   mini,
+  orb = true,
+  arriving,
   today,
   onPage,
   label,
   className = '',
 }: ArchProps) {
   const id = useId();
-  const time = period ?? periodAt();
+  const now = useSkyTone();
+  const tone = period ? toneOf(period, isNight()) : now;
   const held = tiles.filter((t) => t.state).length;
   const whole = tiles.length > 0 && held === tiles.length;
   const rows = Math.ceil(tiles.length / COLS);
@@ -138,9 +148,14 @@ export const Arch = memo(function Arch({
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className={`arch ${mini ? 'arch--mini' : ''} ${whole ? 'is-whole' : ''} ${held === 0 ? 'is-bare' : ''} ${className}`}
-      role={onPage ? 'group' : 'img'}
-      aria-label={label}
+      className={`arch ${mini ? 'arch--mini' : ''} ${whole ? 'is-whole' : ''} ${held === 0 ? 'is-bare' : ''} ${arriving ? 'is-arriving' : ''} ${className}`}
+      style={
+        period &&
+        ({ '--sky-top': tone.top, '--sky-mid': tone.mid, '--sky-low': tone.low, '--sky-near': tone.near } as CSSProperties)
+      }
+      role={label ? (onPage ? 'group' : 'img') : undefined}
+      aria-label={label || undefined}
+      aria-hidden={label ? undefined : true}
     >
       <defs>
         <clipPath id={`${id}o`}>
@@ -148,7 +163,7 @@ export const Arch = memo(function Arch({
         </clipPath>
       </defs>
 
-      {!mini && <Spandrels />}
+      {!mini && <Rosettes />}
 
       {STONES.list.map((s) => (
         <path
@@ -161,8 +176,11 @@ export const Arch = memo(function Arch({
       ))}
 
       <g clipPath={`url(#${id}o)`}>
-        <Sky time={time} id={id} mini={mini} />
+        <Beyond id={id} mini={mini} night={tone.night} orb={orb} t={tone.t} />
+        {mini && whole && <circle className="arch__glow" cx={CX} cy={SPRING - 6} r="104" />}
+        {mini && <path d={DEPTH} className="arch__depth" fillRule="evenodd" />}
         <rect className="arch__dado" x={X0} y={BASE - DADO_ROWS * CELL} width={SPAN} height={DADO_ROWS * CELL} />
+        {mini && rows > DADO_ROWS && <CrestBack count={tiles.length - DADO_ROWS * COLS} />}
         {crosses.map((c) => (
           <polygon
             key={c.key}
@@ -182,6 +200,7 @@ export const Arch = memo(function Arch({
                 className={`arch__star ${s ? 'is-held' : ''} ${t.page === current ? 'is-current' : ''} ${t.page === picked ? 'is-picked' : ''}`}
                 style={s ? { fill: `var(--s${s.strength})` } : undefined}
               />
+              {s && !mini && <polygon points={STAR_POINTS} transform="scale(.66)" className="arch__facet" />}
               {s && s.strength >= 5 && !numbers && <circle r="11" className="arch__seal" />}
               {numbers && (
                 <text className={`arch__no ${s && s.strength >= 2 ? 'on-dark' : ''}`} y="9" textAnchor="middle">
@@ -195,6 +214,7 @@ export const Arch = memo(function Arch({
             <g
               key={t.page}
               transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${CELL / 100})`}
+              style={arriving ? ({ '--k': k } as CSSProperties) : undefined}
               {...(onPage && {
                 role: 'button',
                 tabIndex: 0,
@@ -213,83 +233,88 @@ export const Arch = memo(function Arch({
             </g>
           );
         })}
-        {!mini && <Lantern light={light} id={id} />}
+        {!mini && <path d={DEPTH} className="arch__depth" fillRule="evenodd" />}
       </g>
       <path d={OPENING} className="arch__edge" />
     </svg>
   );
 });
 
-function Spandrels() {
+/** Longer juz rise past the wall: the plaster behind those last tiles. */
+function CrestBack({ count }: { count: number }) {
+  const w = Math.min(COLS, count) * CELL + 6;
+  return <rect className="arch__dado" x={CX - w / 2} y={BASE - (DADO_ROWS + 1) * CELL - 3} width={w} height={CELL + 4} rx="5" />;
+}
+
+function Rosettes() {
   return (
-    <g className="arch__spandrel">
-      <path d={`M3 ${BASE}V3H${W - 3}V${BASE}`} />
-      {[36, W - 36].map((x) => (
-        <g key={x} transform={`translate(${x} 38)`}>
-          <polygon points={STAR_POINTS} transform="scale(.36)" />
-          <polygon points={STAR_POINTS} transform="scale(.17)" className="arch__spandrel-eye" />
+    <g className="arch__rosette">
+      {[33, W - 33].map((x) => (
+        <g key={x} transform={`translate(${x} 36)`}>
+          <polygon points={STAR_POINTS} transform="scale(.42)" />
+          <polygon points={STAR_POINTS} transform="scale(.2)" className="arch__rosette-eye" />
         </g>
       ))}
     </g>
   );
 }
 
-/* ---------- sky ---------- */
+/* ---------- what is seen through it ---------- */
 
 const STARS = [
   [88, 128, 1.1], [112, 74, 1.4], [134, 104, 0.9], [176, 66, 1.2], [198, 112, 1], [222, 142, 1.3], [70, 156, 0.9],
   [160, 134, 1], [120, 150, 1.1], [208, 84, 0.8], [182, 152, 0.9], [96, 104, 0.8],
 ];
 
-function Sky({ time, id, mini }: { time: Period; id: string; mini?: boolean }) {
-  const tone = SKY[time];
+function Beyond({ id, mini, night, orb, t }: { id: string; mini?: boolean; night: boolean; orb: boolean; t: number }) {
   return (
     <>
       <defs>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={tone.stops[0]} />
-          <stop offset=".55" stopColor={tone.stops[1]} />
-          <stop offset="1" stopColor={tone.stops[2]} />
+          <stop offset="0" style={{ stopColor: 'var(--sky-top)' }} />
+          <stop offset=".55" style={{ stopColor: 'var(--sky-mid)' }} />
+          <stop offset="1" style={{ stopColor: 'var(--sky-low)' }} />
         </linearGradient>
       </defs>
       <rect className="arch__sky" x={X0} y={TOP} width={SPAN} height={BASE - DADO_ROWS * CELL - TOP + 2} fill={`url(#${id}s)`} />
       {!mini && (
         <>
-          {tone.night ? (
-            <>
-              <g fill="#fff">
-                {STARS.map(([x, y, r], i) => (
-                  <circle key={i} cx={x} cy={y} r={r} className="arch__twinkle" style={{ animationDelay: `${(i * 0.7) % 4}s` }} />
-                ))}
-              </g>
-              <Moon x={206} y={104} />
-            </>
-          ) : (
-            <circle cx={time === 'duha' ? 212 : time === 'zuhr' ? 196 : 92} cy={time === 'zuhr' ? 88 : 122} r="12" fill="#fff4cf" />
+          {night && (
+            <g fill="#fff">
+              {STARS.map(([x, y, r], i) => (
+                <circle key={i} cx={x} cy={y} r={r} opacity=".85" />
+              ))}
+            </g>
           )}
-          <Skyline fill={tone.skyline} lit={tone.night} />
+          {orb && (
+            <g transform={`translate(${(236 - t * 172).toFixed(1)} ${(150 - Math.sin(t * Math.PI) * 62).toFixed(1)})`}>
+              {night ? (
+                <>
+                  <circle r="20" fill="#fdf3d3" opacity=".14" />
+                  <path d={moonPath(hijriDay(), 12)} fill="#fdf3d3" />
+                </>
+              ) : (
+                <>
+                  <circle r="24" fill="#fff0c4" opacity=".35" />
+                  <circle r="13" fill="#fff6d8" />
+                </>
+              )}
+            </g>
+          )}
+          <Skyline lit={night} />
         </>
       )}
     </>
   );
 }
 
-function Moon({ x, y }: { x: number; y: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <circle r="12" fill="#fff" opacity=".12" />
-      <path d={moonPath(hijriDay(), 12)} fill="#fdf3d3" />
-    </g>
-  );
-}
-
 /** Domes, a minaret and palms on the horizon. */
-function Skyline({ fill, lit }: { fill: string; lit: boolean }) {
+function Skyline({ lit }: { lit: boolean }) {
   return (
-    <g fill={fill}>
+    <g style={{ fill: 'var(--sky-near)' }}>
       <path d="M34 200v-20h14v-6h12v6h6v-12h22v12h10v-8q0-15 15-22q15 7 15 22v8h12v-10h16v10h10v-6q0-20 22-28q22 8 22 28v6h12v-8h12v8h22v20z" />
       <path d="M73 200v-62h-3v-4h3v-12h-2v-3h2l5-13 5 13h2v3h-2v12h3v4h-3v62z" />
-      <path d="M187 142v-5a4 4 0 1 1 2 0v5z" />
+      <path d="M187.300 142v-7h1.400v7zM188.700 128a4.200 4.200 0 1 0 3.200 7 3.600 3.600 0 0 1-3.200-7z" />
       <path d="M248 200c1-16 0-27-2-36-6-3-12-1-15 4 1-7 7-10 13-8-3-5-9-6-13-4 4-5 12-4 15 2 2-6 9-8 14-5-5 0-10 3-11 7 6-1 11 3 12 9-3-5-8-7-12-6 3 10 3 22 3 37z" />
       {lit && (
         <g fill="#ffd98a" opacity=".85">
@@ -303,49 +328,5 @@ function Skyline({ fill, lit }: { fill: string; lit: boolean }) {
   );
 }
 
-/* ---------- lantern ---------- */
-
-function Lantern({ light, id }: { light: number; id: string }) {
-  const lit = light > 0;
-  return (
-    <g className={`lamp ${lit ? 'is-lit' : ''}`} style={{ ['--light' as string]: light }}>
-      <defs>
-        <radialGradient id={`${id}g`}>
-          <stop offset="0" stopColor="#ffd98a" stopOpacity=".95" />
-          <stop offset=".4" stopColor="#ffc35c" stopOpacity=".4" />
-          <stop offset="1" stopColor="#ffb84a" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <circle className="lamp__glow" cx={CX} cy="93" r="74" fill={`url(#${id}g)`} />
-      <g className="lamp__swing">
-        <LanternBody x={CX} y={0} />
-      </g>
-    </g>
-  );
-}
-
-function LanternBody({ x, y }: { x: number; y: number }): ReactNode {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <path d="M0 30v27" className="lamp__chain" />
-      <circle cy="59" r="3" className="lamp__line" />
-      <path d="M0 62c7 3 10 7 11 12h-22c1-5 4-9 11-12z" className="lamp__metal" />
-      <path d="M-11 74h22l5 20-7 18h-18l-7-18z" className="lamp__glass" />
-      <path d="M-4 74l-3 20 3 18M4 74l3 20-3 18M-16 94h32" className="lamp__line" />
-      <path d="M0 84c4 5 6 9 6 13a6 6 0 0 1-12 0c0-4 2-8 6-13z" className="lamp__flame" />
-      <path d="M-9 112h18l-3 6h-12zM0 118v6" className="lamp__metal lamp__line" />
-    </g>
-  );
-}
-
-/** The lantern on its own, for the week strip. */
-export function LanternMark({ lit }: { lit: boolean }) {
-  return (
-    <svg viewBox="-20 54 40 72" className={`lamp lamp--mark ${lit ? 'is-lit' : ''}`} aria-hidden="true">
-      <LanternBody x={0} y={0} />
-    </svg>
-  );
-}
-
 /** The bare arch outline, for covers and masks. */
-export const COVER_PATH = `M${X0} ${BASE}V${SPRING}A${R} ${R} 0 0 1 ${CX} ${TOP}A${R} ${R} 0 0 1 ${X1} ${SPRING}V${BASE}Z`;
+export const COVER_PATH = OPENING;

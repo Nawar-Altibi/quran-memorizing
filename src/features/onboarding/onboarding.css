@@ -1,72 +1,123 @@
 .ob {
-  width: min(100%, 560px);
-  min-height: 100dvh;
-  margin-inline: auto;
-  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
-  align-items: center;
+  min-height: 100dvh;
+}
+
+/* ---------- the sky, and the question written in it ---------- */
+.ob__sky {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px;
+  gap: 14px;
+  align-items: end;
+  min-height: calc(184px + env(safe-area-inset-top));
+  padding: calc(env(safe-area-inset-top) + 20px) 20px 10px;
+  color: #fff;
+  background: var(--band);
+}
+
+/* the sky is this panel here, not the whole window */
+.ob__sky .sky--full {
+  position: absolute;
+  height: 100%;
+}
+
+.ob__sky .sky__deep { animation: none; }
+
+.ob__head {
+  position: relative;
+  align-self: start;
+}
+
+.ob__head h1 {
+  font-size: 2.05rem;
+  line-height: 1.5;
+}
+
+.ob__head p {
+  max-width: 40ch;
+  font-size: var(--t-sm);
+  text-wrap: pretty;
 }
 
 .ob__arch {
-  width: 104px;
-  flex: none;
-  transition: width 0.5s var(--ease-drawer);
+  margin-bottom: -10px;
+}
+
+.ob__arch .arch__rosette { display: none; }
+
+.ob__roof {
+  position: absolute;
+  inset: auto 0 -0.5px;
+}
+
+/* the city would stand behind the words on so low a sky */
+.ob:not(.ob--hi) .sky :is(.sky__far, .sky__near, .sky__orb, .sky__stars) { display: none; }
+
+/* here the light has its own place, whatever the hour */
+.ob .sky__orb {
+  top: 7%;
+  bottom: auto;
+  left: 17%;
+}
+
+.ob--hi .sky__stars {
+  -webkit-mask: linear-gradient(#000 0 11%, transparent 16% 46%, #000 52%);
+  mask: linear-gradient(#000 0 11%, transparent 16% 46%, #000 52%);
+}
+
+/* ---------- the first screen: nothing but the sky, the arch and one button ---------- */
+.ob--hi .ob__sky {
+  flex: 1;
+  grid-template: 1fr auto / 1fr;
+  justify-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.ob--hi .ob__head {
+  align-self: center;
+}
+
+.ob--hi .ob__head h1 {
+  font-size: 5.4rem;
+  line-height: 1.4;
+}
+
+.ob--hi .ob__head p {
+  max-width: 30ch;
+  font-size: 1.08rem;
+  line-height: 1.8;
+  text-wrap: balance;
 }
 
 .ob--hi .ob__arch {
-  width: min(78vw, 320px, 46svh);
-  margin-top: auto;
+  width: min(66vw, 280px, 38svh);
 }
 
+/* ---------- answers ---------- */
 .ob__body {
-  width: 100%;
-  flex: 1;
   display: flex;
   flex-direction: column;
+  flex: 1;
+  padding: 18px 20px max(20px, env(safe-area-inset-bottom));
 }
 
 .ob--hi .ob__body {
   flex: none;
-  margin-bottom: auto;
-}
-
-.ob__title {
-  font-size: 4rem;
-  line-height: 1.35;
-  color: var(--glaze);
-}
-
-.ob__lede {
-  max-width: 32ch;
-  margin-inline: auto;
-  font-size: 1.1rem;
-  text-wrap: balance;
+  text-align: center;
 }
 
 .ob__step {
   display: grid;
   gap: 14px;
-  padding-top: 10px;
-}
-
-.ob__step--hi {
-  gap: 0;
-  text-align: center;
-}
-
-.ob__q {
-  font-size: var(--t-2xl);
-}
-
-.ob__q + p {
-  margin-top: -10px;
 }
 
 .ob__sub {
-  margin-top: 14px;
-  font-size: var(--t-lg);
-  font-weight: 600;
+  margin-top: 12px;
+  font-size: 1.12rem;
+  font-weight: 650;
 }
 
 .ob__sub + p {
@@ -74,57 +125,151 @@
   font-size: var(--t-sm);
 }
 
-.ob__khatm {
-  font-size: var(--t-md);
-}
-
-.ob__khatm strong {
-  color: var(--glaze);
-}
-
 .ob__actions {
   position: sticky;
   bottom: 0;
-  margin-top: auto;
-  padding: 22px 0 6px;
+  z-index: 3;
   display: flex;
   gap: 10px;
-  background: linear-gradient(transparent, var(--plaster) 18px);
+  margin-top: auto;
+  padding: 24px 0 6px;
+  background: linear-gradient(transparent, var(--plaster) 20px);
+}
+
+.ob--hi .ob__actions {
+  padding-top: 6px;
 }
 
 .ob__actions .btn {
-  min-height: 56px;
+  min-height: 58px;
+}
+
+.ob__account {
+  padding-top: 10px;
+  font-size: var(--t-sm);
 }
 
 @media (min-width: 960px) {
   .ob {
-    width: min(100%, 1060px);
-    flex-direction: row;
-    align-items: center;
-    gap: 90px;
+    display: grid;
+    grid-template-columns: 44% 56%;
   }
+
+  .ob__sky,
+  .ob--hi .ob__sky {
+    position: sticky;
+    top: 0;
+    grid-template: auto 1fr / 1fr;
+    justify-items: center;
+    height: 100dvh;
+    padding: 9svh 48px 14px;
+  }
+
+  .ob:not(.ob--hi) .sky :is(.sky__far, .sky__near, .sky__orb, .sky__stars) { display: block; }
+
+  .ob:not(.ob--hi) .sky__orb {
+    top: 33svh;
+    left: 15%;
+  }
+
+  .ob:not(.ob--hi) .sky__stars {
+    -webkit-mask: linear-gradient(transparent 0 27svh, #000 36svh);
+    mask: linear-gradient(transparent 0 27svh, #000 36svh);
+  }
+
+  .ob__head {
+    justify-self: stretch;
+  }
+
+  .ob__head h1 {
+    font-size: 3.2rem;
+  }
+
+  .ob__head p {
+    font-size: 1.1rem;
+  }
+
   .ob__arch,
   .ob--hi .ob__arch {
-    order: 2;
-    width: min(400px, 62svh);
-    margin: 0;
+    align-self: end;
+    width: min(74%, 400px, 56svh);
   }
-  .ob__body,
-  .ob--hi .ob__body {
-    flex: 1;
-    margin: 0;
+
+  .ob__body {
+    justify-content: center;
+    width: min(100%, 640px);
+    margin-inline: auto;
+    padding: 48px 40px;
   }
-  .ob__step--hi {
-    text-align: start;
-  }
-  .ob__lede {
-    margin-inline: 0;
-  }
+
   .ob__actions {
     margin-top: 0;
+    padding-top: 30px;
+  }
+
+  .ob--hi .sky__orb {
+    top: 12%;
+    left: 49%;
+  }
+
+  .ob--hi .sky__stars {
+    -webkit-mask: radial-gradient(ellipse 34% 36% at 76% 46%, transparent 78%, #000 100%);
+    mask: radial-gradient(ellipse 34% 36% at 76% 46%, transparent 78%, #000 100%);
+  }
+
+  /* the welcome takes the whole window */
+  .ob--hi {
+    position: relative;
+    grid-template-columns: 1fr;
+  }
+
+  .ob--hi .ob__sky {
+    grid-template: 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    padding: 0 max(60px, calc(50vw - 600px)) 14px;
+    text-align: start;
+  }
+
+  .ob--hi .ob__head {
+    align-self: center;
+    margin-bottom: 24svh;
+  }
+
+  .ob--hi .ob__head h1 {
+    font-size: 8.4rem;
+  }
+
+  .ob--hi .ob__head p {
+    max-width: 34ch;
+    font-size: 1.3rem;
+    text-wrap: pretty;
+  }
+
+  .ob--hi .ob__arch {
+    width: min(100%, 440px, 66svh);
+  }
+
+  .ob--hi .ob__body {
+    position: absolute;
+    top: 64svh;
+    right: max(60px, calc(50vw - 600px));
+    width: 300px;
+    margin: 0;
+    padding: 0;
+    color: #fff;
+    text-align: start;
+  }
+
+  .ob--hi .ob__actions {
+    background: none;
+  }
+
+  .ob--hi .signin__link {
+    color: #fff;
   }
 }
 
+/* ---------- a few answers, one of them chosen ---------- */
 .choices {
   display: grid;
   gap: 10px;
@@ -135,11 +280,15 @@
   gap: 14px;
   align-items: flex-start;
   padding: 14px 16px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--r-md);
+  border-radius: 18px;
   background: var(--paper);
+  box-shadow: var(--lift);
   cursor: pointer;
-  transition: border-color 0.2s, background 0.2s;
+  transition: box-shadow 0.2s, transform 0.15s var(--ease);
+}
+
+.choice:active {
+  transform: scale(0.985);
 }
 
 .choice:has(input:focus-visible) {
@@ -148,8 +297,7 @@
 }
 
 .choice.is-on {
-  border-color: var(--glaze);
-  background: var(--wash);
+  box-shadow: var(--lift), 0 0 0 2px var(--glaze);
 }
 
 .choice strong {
@@ -164,29 +312,23 @@
   line-height: 1.6;
 }
 
+/* the star again: empty until it is the one */
 .choice__mark {
   flex: none;
-  width: 18px;
-  height: 18px;
-  margin-top: 5px;
-  border: 2px solid var(--line);
-  transform: rotate(45deg);
-  border-radius: 3px;
-  transition: all 0.2s;
+  width: 26px;
+  height: 26px;
+  margin-top: 1px;
+  background: var(--tile-empty);
+  clip-path: polygon(50% 0, 64.600% 14.600%, 85.400% 14.600%, 85.400% 35.400%, 100% 50%, 85.400% 64.600%, 85.400% 85.400%, 64.600% 85.400%, 50% 100%, 35.400% 85.400%, 14.600% 85.400%, 14.600% 64.600%, 0 50%, 14.600% 35.400%, 14.600% 14.600%, 35.400% 14.600%);
+  transition: background-color 0.2s, rotate 0.4s var(--ease);
 }
 
 .choice.is-on .choice__mark {
-  border-color: var(--glaze);
   background: var(--glaze);
-  box-shadow: inset 0 0 0 3px var(--paper);
+  rotate: 45deg;
 }
 
 .ob .signin,
 .ob__account {
-  text-align: center;
-}
-
-.ob__account {
-  padding-top: 10px;
-  font-size: var(--t-sm);
+  text-align: inherit;
 }

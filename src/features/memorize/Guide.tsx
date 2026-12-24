@@ -7,6 +7,7 @@ import { ar, type Quran } from '../../lib/quran';
 import { Tile } from '../../components/Tile';
 import { EarIcon, HintIcon, PauseIcon, PlayIcon } from '../../icons/icons';
 import { PageText, type Hide } from './PageText';
+import { Voice } from './Voice';
 
 const REPEATS = [1, 3, 5, 10];
 
@@ -96,8 +97,8 @@ export function Guide({
       <div className="guide" ref={topRef}>
         <ol className="guide__path" aria-label={`المقطع ${ar(Math.min(at + 1, passages.length))} من ${ar(passages.length)}`}>
           {passages.map((_, i) => (
-            <li key={i} className={i === at ? 'is-now' : ''}>
-              <Tile size={i === at ? 34 : 24} state={i < at ? { strength: 3, due: false } : null} current={i === at} />
+            <li key={i} className={i === at ? 'is-now' : i < at ? 'is-done' : ''}>
+              <Tile size={i === at ? 38 : 26} state={i < at ? { strength: 3, due: false } : null} current={i === at} />
             </li>
           ))}
         </ol>
@@ -109,7 +110,7 @@ export function Guide({
           transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
         >
           <h1 className="display">{now.name}</h1>
-          <p className="muted">{now.hint}</p>
+          <p className="guide__hint">{now.hint}</p>
         </motion.div>
         {!joining && (
           <div className="guide__steps">
@@ -141,6 +142,7 @@ export function Guide({
           <button className={`guide__tool ${listening ? 'is-main' : ''}`} onClick={rec.toggle}>
             {rec.playing ? <PauseIcon size={20} /> : listening ? <PlayIcon size={20} /> : <EarIcon size={20} />}
             {rec.playing ? 'أوقف' : listening ? 'شغّل المقطع' : 'ذكّرني بالصوت'}
+            {rec.playing && <Voice on />}
             {rec.loading && <span className="player__spin" />}
           </button>
           {listening ? (

@@ -5,55 +5,41 @@
   overflow: visible;
 }
 
-/* ---------- stone ---------- */
+/* ---------- stone: honey and pale courses, turning to glazed ones as the pages come ---------- */
 .arch__stone {
   fill: var(--stone);
-  stroke: var(--plaster);
-  stroke-width: 1.6;
+  stroke: var(--joint);
+  stroke-width: 1.4;
   transition: fill 0.6s var(--ease);
 }
 
-.arch__stone.is-pale {
-  fill: var(--stone-pale);
-}
-
-.arch__stone.is-raised {
-  fill: var(--glaze);
-}
-
-.arch__stone.is-key {
-  fill: var(--saffron);
-}
+.arch__stone.is-pale { fill: var(--stone-pale); }
+.arch__stone.is-raised { fill: var(--glaze-deep); }
+.arch__stone.is-key { fill: var(--saffron); }
 
 .arch__edge {
   fill: none;
   stroke: var(--saffron);
-  stroke-width: 1.6;
+  stroke-width: 2;
 }
 
-.arch.is-bare .arch__edge {
+.arch.is-bare .arch__edge { stroke: var(--stone); }
+
+.arch__depth { fill: rgb(12 24 40 / 0.16); }
+
+.arch__rosette polygon {
+  fill: var(--stone-pale);
   stroke: var(--stone);
+  stroke-width: 3;
 }
 
-.arch__spandrel {
-  fill: none;
-  stroke: var(--stone);
-  stroke-width: 1.4;
-}
-
-.arch__spandrel polygon {
-  stroke-width: 4;
-}
-
-.arch__spandrel .arch__spandrel-eye {
+.arch__rosette .arch__rosette-eye {
   fill: var(--saffron);
   stroke: none;
 }
 
 /* ---------- zellige ---------- */
-.arch__dado {
-  fill: var(--grout);
-}
+.arch__dado { fill: var(--grout); }
 
 .arch__star {
   fill: var(--tile-empty);
@@ -61,10 +47,17 @@
   stroke-width: 4;
 }
 
+.arch__facet {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  opacity: 0.2;
+}
+
 .arch__star.is-current {
   stroke: var(--saffron);
   stroke-width: 6;
-  animation: call 2.6s ease-in-out infinite;
+  animation: call 2.8s ease-in-out infinite;
 }
 
 .arch__star.is-picked {
@@ -74,9 +67,7 @@
 
 /* a plain colour, not color-mix(): Chrome interpolates a mixed `fill` through black */
 @keyframes call {
-  50% {
-    fill: var(--tile-call);
-  }
+  50% { fill: var(--tile-call); }
 }
 
 .arch__cross {
@@ -86,17 +77,9 @@
   transition: fill 0.8s var(--ease);
 }
 
-.arch__cross.is-on {
-  fill: var(--cross);
-}
-
-.arch.is-whole .arch__cross {
-  fill: var(--saffron);
-}
-
-.arch__seal {
-  fill: var(--saffron);
-}
+.arch__cross.is-on { fill: var(--cross); }
+.arch.is-whole .arch__cross { fill: var(--saffron); }
+.arch__seal { fill: var(--saffron); }
 
 .arch__due {
   fill: var(--rose);
@@ -111,24 +94,40 @@
   fill: var(--ink);
 }
 
-.arch__no.on-dark {
-  fill: var(--on-tile);
-}
+.arch__no.on-dark { fill: var(--on-tile); }
 
 .arch__hit {
   cursor: pointer;
   outline: none;
 }
 
+.arch__hit .arch__star { transition: stroke-width 0.16s var(--ease); }
+
 .arch__hit:focus-visible .arch__star {
   stroke: var(--saffron);
   stroke-width: 10;
 }
 
-.arch--mini .arch__star {
-  stroke-width: 7;
+@media (hover: hover) and (pointer: fine) {
+  .arch__hit:hover .arch__star { stroke: var(--saffron); }
 }
 
+.arch--mini .arch__star { stroke-width: 7; }
+
+/* ---------- once a day the wall is tiled in front of you, from the floor up ---------- */
+.arch.is-arriving .arch__star {
+  animation: lay 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) calc(0.12s + var(--k) * 26ms) backwards;
+}
+
+.arch.is-arriving .arch__star.is-current {
+  animation: lay 0.5s cubic-bezier(0.22, 1.2, 0.36, 1) calc(0.12s + var(--k) * 26ms) backwards, call 2.8s ease-in-out 1.2s infinite;
+}
+
+.arch.is-arriving .arch__star { transform-box: fill-box; transform-origin: center; }
+
+@keyframes lay {
+  from { opacity: 0; transform: rotate(-45deg) scale(0.6); }
+}
 
 /* ---------- the tile being set ---------- */
 .arch__fresh {
@@ -137,124 +136,37 @@
   animation: set-tile 1.1s cubic-bezier(0.3, 1.25, 0.5, 1) 0.45s backwards;
 }
 
-.arch__fresh .arch__star {
-  animation: glaze-in 0.8s ease-out 1.35s backwards;
-}
+.arch__fresh .arch__star { animation: glaze-in 0.8s ease-out 1.35s backwards; }
+.arch__fresh .arch__facet { animation: facet-in 0.5s ease-out 1.7s backwards; }
 
 @keyframes set-tile {
-  0% {
-    transform: translateY(-190px) rotate(-90deg) scale(1.7);
-    opacity: 0;
-  }
-  25% {
-    opacity: 1;
-  }
+  0% { transform: translateY(-190px) rotate(-90deg) scale(1.7); opacity: 0; }
+  25% { opacity: 1; }
 }
 
 @keyframes glaze-in {
-  0% {
-    fill: var(--tile-empty);
-  }
-  45% {
-    fill: #fff;
-  }
+  0% { fill: var(--tile-empty); }
+  45% { fill: #fff; }
 }
 
-/* ---------- sky ---------- */
-.arch__twinkle {
-  animation: twinkle 4s ease-in-out infinite;
+@keyframes facet-in {
+  from { opacity: 0; }
 }
 
-@keyframes twinkle {
-  50% {
-    opacity: 0.25;
-  }
+/* a finished arch in the riwaq has its lamp lit */
+.arch__glow {
+  fill: #ffd27a;
+  opacity: 0.5;
+  filter: blur(26px);
 }
 
-/* ---------- lantern ---------- */
-.lamp {
-  --metal: #5b4a2a;
-}
-
-.lamp__glow {
-  opacity: calc(var(--light, 0) * 0.95);
-  transition: opacity 1.2s var(--ease);
-}
-
-.lamp.is-lit .lamp__glow {
-  animation: breathe 4.2s ease-in-out infinite;
-}
-
-@keyframes breathe {
-  50% {
-    opacity: calc(var(--light, 0) * 0.62);
-  }
-}
-
-.lamp__chain,
-.lamp__line {
-  fill: none;
-  stroke: var(--metal);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.lamp__metal {
-  fill: var(--metal);
-}
-
-.lamp__glass {
-  fill: rgb(235 240 236 / 0.55);
-  stroke: var(--metal);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  transition: fill 0.8s var(--ease);
-}
-
-.lamp__flame {
-  fill: transparent;
-  transition: fill 0.6s var(--ease);
-}
-
-.lamp.is-lit {
-  --metal: #8a5f14;
-}
-
-/* part of the wird: a low flame. all of it: the glass fills with light */
-.lamp.is-lit .lamp__glass {
-  fill: rgb(255 223 151 / calc(0.12 + var(--light, 1) * 0.88));
-}
-
-.lamp.is-lit .lamp__flame {
-  fill: #f08a24;
-}
-
-.lamp__swing {
-  transform-origin: 150px 30px;
-  animation: swing 7s ease-in-out infinite;
-}
-
-@keyframes swing {
-  0%,
-  100% {
-    transform: rotate(-1.6deg);
-  }
-  50% {
-    transform: rotate(1.6deg);
-  }
-}
-
-.lamp--mark {
-  --metal: var(--mark-metal);
+/* ---------- the arch with its lantern ---------- */
+.bay {
+  position: relative;
   display: block;
-  width: 100%;
-  height: 100%;
 }
 
-.lamp--mark .lamp__glass {
-  fill: var(--tile-empty);
-}
-
-.lamp--mark .lamp__chain {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  /* the page to come keeps its gold ring, without the breathing */
+  .arch * { animation: none !important; }
 }

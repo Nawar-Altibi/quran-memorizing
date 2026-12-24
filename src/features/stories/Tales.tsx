@@ -3,9 +3,10 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence } from 'motion/react';
 import { useStore } from '../../store/store';
 import { ar, pagesObj } from '../../lib/quran';
-import { TALES, type Tale } from '../../content/tales';
+import { nextTale, openTales, TALES, type Tale } from '../../content/tales';
 import { LockIcon, RahlIcon } from '../../icons/icons';
 import { StoryViewer, type Story } from './StoryViewer';
+import { TaleCard } from './TaleCard';
 import { TaleCover } from './TaleCover';
 import { TaleScene } from './TaleScene';
 
@@ -16,10 +17,14 @@ export function Tales({ focus }: { focus: string | null }) {
   const [open, setOpen] = useState<Tale | null>(() => TALES.find((t) => t.id === focus && t.unlock <= held) ?? null);
   const opened = TALES.filter((t) => t.unlock <= held).length;
 
+  // read now if one is waiting; otherwise the one ahead
+  const front = openTales(held).find((t) => !read.includes(t.id)) ?? nextTale(held);
+
   return (
     <>
-      <p className="stories__intro muted" style={{ marginBottom: 24 }}>
-        قصص حقيقية من كتب الحديث، لأناس عاشوا مع القرآن. فُتح لك {ar(opened)} من {ar(TALES.length)}، وكلما حفظت أكثر انفتح المزيد.
+      {front && <TaleCard tale={front} held={held} onOpen={() => setOpen(front)} className="tale-card--front" />}
+      <p className="stories__intro muted">
+        فُتح لك {ar(opened)} من {ar(TALES.length)}، وكلما حفظت أكثر انفتح المزيد.
       </p>
       <ul className="tales">
         {TALES.map((t) => {
@@ -32,11 +37,11 @@ export function Tales({ focus }: { focus: string | null }) {
                   <TaleCover tale={t} locked={locked} />
                   {locked && (
                     <span className="tale__lock">
-                      <LockIcon size={28} />
+                      <LockIcon size={22} />
                     </span>
                   )}
                 </span>
-                <span className="tale__title">{t.title}</span>
+                <span className="tale__title display">{t.title}</span>
                 <span className={`tale__state ${!locked && !isRead ? 'is-new' : ''}`}>
                   {locked ? `بعد ${pagesObj(t.unlock - held)}` : isRead ? 'قرأتها' : 'جديدة'}
                 </span>

@@ -11,8 +11,9 @@
   gap: 14px;
   overflow-x: auto;
   padding-block: 6px 10px;
-  margin-inline: -18px;
-  padding-inline: 18px;
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
 }
 
@@ -78,6 +79,8 @@
   display: flex;
   flex-direction: column;
   color: #f5f6f3;
+  /* the whole screen is a handle: pulling it down puts the story away */
+  touch-action: pinch-zoom;
   background-color: var(--bg);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M40 10l8.3 8.3h11.4v11.4L68 40l-8.3 8.3v11.4H48.3L40 68l-8.3-8.3H20.3V48.3L12 40l8.3-8.3V18.3h11.4z'/%3E%3Cpath d='M0 0l12 12M80 0L68 12M0 80l12-12M80 80L68 68'/%3E%3C/g%3E%3C/svg%3E");
   padding: max(14px, env(safe-area-inset-top)) 18px max(18px, env(safe-area-inset-bottom));
@@ -149,8 +152,12 @@
 }
 
 .story__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   margin-inline-start: auto;
-  padding: 6px;
+  border-radius: 50%;
 }
 
 .story__stage {

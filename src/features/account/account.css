@@ -4,9 +4,9 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-height: 50px;
+  min-height: 52px;
   padding: 0 24px;
-  border-radius: 999px;
+  border-radius: var(--r-md);
   border: 1px solid #747775;
   background: #fff;
   color: #1f1f1f;
@@ -42,19 +42,18 @@
 
 /* ---------- in the settings ---------- */
 .account {
-  margin-top: 26px;
-  padding: 20px 18px 10px;
-  border-radius: var(--r-md);
-  background: var(--paper);
-  border: 1.5px solid var(--line);
   display: grid;
   justify-items: start;
   gap: 10px;
+  padding: 16px 16px 8px;
+  border-radius: var(--r-card);
+  background: var(--paper);
+  box-shadow: var(--lift);
 }
 
 .account__title {
-  font-weight: 600;
-  font-size: var(--t-lg);
+  font-size: 1.08rem;
+  font-weight: 650;
 }
 
 .account > .muted,
@@ -97,9 +96,9 @@
   width: 100%;
   margin-top: 18px;
   padding: 18px 16px 6px;
-  border-radius: var(--r-md);
-  border: 1.5px solid var(--line);
+  border-radius: var(--r-card);
   background: var(--paper);
+  box-shadow: var(--lift);
   display: grid;
   justify-items: center;
   gap: 8px;

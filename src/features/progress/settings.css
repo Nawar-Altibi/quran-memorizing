@@ -1,0 +1,186 @@
+/* on a phone the city needs less room when there is no sentence under the title */
+.settings .head {
+  height: calc(126px + env(safe-area-inset-top));
+}
+
+@media (min-width: 540px) {
+  .settings .head {
+    height: calc(150px + env(safe-area-inset-top));
+  }
+}
+
+.settings__cols {
+  display: grid;
+  gap: 16px;
+}
+
+.group {
+  padding: 16px 16px 8px;
+}
+
+.group h2,
+.backup h2 {
+  margin-bottom: 4px;
+  font-size: 1.08rem;
+  font-weight: 650;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 18px;
+  min-height: 60px;
+  padding: 8px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row--wide {
+  grid-template-columns: 1fr;
+  padding: 12px 0 14px;
+}
+
+.row__label {
+  font-weight: 500;
+}
+
+.row__control {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.row--wide .pick {
+  width: 100%;
+}
+
+.row small {
+  grid-column: 1 / -1;
+  font-size: var(--t-xs);
+}
+
+.row .btn {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+
+.row :is(input, select) {
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--wash);
+}
+
+.row input:not(.settings__num) {
+  flex: 1;
+  min-width: 0;
+}
+
+.row select {
+  max-width: 100%;
+  padding-inline-end: 38px;
+  background: var(--wash) var(--chev) left 14px center / 11px no-repeat;
+  appearance: none;
+  cursor: pointer;
+}
+
+.settings__num {
+  width: 112px;
+}
+
+.settings__num[type='time'] {
+  width: 138px;
+}
+
+/* ---------- backup ---------- */
+.backup {
+  padding: 16px 16px 18px;
+}
+
+.backup h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.backup h2 svg {
+  color: var(--lapis);
+}
+
+.backup p {
+  font-size: var(--t-sm);
+}
+
+.backup__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.backup__actions .btn {
+  flex: 1;
+}
+
+.backup .backup__msg {
+  margin-top: 12px;
+  font-weight: 500;
+}
+
+.backup__msg.ok { color: var(--glaze); }
+.backup__msg.err { color: var(--rose-ink); }
+
+/* ---------- starting over ---------- */
+.danger {
+  padding: 4px 16px;
+  font-size: var(--t-sm);
+}
+
+.danger p {
+  max-width: 54ch;
+  color: var(--rose-ink);
+}
+
+.danger__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.danger__btn {
+  border-color: var(--rose);
+  color: var(--rose-ink);
+}
+
+.danger__link {
+  min-height: 44px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 960px) {
+  .settings .head {
+    height: 264px;
+  }
+
+  .settings__cols {
+    display: block;
+    columns: 2;
+    column-gap: 28px;
+  }
+
+  .settings__cols > * {
+    margin-bottom: 22px;
+    break-inside: avoid;
+  }
+
+  .group,
+  .backup {
+    padding-inline: 22px;
+  }
+}

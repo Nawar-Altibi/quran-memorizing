@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/cover.webp" alt="Wird: the Today, Riwaq and night screens" width="100%" />
+<img src="docs/readme/cover.webp" alt="Wird on a laptop at sunset, on a phone at night and on a phone in the morning, over old Damascus" width="100%" />
 
 # وِرد — Wird
 
@@ -18,42 +18,60 @@ Your daily *wird* of the Quran: memorize a page, review it on schedule, and buil
 
 ---
 
-## ✨ Features
+<table>
+<tr>
+<td width="34%"><img src="docs/readme/tour.webp" alt="A short tour on a phone: the lamp swings when pushed, an arch opens into its pages, a tale is read, and the ray of each juz lights up" /></td>
+<td>
+
+### An open courtyard, not a dashboard
+
+You stand in a Damascene courtyard. **The sky above it is the sky of this very minute**, dark before dawn and copper at sunset, with Mount Qasioun and the Umayyad Mosque on the horizon. In front of you is one arch of the wall you are building.
+
+- Each page you memorize sets **one star** in the arch. Each juz is one arch, and thirty arches make the *riwaq*.
+- Finish the day's pages and **the lamp lights up**, throwing stars across the wall. Push it with a finger and it swings.
+- The day's work hangs on a **string of prayer beads**; each page done slides one across.
+- A streak is a **rope of lanterns**, with one rest day a week and a soft return after time away. No points, no guilt.
+
+</td>
+</tr>
+</table>
+
+## What it does
 
 | | |
 |---|---|
-| 🗓️ **Daily plan** | A "Today" screen with new pages to memorize and pages due for review. |
-| 🔁 **Spaced repetition** | Reviews at 1, 3, 7, 14, 30 and 60-day intervals, split into near and far review so the load stays manageable. |
-| 🧭 **Guided memorizing** | Each page is split into short passages: listen, fill the gaps, recite, then join them together. |
-| 🕌 **Riwaq view** | Every memorized page is a zellige star, and every juz is an arch. Its stones colour in as you go. |
-| 🏮 **Gentle streaks** | A lantern for each day, one rest day a week, and a soft return after time away. No points, no guilt. |
-| 📖 **Mushaf reader** | Uthmani text by page, with juz and surah metadata. |
-| 🎧 **Recitation** | Verse-by-verse audio from [EveryAyah](https://everyayah.com), with a choice of reciters. Played audio is cached for offline use. |
-| 📚 **Tales and notes** | Fourteen illustrated tales of the people of the Quran, each from a cited hadith, that open as you memorize. Plus daily stories, prophet stories and short surah notes. |
-| 📊 **Progress** | Streaks, daily logs and rating history (*itqan* / good / weak). |
-| ☁️ **Optional account** | Sign in with Google to keep your progress and carry it between devices. Work done offline on two devices is joined, not overwritten. Without an account, everything stays on your device. |
-| 💾 **Backup** | Export and import your data as a file. |
-| 📱 **Installable PWA** | Works offline and installs on phone or desktop. Arabic-first, RTL. |
+| **A plan for today** | New pages to memorize and pages due for review, and nothing else. |
+| **Spaced repetition** | Reviews after 1, 3, 7, 14, 30 and 60 days, split into near and far so the load stays light. |
+| **Guided memorizing** | A page is split into short passages: listen, fill the gaps, recite, then join them. |
+| **A mushaf that helps you recite** | Uthmani text by page. Hide it all, or all but the first word of each verse, and touch a verse to check yourself. Swipe to turn the page. |
+| **Recitation** | Verse by verse from [EveryAyah](https://everyayah.com), with a choice of reciters. The page follows the voice, and what you played stays available offline. |
+| **Tales that open as you memorize** | Fourteen illustrated tales of the people of the Quran, each from a cited hadith, behind a wooden lattice until you reach them. Prophet stories and short notes on the surahs too. |
+| **Progress as a sunburst** | Thirty rays, one for each juz, with the last sixteen weeks under them and the month you would finish in. |
+| **An account only if you want one** | Sign in with Google to carry your progress between devices. Work done offline on two devices is joined, not overwritten. Without an account, everything stays on your device. |
+| **Yours to keep** | Export and import your data as a file. |
+| **Installable** | A PWA that works offline on phones and laptops. Arabic first, right to left. |
 
-## 📱 A look inside
+## A look inside
 
 <div align="center">
 
 | Today | Riwaq | Mushaf |
 |:---:|:---:|:---:|
-| <img src="docs/readme/today.webp" width="240" alt="Today: the lit arch and the pages due for review" /> | <img src="docs/readme/riwaq.webp" width="240" alt="Riwaq: thirty arches filling with stars" /> | <img src="docs/readme/page.webp" width="240" alt="Mushaf page with audio controls" /> |
-| Pages to review, and the lantern of the day | One star a page, one arch a juz | Tap a verse to hear it, or hide the text and recite |
+| <img src="docs/readme/today.webp" width="240" alt="Today: the lamp is lit and the day's pages are done" /> | <img src="docs/readme/riwaq.webp" width="240" alt="Riwaq: thirty arches filling with stars" /> | <img src="docs/readme/page.webp" width="240" alt="Reciting a page with only the first word of each verse showing" /> |
+| The day is done and the lamp is lit | One star a page, one arch a juz | Recite from the first word, then touch to check |
 
 | Tales | Progress | Night |
 |:---:|:---:|:---:|
-| <img src="docs/readme/tales.webp" width="240" alt="Illustrated tales of the people of the Quran" /> | <img src="docs/readme/progress.webp" width="240" alt="Progress ring and the last sixteen weeks" /> | <img src="docs/readme/riwaq-night.webp" width="240" alt="Riwaq in the night theme" /> |
-| Stories that open as you memorize | Where you are, and when you would finish | The same arches after sunset |
-
-<sub>Screens show sample data.</sub>
+| <img src="docs/readme/tales.webp" width="240" alt="Illustrated tales of the people of the Quran" /> | <img src="docs/readme/progress.webp" width="240" alt="A sunburst with a ray for each juz, and the last sixteen weeks" /> | <img src="docs/readme/riwaq-night.webp" width="240" alt="Riwaq in the night theme" /> |
+| Stories that open as you memorize | A ray for every juz | The same arches after sunset |
 
 </div>
 
-## 🚀 Getting started
+<img src="docs/readme/laptop.webp" alt="The progress screen on a laptop: the sunburst in the sky and sixteen weeks of stars under it" width="100%" />
+
+<div align="center"><sub>Screens show sample data.</sub></div>
+
+## Getting started
 
 Requires Node.js 20 or later.
 
@@ -69,16 +87,16 @@ npm run dev
 | `npm run dev` | Start the dev server |
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build |
-| `npm test` | Run unit tests (scheduler, sync) |
+| `npm test` | Run unit tests (scheduler, sync, sky, juz names) |
 | `npm run data` | Re-download the Quran text from [api.quran.com](https://api.quran.com) into `public/data/quran.json` |
 
-## 🗂️ Project structure
+## Project structure
 
 ```
 src/
 ├─ app/          App shell, routing, layout
 ├─ features/     account · memorize · onboarding · progress · riwaq · stories · today
-├─ components/   Shared UI (Arch, Sheet, JuzPicker, Tile)
+├─ components/   Shared UI (Sky, Iwan, Arch, Lamp, Head, Sheet, Pick, JuzPicker)
 ├─ content/      Tales, surah notes, prophet stories, daily content
 ├─ lib/          Scheduler, passages, sky, Quran data, audio, backup, sync, cloud, hooks
 └─ store/        Zustand state (persisted locally)
@@ -87,21 +105,21 @@ public/data/     Bundled Quran text
 firestore.rules  Who may read and write a save (its owner, nobody else)
 ```
 
-## 🧱 Tech stack
+## Tech stack
 
 React 19 · TypeScript · Vite · Zustand · React Router · Motion · Vitest · vite-plugin-pwa · Firebase (Auth, Firestore), loaded only when an account is used
 
-## 🌐 Deployment
+## Deployment
 
 Pushes to `master` are built and published to GitHub Pages by `.github/workflows/deploy.yml`.
 
 To try accounts without touching real data, run `npx firebase-tools emulators:start --only auth,firestore` and `npm run dev -- --mode emulator`. After editing `firestore.rules`, publish them with `npx firebase-tools deploy --only firestore`.
 
-## 🔒 Contributions
+## Contributions
 
 This is a personal project and is not open to direct edits. Pull requests are reviewed by the owner only, and `master` is protected. Bug reports are welcome through [Issues](https://github.com/Nawar-Altibi/quran-memorizing/issues).
 
-## 📄 License
+## License
 
 © Nawar Altibi. All rights reserved.
 

@@ -1,13 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useStore } from '../../store/store';
-import { useJuzTiles, usePlan, useQuran } from '../../lib/hooks';
+import { buzz, useJuzTiles, useMedia, usePlan, useQuran, useRiwaq, useSkyTone } from '../../lib/hooks';
 import { lettersOnPages } from '../../lib/passages';
-import { ar, countOf, dayPages, daysCount, juzOf, juzPages, pagesCount, surahsOnPage } from '../../lib/quran';
+import { ar, countOf, dayPages, daysCount, juzName, juzOf, juzPages, pagesCount, surahsOnPage } from '../../lib/quran';
 import { taleOpenedAt } from '../../content/tales';
 import { noteFor } from '../../content/surah-notes';
-import { Arch } from '../../components/Arch';
+import { Iwan } from '../../components/Iwan';
+import { Sky } from '../../components/Sky';
 import { TaleCover } from '../stories/TaleCover';
 import { TaleReader } from '../stories/Tales';
 import { SaveInvite } from '../account/SaveInvite';
@@ -30,6 +31,20 @@ export function Done() {
   const focus = page ?? plan.doneNew.at(-1) ?? halfPage ?? plan.doneReview.at(-1) ?? 1;
   const juz = juzOf(focus);
   const tiles = useJuzTiles(juz, order);
+  const riwaq = useRiwaq();
+  const sky = useSkyTone();
+  const wide = useMedia('(min-width: 960px)');
+
+  // first the star is set, then the lamp of the day takes light
+  const [lit, setLit] = useState(false);
+  useEffect(() => {
+    const land = page ? setTimeout(() => buzz(18), 1350) : 0;
+    const light = setTimeout(() => setLit(true), page ? 2100 : 700);
+    return () => {
+      clearTimeout(land);
+      clearTimeout(light);
+    };
+  }, [page]);
 
   const letters = useMemo(
     () =>
@@ -58,7 +73,7 @@ export function Done() {
   const title = held === 604 && page
     ? 'اكتمل الرِّواق، واكتمل المصحف في صدرك'
     : juzWhole
-      ? `اكتمل قوس الجزء ${ar(juz)}`
+      ? `اكتمل قوس ${juzName(juz)}`
       : page
         ? surah
           ? `أتممت سورة ${surah.name}`
@@ -75,13 +90,17 @@ export function Done() {
 
   return (
     <div className={`done ${juzWhole ? 'is-juz' : ''}`}>
+      <Sky size="today" birds />
       <div className="done__arch">
-        <Arch
+        <Iwan
           key={focus}
+          juz={juz}
           tiles={tiles}
+          riwaq={riwaq}
           fresh={page ?? undefined}
-          light={allDone ? 1 : 0.35}
-          label={`قوس الجزء ${ar(juz)}`}
+          light={allDone && lit ? 1 : 0.35}
+          orb={!wide && sky.t > 0.2 && sky.t < 0.8}
+          label={`قوس ${juzName(juz)}`}
         />
       </div>
       <motion.div
@@ -98,7 +117,7 @@ export function Done() {
         </p>
 
         {opened ? (
-          <button className="done__tale" onClick={() => setTale(true)}>
+          <button className="done__tale card" onClick={() => setTale(true)}>
             <span className="done__cover">
               <TaleCover tale={opened} />
             </span>
@@ -109,8 +128,8 @@ export function Done() {
           </button>
         ) : (
           note && (
-            <p className="done__note">
-              <strong>وقفة مع سورة {surah!.name}</strong> {note.pause}
+            <p className="done__note card">
+              <strong className="display">وقفة مع سورة {surah!.name}</strong> {note.pause}
             </p>
           )
         )}

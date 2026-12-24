@@ -1,6 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { create } from 'zustand';
 import { juzPages, loadQuran, type Quran } from './quran';
 import { dailyPlan, dateKey, pageOrder, streakInfo } from './scheduler';
+import { skyAt, type Tone } from './sky';
 import { useStore } from '../store/store';
 
 export function useQuran() {
@@ -70,22 +72,115 @@ export function useJuzTiles(juz: number, order: number[]) {
   }, [juz, order, pages]);
 }
 
+/** Every juz in the order it is memorized, with how much of it is held. */
+export function useRiwaq() {
+  const pages = useStore((s) => s.pages);
+  const startMode = useStore((s) => s.settings.startMode);
+  return useMemo(() => {
+    const list = Array.from({ length: 30 }, (_, i) => {
+      const all = juzPages(i + 1);
+      return { juz: i + 1, fill: all.filter((p) => pages[p]).length / all.length };
+    });
+    return startMode === 'backward' ? list.reverse() : list;
+  }, [pages, startMode]);
+}
+
+/* ---------- the theme, the hour's sky, and the phone's status bar over them ---------- */
+
+export const isNight = () => document.documentElement.dataset.theme === 'night';
+const useTone = create<Tone>(() => skyAt(new Date(), typeof document !== 'undefined' && isNight()));
+export const useSkyTone = () => useTone();
+
+function paint() {
+  const root = document.documentElement;
+  const tone = skyAt(new Date(), isNight());
+  for (const k of ['top', 'mid', 'low', 'far', 'near'] as const) root.style.setProperty(`--sky-${k}`, tone[k]);
+  useTone.setState(tone);
+  paintBar();
+}
+
+/** The status bar continues whatever is under it: the sky on most screens, the paper while reading. */
+function paintBar() {
+  const root = document.documentElement;
+  const colour = root.dataset.bar === 'page' ? getComputedStyle(root).getPropertyValue('--plaster').trim() : useTone.getState().top;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
+}
+
+export function usePageBar() {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.bar = 'page';
+    paintBar();
+    return () => {
+      delete document.documentElement.dataset.bar;
+      paintBar();
+    };
+  }, []);
+}
+
 export function useThemeEffect() {
   const theme = useStore((s) => s.settings.theme);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const apply = () => {
-      const night = theme === 'night' || (theme === 'auto' && mq.matches);
-      document.documentElement.dataset.theme = night ? 'night' : 'day';
-      document
-        .querySelector('meta[name="theme-color"]')
-        ?.setAttribute('content', night ? '#0F1A2E' : '#0E5E5A');
+      document.documentElement.dataset.theme = theme === 'night' || (theme === 'auto' && mq.matches) ? 'night' : 'day';
+      paint();
     };
     apply();
     mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    const id = setInterval(paint, 60_000);
+    const back = () => document.visibilityState === 'visible' && paint();
+    document.addEventListener('visibilitychange', back);
+    return () => {
+      mq.removeEventListener('change', apply);
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', back);
+    };
   }, [theme]);
 }
+
+export function useMedia(query: string) {
+  return useSyncExternalStore(
+    (on) => {
+      const mq = window.matchMedia(query);
+      mq.addEventListener('change', on);
+      return () => mq.removeEventListener('change', on);
+    },
+    () => window.matchMedia(query).matches,
+  );
+}
+
+/** Wide enough for two things side by side. */
+export const useWide = () => useMedia('(min-width: 1100px)');
+
+/** True while the reader moves down the page: bars step aside, and come back on the way up or at either end. */
+export function useQuietScroll() {
+  const [quiet, setQuiet] = useState(false);
+  useEffect(() => {
+    let from = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const left = document.documentElement.scrollHeight - window.innerHeight - y;
+      if (y < 60 || left < 90) {
+        setQuiet(false);
+        from = y;
+      } else if (y > from + 18) {
+        setQuiet(true);
+        from = y;
+      } else if (y < from - 10) {
+        setQuiet(false);
+        from = y;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return quiet;
+}
+
+/** A short tick in the hand on phones that have one. */
+export const buzz = (ms = 8) => {
+  if (matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(ms);
+};
 
 export function hijriToday() {
   return hijri(new Date(), { day: 'numeric', month: 'long', year: 'numeric' });
@@ -101,9 +196,20 @@ function hijri(d: Date, opts: Intl.DateTimeFormatOptions) {
 
 /** «رجب ١٤٥٠ هـ» for a date key. */
 export function hijriMonth(key: string) {
-  const [y, m, d] = key.split('-').map(Number);
-  return hijri(new Date(y, m - 1, d), { month: 'long', year: 'numeric' });
+  return hijri(dayOf(key), { month: 'long', year: 'numeric' });
 }
+
+const dayOf = (key: string) => {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** «رجب», to stand over the weeks of the calendar. */
+export const hijriMonthName = (key: string) => hijri(dayOf(key), { month: 'long' });
+
+/** «الثلاثاء ١٣ رجب» */
+export const dayName = (key: string) =>
+  `${new Intl.DateTimeFormat('ar', { weekday: 'long' }).format(dayOf(key))} ${hijri(dayOf(key), { day: 'numeric', month: 'long' })}`;
 
 export function weekdayToday() {
   return new Intl.DateTimeFormat('ar', { weekday: 'long' }).format(new Date());
