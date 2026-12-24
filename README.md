@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/icon.svg" alt="Wird icon" width="96" height="96" />
+<img src="docs/readme/cover.webp" alt="Wird: the Today, Riwaq and night screens" width="100%" />
 
 # وِرد — Wird
 
@@ -34,6 +34,24 @@ Your daily *wird* of the Quran: memorize a page, review it on schedule, and buil
 | ☁️ **Optional account** | Sign in with Google to keep your progress and carry it between devices. Work done offline on two devices is joined, not overwritten. Without an account, everything stays on your device. |
 | 💾 **Backup** | Export and import your data as a file. |
 | 📱 **Installable PWA** | Works offline and installs on phone or desktop. Arabic-first, RTL. |
+
+## 📱 A look inside
+
+<div align="center">
+
+| Today | Riwaq | Mushaf |
+|:---:|:---:|:---:|
+| <img src="docs/readme/today.webp" width="240" alt="Today: the lit arch and the pages due for review" /> | <img src="docs/readme/riwaq.webp" width="240" alt="Riwaq: thirty arches filling with stars" /> | <img src="docs/readme/page.webp" width="240" alt="Mushaf page with audio controls" /> |
+| Pages to review, and the lantern of the day | One star a page, one arch a juz | Tap a verse to hear it, or hide the text and recite |
+
+| Tales | Progress | Night |
+|:---:|:---:|:---:|
+| <img src="docs/readme/tales.webp" width="240" alt="Illustrated tales of the people of the Quran" /> | <img src="docs/readme/progress.webp" width="240" alt="Progress ring and the last sixteen weeks" /> | <img src="docs/readme/riwaq-night.webp" width="240" alt="Riwaq in the night theme" /> |
+| Stories that open as you memorize | Where you are, and when you would finish | The same arches after sunset |
+
+<sub>Screens show sample data.</sub>
+
+</div>
 
 ## 🚀 Getting started
 
