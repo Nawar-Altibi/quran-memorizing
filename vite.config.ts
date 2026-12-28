@@ -29,9 +29,19 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         globPatterns: mode === 'app' ? [] : ['**/*.{js,css,html,svg,woff2,json}'],
+        globIgnores: ['**/node_modules/**/*', 'data/{mukhtasar,muyassar,nuzul}.json'], // downloaded when first opened, then kept
         ...(mode === 'app' && { navigateFallback: null }),
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
+          ...(mode === 'app'
+            ? []
+            : [
+                {
+                  urlPattern: /\/data\/(mukhtasar|muyassar|nuzul)\.json$/,
+                  handler: 'StaleWhileRevalidate' as const,
+                  options: { cacheName: 'tafsir', cacheableResponse: { statuses: [200] } },
+                },
+              ]),
           {
             urlPattern: /^https:\/\/everyayah\.com\/data\/.*\.mp3$/,
             handler: 'CacheFirst',

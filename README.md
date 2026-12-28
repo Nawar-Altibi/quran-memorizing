@@ -48,6 +48,7 @@ You stand in a Damascene courtyard. **The sky above it is the sky of this very m
 | **Tales that open as you memorize** | Fourteen illustrated tales of the people of the Quran, each from a cited hadith, behind a wooden lattice until you reach them. Prophet stories and short notes on the surahs too. |
 | **Progress as a sunburst** | Thirty rays, one for each juz, with the last sixteen weeks under them and the month you would finish in. |
 | **An account only if you want one** | Sign in with Google to carry your progress between devices. Work done offline on two devices is joined, not overwritten. Without an account, everything stays on your device. |
+| **Tafsir at hand** | Press an ayah's number for its tafsir (Al-Mukhtasar or Al-Muyassar) and, where there is one, the reason it was revealed. |
 | **Yours to keep** | Export and import your data as a file. |
 | **Installable** | A PWA that works offline on phones and laptops. Arabic first, right to left. |
 
@@ -89,6 +90,7 @@ npm run dev
 | `npm run preview` | Preview the production build |
 | `npm test` | Run unit tests (scheduler, sync, sky, juz names) |
 | `npm run data` | Re-download the Quran text from [api.quran.com](https://api.quran.com) into `public/data/quran.json` |
+| `node scripts/build-tafsir.mjs quran.db` | Rebuild the tafsir files from the Tafsir Center's [database](https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data) |
 
 ## Project structure
 
@@ -101,7 +103,7 @@ src/
 ├─ lib/          Scheduler, passages, sky, Quran data, audio, backup, sync, cloud, hooks
 └─ store/        Zustand state (persisted locally)
 scripts/         Quran data fetcher
-public/data/     Bundled Quran text
+public/data/     Quran text, two tafsirs and the reasons of revelation
 firestore.rules  Who may read and write a save (its owner, nobody else)
 ```
 
@@ -125,7 +127,7 @@ This is a personal project and is not open to direct edits. Pull requests are re
 
 ## 🙏 Credits
 
-Quran text and page metadata from [Quran.com API](https://quran.com). Recitation audio from [EveryAyah](https://everyayah.com). For deeper study, consult a trusted tafsir such as Ibn Kathir or Al-Sa'di.
+Quran text and page metadata from [Quran.com API](https://quran.com). Recitation audio from [EveryAyah](https://everyayah.com). Al-Mukhtasar, Al-Muyassar and the reasons of revelation from the [Tafsir Center for Quranic Studies](https://tafsir.net), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): the wording is unchanged, while ayahs explained together are grouped and each reason is filed under the ayahs it names. For deeper study, consult a trusted tafsir such as Ibn Kathir or Al-Sa'di.
 
 <div align="center">
 

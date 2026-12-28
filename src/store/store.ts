@@ -23,6 +23,7 @@ export interface Settings {
   repeat: number;
   theme: 'day' | 'night' | 'auto';
   fontScale: number;
+  tafsir: 'mukhtasar' | 'muyassar';
   /** why they memorize, in their own words; shown back when it helps */
   intention: string;
   /** the daily moment they tied the wird to, e.g. «بعد الفجر» */
@@ -86,6 +87,7 @@ export const defaultSettings: Settings = {
   repeat: 3,
   theme: 'auto',
   fontScale: 1,
+  tafsir: 'mukhtasar',
   intention: '',
   anchor: '',
 };

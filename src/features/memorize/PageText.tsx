@@ -1,9 +1,23 @@
 import { memo, useEffect, useRef, type CSSProperties } from 'react';
 import { ar, type Ayah, type Quran } from '../../lib/quran';
+import { hasReason } from '../../lib/tafsir';
 import { wordsOf } from '../../lib/passages';
 
 /** none: everything shows. gaps: every third word is hidden. starts: only first words show. all: everything is hidden. */
 export type Hide = 'none' | 'gaps' | 'starts' | 'all';
+
+/** What a click does, for the keyboard too. */
+const press = (act: () => void) => ({
+  role: 'button',
+  tabIndex: 0,
+  onClick: act,
+  onKeyDown: (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      act();
+    }
+  },
+});
 
 const isHidden = (hide: Hide, i: number, w: number) => {
   if (hide === 'none') return false;
@@ -20,6 +34,7 @@ export const PageText = memo(function PageText({
   shown,
   onAyah,
   onWord,
+  onTafsir,
 }: {
   quran: Quran;
   ayahs: Ayah[];
@@ -29,6 +44,8 @@ export const PageText = memo(function PageText({
   shown: Set<string>;
   onAyah?: (i: number) => void;
   onWord?: (key: string) => void;
+  /** the number of the ayah was pressed */
+  onTafsir: (i: number) => void;
 }) {
   // group consecutive ayahs by surah so each surah opening gets its header
   const blocks: { surah: number; start: boolean; items: { a: Ayah; i: number }[] }[] = [];
@@ -62,6 +79,11 @@ export const PageText = memo(function PageText({
                 <span className="surah-band__meta">
                   {s.place}، آياتها {ar(s.ayahs)}
                 </span>
+                {hasReason(b.surah, 1) && (
+                  <button className="surah-band__reason" onClick={() => onTafsir(b.items[0].i)}>
+                    سبب النزول
+                  </button>
+                )}
               </header>
             )}
             {b.start && s.bismillah && <p className="mz__bismillah">{bismillah}</p>}
@@ -79,16 +101,8 @@ export const PageText = memo(function PageText({
                     <span
                       className={`ayah ${current === i ? 'is-playing' : ''} ${onAyah ? 'is-live' : ''}`}
                       {...(onAyah && {
-                        role: 'button',
-                        tabIndex: 0,
+                        ...press(() => onAyah(i)),
                         'aria-label': anyVeiled ? `الآية ${ar(a.ayah)} مخفية، انقر لكشفها` : undefined,
-                        onClick: () => onAyah(i),
-                        onKeyDown: (e: React.KeyboardEvent) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            onAyah(i);
-                          }
-                        },
                       })}
                     >
                       {hide !== 'none'
@@ -107,7 +121,14 @@ export const PageText = memo(function PageText({
                           ))
                         : a.text}
                     </span>
-                    <span className="ayah-end">{'۝' + ar(a.ayah)}</span>{' '}
+                    <span
+                      className={`ayah-end ${hasReason(a.surah, a.ayah) ? 'has-reason' : ''}`}
+                      {...press(() => onTafsir(i))}
+                      aria-haspopup="dialog"
+                      aria-label={`تفسير الآية ${ar(a.ayah)}${hasReason(a.surah, a.ayah) ? '، ولها سبب نزول' : ''}`}
+                    >
+                      {'۝' + ar(a.ayah)}
+                    </span>{' '}
                   </span>
                 );
               })}

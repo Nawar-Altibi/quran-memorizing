@@ -1,0 +1,141 @@
+.tafsir {
+  display: grid;
+  gap: 16px;
+  font-size: calc(1.02rem * var(--read));
+}
+
+/* the close button keeps its corner; the title and its arrows sit under it */
+.tafsir__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 44px;
+}
+
+.tafsir__head h2 {
+  min-width: 0;
+  font-size: 1.5rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.tafsir__ayah {
+  padding: 10px 16px 14px;
+  border-radius: var(--r-md);
+  background: var(--paper);
+  font-family: var(--f-quran);
+  font-size: calc(1.4rem * var(--read));
+  line-height: 2.2;
+  text-align: center;
+}
+
+.tafsir__text p,
+.tafsir__reason p {
+  line-height: 2;
+}
+
+.tafsir__text p + p,
+.report p + p {
+  margin-top: 8px;
+}
+
+.tafsir .tafsir__span {
+  margin-bottom: 4px;
+  color: var(--saffron-ink);
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.tafsir b {
+  color: var(--glaze);
+  font-weight: 650;
+}
+
+.tafsir q {
+  color: var(--glaze);
+  quotes: '﴿' '﴾';
+}
+
+.tafsir q::before,
+.tafsir q::after {
+  font-family: var(--f-quran);
+}
+
+.tafsir sup {
+  margin-inline-start: 2px;
+  color: var(--saffron-ink);
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.tafsir__reason {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1.5px solid var(--line);
+}
+
+.tafsir__reason h3 {
+  font-size: 1.35rem;
+}
+
+.report + .report {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+
+.report details {
+  margin-top: 6px;
+  color: var(--ink-soft);
+  font-size: var(--t-sm);
+}
+
+.report summary {
+  width: fit-content;
+  padding-block: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-inline-start: 22px;
+  list-style: arabic-indic;
+  line-height: 1.9;
+}
+
+.tafsir__source {
+  color: var(--ink-soft);
+  font-size: var(--t-xs);
+  line-height: 1.9;
+}
+
+.tafsir__source a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tafsir__wait {
+  height: 120px;
+  border-radius: var(--r-md);
+  background: linear-gradient(90deg, var(--wash), var(--paper), var(--wash)) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+.tafsir__failed {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+@media (min-width: 700px) {
+  .sheet.sheet--read {
+    width: min(100% - 48px, 640px);
+    max-height: 84dvh;
+  }
+}

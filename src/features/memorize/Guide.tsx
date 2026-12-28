@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../../store/store';
 import { useRecitation } from '../../lib/audio';
 import { splitPassages, wordsOf } from '../../lib/passages';
@@ -7,12 +7,13 @@ import { ar, type Quran } from '../../lib/quran';
 import { Tile } from '../../components/Tile';
 import { EarIcon, HintIcon, PauseIcon, PlayIcon } from '../../icons/icons';
 import { PageText, type Hide } from './PageText';
+import { TafsirSheet } from './TafsirSheet';
 import { Voice } from './Voice';
 
 const REPEATS = [1, 3, 5, 10];
 
 const STEPS: { name: string; hint: string; hide: Hide; next: string }[] = [
-  { name: 'استمع', hint: 'اسمع المقطع وتابع بعينك، وردّد مع القارئ.', hide: 'none', next: 'سمعتها، التالي' },
+  { name: 'استمع', hint: 'اسمع المقطع وتابع بعينك، وردّد مع القارئ. ولتفسير آية انقر على رقمها.', hide: 'none', next: 'سمعتها، التالي' },
   { name: 'املأ الفراغ', hint: 'اقرأ بصوتك، وأكمل الكلمات الغائبة من ذاكرتك. انقر على كلمة لتراها.', hide: 'gaps', next: 'أكملتها، التالي' },
   { name: 'سمّع', hint: 'الآن من حفظك. إن توقفت فاطلب كلمة.', hide: 'all', next: 'حفظت المقطع' },
 ];
@@ -58,6 +59,7 @@ export function Guide({
     : STEPS[step];
 
   const [shown, setShown] = useState<Set<string>>(new Set());
+  const [asked, setAsked] = useState<number | null>(null); // the ayah whose tafsir is open
   const rec = useRecitation(slice, settings.reciter, settings.repeat, false);
   const topRef = useRef<HTMLDivElement>(null);
 
@@ -133,6 +135,7 @@ export function Guide({
           shown={shown}
           onWord={(key) => setShown(new Set(shown).add(key))}
           onAyah={listening ? rec.playFrom : undefined}
+          onTafsir={setAsked}
         />
       </main>
 
@@ -173,6 +176,9 @@ export function Guide({
           </button>
         </div>
       </footer>
+      <AnimatePresence>
+        {asked !== null && <TafsirSheet quran={quran} ayahs={slice} at={asked} hidden={() => !listening} onMove={setAsked} onClose={() => setAsked(null)} />}
+      </AnimatePresence>
     </>
   );
 }

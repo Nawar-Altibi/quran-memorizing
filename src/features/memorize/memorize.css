@@ -216,6 +216,24 @@
   font-size: var(--t-xs);
 }
 
+.surah-band__reason {
+  position: relative;
+  min-height: 32px;
+  margin-top: 4px;
+  padding-inline: 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--saffron) 24%, transparent);
+  color: inherit;
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+
+.surah-band__reason::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
 .mz__bismillah {
   margin-bottom: 6px;
   font-family: var(--f-quran);
@@ -254,9 +272,30 @@
 }
 
 .ayah-end {
+  position: relative;
   margin-inline: 2px;
+  border-radius: 50%;
   color: var(--glaze);
   font-size: 0.9em;
+  cursor: pointer;
+}
+
+/* room for a finger, over the empty space between the lines */
+.ayah-end::after {
+  content: '';
+  position: absolute;
+  inset: -4px -5px;
+}
+
+/* this ayah was revealed for a reason the tafsir tells */
+.ayah-end.has-reason {
+  color: var(--saffron-ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ayah-end:hover {
+    background: color-mix(in srgb, var(--saffron) 26%, transparent);
+  }
 }
 
 /* a hidden word keeps its width, so the eye still knows its place on the line.
@@ -379,6 +418,12 @@
   font-size: var(--t-sm);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.player__hint {
+  display: block;
+  line-height: 1.5;
+  white-space: normal;
 }
 
 .voice {

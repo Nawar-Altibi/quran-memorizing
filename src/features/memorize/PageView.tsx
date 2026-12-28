@@ -11,6 +11,7 @@ import { Sheet } from '../../components/Sheet';
 import { STAR_POINTS, Tile } from '../../components/Tile';
 import { Guide } from './Guide';
 import { PageText } from './PageText';
+import { TafsirSheet } from './TafsirSheet';
 import { Voice } from './Voice';
 import { BackIcon, NextPageIcon, PauseIcon, PlayIcon, RepeatIcon } from '../../icons/icons';
 import './memorize.css';
@@ -44,6 +45,7 @@ export function PageView() {
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [loop, setLoop] = useState(false);
   const [sheet, setSheet] = useState(false);
+  const [asked, setAsked] = useState<number | null>(null); // the ayah whose tafsir is open
   const rec = useRecitation(ayahs, settings.reciter, settings.repeat, loop);
   const quiet = useQuietScroll();
   const leaf = useDragControls();
@@ -54,6 +56,7 @@ export function PageView() {
     setRevealed(new Set());
     window.scrollTo({ top: 0 });
   }, [page, veil]);
+  useEffect(() => setAsked(null), [page]);
 
   const half = settings.dailyNew < 1 && mode === 'new' && !state;
   const isSecondHalf = half && pendingHalf === page && !halfDoneToday;
@@ -191,6 +194,7 @@ export function PageView() {
                 current={rec.index}
                 hide={veil === 'off' ? 'none' : veil}
                 shown={revealed}
+                onTafsir={setAsked}
                 onAyah={(i) => {
                   if (veil !== 'off' && !revealed.has(`${i}:*`)) {
                     setRevealed(new Set(revealed).add(`${i}:*`));
@@ -217,7 +221,7 @@ export function PageView() {
               </button>
               <div className="player__now">
                 {rec.index === null ? (
-                  <span className="muted">انقر على أي آية لتسمعها</span>
+                  <span className="muted player__hint">انقر على الآية لتسمعها، وعلى رقمها لتفسيرها</span>
                 ) : (
                   <>
                     <Voice on={rec.playing} />
@@ -274,6 +278,9 @@ export function PageView() {
             onPick={finish}
             onClose={() => setSheet(false)}
           />
+        )}
+        {asked !== null && ayahs[asked] && (
+          <TafsirSheet quran={quran!} ayahs={ayahs} at={asked} hidden={(i) => veil !== 'off' && !revealed.has(`${i}:*`)} onMove={setAsked} onClose={() => setAsked(null)} />
         )}
       </AnimatePresence>
     </div>
