@@ -135,6 +135,7 @@ html {
 }
 
 body {
+  touch-action: pan-y pinch-zoom; /* sideways is for turning to the next tab: src/lib/swipe.ts */
   margin: 0;
   background: var(--plaster);
   color: var(--ink);

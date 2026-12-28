@@ -15,7 +15,7 @@ import { Tales } from './Tales';
 import './stories-page.css';
 
 type Tab = 'tales' | 'prophets' | 'surahs';
-const TABS: [Tab, string][] = [
+export const STORY_TABS: [Tab, string][] = [
   ['tales', 'أهل القرآن'],
   ['prophets', 'الأنبياء'],
   ['surahs', 'السور'],
@@ -27,12 +27,15 @@ const ABOUT: Record<Tab, string> = {
   surahs: 'وقفات قصيرة تعين على فهم ما تحفظ.',
 };
 
+/** The open part of the stories, for an address that may name only a prophet or a surah. */
+export const storyTab = (q: URLSearchParams): Tab => (q.get('tab') as Tab) ?? (q.get('prophet') ? 'prophets' : Number(q.get('surah')) ? 'surahs' : 'tales');
+
 export function Stories() {
   const { quran } = useQuran();
   const [params, setParams] = useSearchParams();
   const focusSurah = Number(params.get('surah')) || null;
   const focusProphet = params.get('prophet');
-  const tab: Tab = (params.get('tab') as Tab) ?? (focusProphet ? 'prophets' : focusSurah ? 'surahs' : 'tales');
+  const tab = storyTab(params);
 
   return (
     <div className="page page--wide stories">
@@ -40,7 +43,7 @@ export function Stories() {
         <p>{ABOUT[tab]}</p>
       </Head>
       <div className="stories__tabs">
-        <Pick role="tab" label="أبواب الحكايات" value={tab} onChange={(id) => setParams({ tab: id }, { replace: true })} options={TABS} />
+        <Pick role="tab" label="أبواب الحكايات" value={tab} onChange={(id) => setParams({ tab: id }, { replace: true })} options={STORY_TABS} />
       </div>
 
       {tab === 'tales' && <Tales focus={params.get('tale')} />}

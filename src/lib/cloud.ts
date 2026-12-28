@@ -5,7 +5,9 @@ import {
   getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   reauthenticateWithPopup,
+  signInWithCredential,
   signInWithPopup,
   signOut as authSignOut,
 } from 'firebase/auth';
@@ -13,6 +15,7 @@ import { connectFirestoreEmulator, deleteDoc, doc, getFirestore, runTransaction,
 import { saveOf, useStore, type AppState } from '../store/store';
 import { adopt, decode, merge, same, type SaveData } from './sync';
 import { useAccount } from './account';
+import { forgetGoogle, onPhone, pickGoogle } from './native';
 
 // Not secrets: these only name the project. What each person may touch is decided by firestore.rules.
 const app = initializeApp({
@@ -79,7 +82,7 @@ async function run(): Promise<boolean> {
     if (closing || auth.currentUser?.uid !== user.uid) return false;
     if (!result) {
       useStore.getState().unlink();
-      await authSignOut(auth);
+      await leave();
       return false;
     }
     lastSaved = result.save;
@@ -126,14 +129,22 @@ onAuthStateChanged(auth, (user) => {
   if (user) quietly();
 });
 
+/** The Android app has the phone's own account picker instead of Google's window. */
+const fromPhone = async () => GoogleAuthProvider.credential(await pickGoogle());
+
+async function leave() {
+  if (onPhone) await forgetGoogle();
+  await authSignOut(auth);
+}
+
 /** Opens Google's window, then joins this device with the account. */
 export async function signIn(): Promise<{ found: boolean }> {
   entering = true;
   try {
-    const { user } = await signInWithPopup(auth, google);
+    const { user } = await (onPhone ? signInWithCredential(auth, await fromPhone()) : signInWithPopup(auth, google));
     const { owner } = useStore.getState();
     if (owner && owner !== user.uid) {
-      await authSignOut(auth);
+      await leave();
       throw Object.assign(new Error('other account'), { code: 'other-account' });
     }
     return { found: await sync() };
@@ -150,7 +161,7 @@ export async function signOut(): Promise<void> {
   closing = true;
   try {
     clearTimeout(timer);
-    await authSignOut(auth);
+    await leave();
     lastSaved = null;
     useStore.getState().reset(false);
   } finally {
@@ -162,7 +173,7 @@ export async function signOut(): Promise<void> {
 export async function deleteAccount(): Promise<void> {
   const user = auth.currentUser;
   if (!user) return;
-  await reauthenticateWithPopup(user, google); // Google asks again before something this final
+  await (onPhone ? reauthenticateWithCredential(user, await fromPhone()) : reauthenticateWithPopup(user, google)); // Google asks again before something this final
   closing = true;
   try {
     clearTimeout(timer);

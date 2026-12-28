@@ -5,6 +5,7 @@ import { juzPages, pagesCount, pagesObj, RECITERS } from '../../lib/quran';
 import { download, parse } from '../../lib/backup';
 import { downloadReminder } from '../../lib/reminder';
 import { useAccount } from '../../lib/account';
+import { onPhone } from '../../lib/native';
 import { Head } from '../../components/Head';
 import { JuzPicker } from '../../components/JuzPicker';
 import { Pick } from '../../components/Pick';
@@ -26,10 +27,14 @@ export function Settings() {
   const [time, setTime] = useState('05:30');
   const [picking, setPicking] = useState(false);
 
-  const exportNow = () => {
+  const exportNow = async () => {
     const { settings, pages, log, pendingHalf, seenStories, readTales } = useStore.getState();
-    download({ settings, pages, log, pendingHalf, seenStories, readTales });
-    setMsg({ ok: true, text: 'حُفظت النسخة في مجلد التنزيلات. احتفظ بها في مكان آمن.' });
+    try {
+      const kept = await download({ settings, pages, log, pendingHalf, seenStories, readTales });
+      if (kept) setMsg({ ok: true, text: `حُفظت النسخة في ${onPhone ? 'المكان الذي اخترته' : 'مجلد التنزيلات'}. احتفظ بها في مكان آمن.` });
+    } catch {
+      setMsg({ ok: false, text: 'تعذّر حفظ الملف. جرّب مكانًا آخر.' });
+    }
   };
 
   const importFile = async (file: File) => {
@@ -133,9 +138,9 @@ export function Settings() {
               ))}
             </select>
           </Row>
-          <Row label="تذكير يومي" note="ينزل ملف تقويم، افتحه ليذكّرك هاتفك كل يوم في هذه الساعة.">
+          <Row label="تذكير يومي" note={onPhone ? 'يفتح تقويم هاتفك على الموعد، فاحفظه ليذكّرك كل يوم في هذه الساعة.' : 'ينزل ملف تقويم، افتحه ليذكّرك هاتفك كل يوم في هذه الساعة.'}>
             <input className="settings__num" type="time" value={time} onChange={(e) => setTime(e.target.value || '05:30')} aria-label="ساعة التذكير" />
-            <button className="btn btn--quiet" onClick={() => downloadReminder(time)}>
+            <button className="btn btn--quiet" onClick={() => void downloadReminder(time).catch(() => setMsg({ ok: false, text: 'لم نجد في هاتفك تقويمًا يفتح الموعد.' }))}>
               أضفه إلى تقويمك
             </button>
           </Row>

@@ -1,9 +1,11 @@
 import { useRef } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { BeadsIcon, MihrabIcon, PalmIcon, RahlIcon, RiwaqIcon } from '../icons/icons';
 import { Sky, type SkySize } from '../components/Sky';
-import { buzz } from '../lib/hooks';
+import { buzz, useWide } from '../lib/hooks';
+import { useSwipe } from '../lib/swipe';
+import { STORY_TABS, storyTab } from '../features/stories/Stories';
 import './layout.css';
 
 const TABS = [
@@ -16,8 +18,16 @@ const TABS = [
 
 const SKY: Record<string, SkySize> = { '/': 'today', '/riwaq': 'riwaq', '/progress': 'sun', '/settings': 'head sky--low' };
 
+/** Every screen a finger can turn to, side by side: the stories have parts of their own. */
+const STOPS = TABS.flatMap(({ to }) => (to === '/stories' ? STORY_TABS.map(([part]) => `${to}?tab=${part}`) : [to]));
+
 export function Layout() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+  const go = useNavigate();
+  const wide = useWide();
+  const main = useRef<HTMLElement>(null);
+  const stop = STOPS.indexOf(pathname === '/stories' ? `${pathname}?tab=${storyTab(new URLSearchParams(search))}` : pathname);
+  useSwipe(main, { at: stop, of: STOPS.length, on: !wide, go: (n) => { buzz(6); go(STOPS[n], { replace: pathname === '/stories' && STOPS[n].startsWith(pathname) }); } });
   // the settings live behind «تقدّمي»
   const here = pathname === '/settings' ? '/progress' : pathname;
   const at = TABS.findIndex((t) => t.to === here);
@@ -51,7 +61,7 @@ export function Layout() {
           );
         })}
       </nav>
-      <main className="shell__main">
+      <main className="shell__main" ref={main}>
         <motion.div key={pathname} initial={{ opacity: 0, x: side * -14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.24, ease: [0.23, 1, 0.32, 1] }}>
           <Outlet />
         </motion.div>

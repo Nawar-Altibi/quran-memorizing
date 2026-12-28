@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audioUrl, type Ayah } from './quran';
 
+/**
+ * Puts an ayah in the service worker's cache, to be heard again offline. A player only asks for ranges of a file,
+ * and those are never kept, so the whole file is asked for here.
+ */
+const keep = (url: string) => void fetch(url).catch(() => {});
+
 export interface Recitation {
   index: number | null; // ayah index on the page being recited
   playing: boolean;
@@ -43,16 +49,19 @@ export function useRecitation(ayahs: Ayah[], reciter: string, repeat: number, lo
       /* handled by the error event */
     });
     const next = st.current.ayahs[i + 1];
-    if (next) new Audio(audioUrl(st.current.reciter, next.surah, next.ayah)).preload = 'auto';
+    if (next) keep(audioUrl(st.current.reciter, next.surah, next.ayah));
   }, []);
 
   useEffect(() => {
     const el = new Audio();
     el.preload = 'auto';
+    el.crossOrigin = 'anonymous'; // or what the cache holds cannot be played
+    void globalThis.caches?.delete('recitation'); // the first cache, whose files could not be played again
     audio.current = el;
     const onPlaying = () => {
       setPlaying(true);
       setLoading(false);
+      keep(el.src);
     };
     const onPause = () => setPlaying(false);
     const onError = () => {

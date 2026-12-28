@@ -4,6 +4,7 @@ import { juzPages, loadQuran, type Quran } from './quran';
 import { dailyPlan, dateKey, pageOrder, streakInfo } from './scheduler';
 import { skyAt, type Tone } from './sky';
 import { useStore } from '../store/store';
+import { barsOver } from './native';
 
 export function useQuran() {
   const [state, set] = useState<{ quran: Quran | null; error: string | null }>({
@@ -104,6 +105,7 @@ function paintBar() {
   const root = document.documentElement;
   const colour = root.dataset.bar === 'page' ? getComputedStyle(root).getPropertyValue('--plaster').trim() : useTone.getState().top;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
+  barsOver(colour, getComputedStyle(root).getPropertyValue('--plaster').trim());
 }
 
 export function usePageBar() {

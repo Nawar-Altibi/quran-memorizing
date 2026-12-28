@@ -3,13 +3,16 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-export default defineConfig({
-  base: '/quran-memorizing/',
+// `--mode app` makes the files that go inside the Android app. They are on the phone already, so there the
+// service worker only keeps the recitations that were heard.
+export default defineConfig(({ mode }) => ({
+  base: mode === 'app' ? './' : '/quran-memorizing/',
+  build: { outDir: mode === 'app' ? 'dist-app' : 'dist' },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      scope: '/quran-memorizing/',
+      scope: mode === 'app' ? '/' : '/quran-memorizing/',
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'وِرد — دفتر الحفظ',
@@ -25,16 +28,17 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,woff2,json}'],
+        globPatterns: mode === 'app' ? [] : ['**/*.{js,css,html,svg,woff2,json}'],
+        ...(mode === 'app' && { navigateFallback: null }),
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/everyayah\.com\/data\/.*\.mp3$/,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'recitation',
+              cacheName: 'recitations',
               expiration: { maxEntries: 1500, maxAgeSeconds: 60 * 60 * 24 * 180 },
-              cacheableResponse: { statuses: [0, 200] },
+              cacheableResponse: { statuses: [200] }, // whole and readable only: see keep() in src/lib/audio.ts
               rangeRequests: true,
             },
           },
@@ -43,4 +47,4 @@ export default defineConfig({
     }),
   ],
   test: { environment: 'node' },
-});
+}));

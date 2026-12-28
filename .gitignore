@@ -5,3 +5,5 @@ dev-dist
 firebase-debug.log
 firestore-debug.log
 .firebase
+dist-app
+*.apk

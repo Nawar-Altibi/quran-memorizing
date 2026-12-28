@@ -1,3 +1,4 @@
+import { handToPhone, onPhone } from './native';
 import type { DayLog, PageState } from './scheduler';
 import type { Settings } from '../store/store';
 
@@ -46,11 +47,15 @@ export function parse(text: string): BackupData {
   };
 }
 
-export function download(data: BackupData) {
+/** Resolves to whether the file was kept: on a phone the person may change their mind while choosing its place. */
+export async function download(data: BackupData): Promise<boolean> {
   const blob = new Blob([serialize(data)], { type: 'application/json' });
+  const name = `wird-${new Date().toISOString().slice(0, 10)}.json`;
+  if (onPhone) return handToPhone('save', blob, name);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `wird-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
 }
