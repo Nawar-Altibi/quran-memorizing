@@ -1,0 +1,477 @@
+/* one screen for the whole day: only the sky, the words and what stands on the wall change */
+.tour {
+  --veil: color-mix(in srgb, var(--glaze) 17%, var(--paper));
+  --q-scale: 1;
+  position: relative;
+  display: grid;
+  grid-template: auto auto 1fr auto / minmax(0, 1fr);
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: #fff;
+}
+
+.tour > :where(:not(.sky)) { position: relative; }
+
+/* its light is the one that crosses the top; the hills sink with the scroll, so they stay put here */
+.tour .sky__orb { display: none; }
+.tour .sky__deep { animation: none; }
+.tour .sky__cloud { opacity: 0.12; }
+
+/* no stars behind the words: beside Arabic letters they read as dots */
+.tour .sky__stars {
+  animation: tour-in 1.6s ease-out backwards;
+  -webkit-mask: linear-gradient(#000 0 70px, transparent 84px 246px, #000 280px);
+  mask: linear-gradient(#000 0 70px, transparent 84px 246px, #000 280px);
+}
+
+/* nor where the scene itself is written on the sky */
+.tour.is-starless .sky__stars {
+  -webkit-mask: linear-gradient(#000 0 70px, transparent 84px);
+  mask: linear-gradient(#000 0 70px, transparent 84px);
+}
+
+/* the city stands on the wall, not behind it */
+.tour .sky--full { height: calc(100dvh - 84px - env(safe-area-inset-bottom)); }
+
+@keyframes tour-in {
+  from { opacity: 0; }
+}
+
+/* ---------- the way of the sun ---------- */
+.tour__bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(env(safe-area-inset-top) + 12px) 14px 0;
+}
+
+.tour__bar .sky-btn { transition: opacity 0.3s, transform 0.15s var(--ease); }
+.tour__bar .sky-btn:disabled { opacity: 0; pointer-events: none; }
+
+.day-arc {
+  flex: 1;
+  width: 0;
+  max-width: 420px;
+  height: auto;
+  overflow: visible;
+}
+
+.day-arc__way,
+.day-arc__gone {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.day-arc__way { opacity: 0.34; stroke-dasharray: 0.1 7; }
+.day-arc__gone { stroke: #ffdf97; }
+
+.day-arc__stop {
+  fill: #fff;
+  opacity: 0.6;
+  transition: fill 0.4s 0.7s, opacity 0.4s 0.7s;
+}
+
+.day-arc__stop.is-gone { fill: #ffdf97; opacity: 1; }
+
+.day-arc__sun { fill: #fff6d8; }
+.day-arc__sun.is-low { fill: #ffb765; }
+.day-arc__moon { fill: #fdf3d3; }
+
+.day-arc__sun,
+.day-arc__moon { transition: fill 1.4s, opacity 0.7s 0.4s; }
+.day-arc .is-away { opacity: 0; }
+
+/* ---------- the words ---------- */
+.tour__words {
+  padding: 6px 22px 0;
+  text-align: center;
+}
+
+.tour__words h1 {
+  font-size: clamp(1.9rem, 4.6svh, 2.5rem);
+  line-height: 1.5;
+}
+
+.tour__words p {
+  max-width: 44ch;
+  margin-inline: auto;
+  font-size: clamp(0.9rem, 2svh, 1.05rem);
+  line-height: 1.75;
+  text-wrap: balance;
+}
+
+/* ---------- what stands on the wall ---------- */
+.tour__stage {
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 14px 14px 0;
+}
+
+/* paper is held up to the light; arches and doors stand on the wall */
+.tour__stage.is-held { align-items: center; padding-bottom: 26px; }
+
+.tour__go {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  padding: 14px 20px max(18px, env(safe-area-inset-bottom));
+  background: var(--plaster);
+}
+
+.tour__go .roof {
+  position: absolute;
+  inset: auto 0 calc(100% - 0.5px);
+}
+
+/* the way on lights up once, when there is nothing left to do here */
+.tour__go .btn.is-ready::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 2px solid var(--saffron);
+  animation: onward 1.5s var(--ease) 2 both;
+}
+
+.tour__go .btn { position: relative; }
+
+@keyframes onward {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.03, 1.18); }
+}
+
+/* a ring that says: here */
+.nudge {
+  position: absolute;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.nudge::before,
+.nudge::after {
+  content: '';
+  position: absolute;
+  width: 54px;
+  height: 54px;
+  margin: -27px;
+  border: 2.5px solid var(--saffron);
+  border-radius: 50%;
+  opacity: 0;
+  animation: here 2.2s ease-out infinite;
+}
+
+.nudge::after { animation-delay: 0.45s; }
+
+@keyframes here {
+  0% { opacity: 0; transform: scale(0.35); }
+  30% { opacity: 1; }
+  75%, 100% { opacity: 0; transform: scale(1.35); }
+}
+
+/* ---------- dawn: a page and its passages ---------- */
+.leaf {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 310px);
+}
+
+.leaf__part {
+  position: relative;
+  padding: clamp(12px, 2.4svh, 20px) 24px clamp(12px, 2.4svh, 20px) 20px;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 18px 30px -18px rgb(8 14 40 / 0.7);
+}
+
+.leaf__part.is-first { box-shadow: 0 0 0 2.5px var(--saffron), 0 18px 30px -18px rgb(8 14 40 / 0.7); }
+
+.leaf__lines { display: grid; gap: 9px; }
+
+.leaf__lines i {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--s0);
+  transform-origin: right;
+}
+
+.leaf__part:not(.is-first) .leaf__lines i { background: var(--niche); }
+.leaf__part:last-child i:last-child { width: 62%; }
+
+.leaf__no {
+  position: absolute;
+  top: 50%;
+  right: -21px;
+  margin-top: -21px;
+  color: var(--ink);
+}
+
+/* ---------- the passage: the real screen, held up against the sky ---------- */
+.practice {
+  position: relative;
+  width: min(100%, 460px);
+  border-radius: 26px;
+  background: var(--plaster);
+  color: var(--ink);
+  box-shadow: 0 30px 50px -26px rgb(8 14 40 / 0.75);
+}
+
+.practice__in {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+
+.practice .guide__steps { margin: 0; }
+.practice .guide__steps button { min-height: 40px; cursor: default; }
+
+.practice .mz__sheet {
+  width: auto;
+  margin: 0;
+  padding: 12px 14px 8px;
+}
+
+.practice :is(.surah-band__meta, .surah-band__reason) { display: none; }
+.practice .surah-band { margin-bottom: 8px; padding-block: 3px 5px; }
+.practice .surah-band__name { font-size: 1.4rem; }
+.practice .mz__bismillah { margin: 0; font-size: 1.3rem; }
+.practice .mz__text { font-size: clamp(1.4rem, 5.9vw, 1.75rem); line-height: 2.15; }
+.practice .mz__loading { height: 300px; }
+.practice .word.veil::after { transition-delay: 0s; }
+
+/* ---------- sunset and night: the arch ---------- */
+.tour__wall-scene {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+
+.tour__bay { width: min(68vw, 280px, 36svh); }
+.tour__bay--reviews { width: min(82vw, 340px, 47svh); }
+
+.tour .arch__star { transition: fill 0.8s var(--ease), stroke-width 0.3s; }
+
+.glints {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.glints svg {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px;
+  fill: #ffe2a0;
+  opacity: 0;
+  animation: glint 1.7s cubic-bezier(0.16, 0.8, 0.3, 1) calc(0.1s + var(--i) * 30ms) backwards;
+}
+
+@keyframes glint {
+  0% { opacity: 0; transform: rotate(var(--a)) translateX(12px) scale(0.3); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(calc(var(--a) + 26deg)) translateX(calc(var(--far) * 170px)) rotate(90deg) scale(1); }
+}
+
+/* seven lanterns on their rope, hung over the arch from side to side */
+.lanterns {
+  position: relative;
+  order: -1;
+  width: min(100%, 440px);
+  margin-bottom: 8px;
+}
+
+.lanterns .week__rope { inset: 0 0 auto; width: 100%; height: 34px; }
+.lanterns .week__rope path { stroke: rgb(255 255 255 / 0.55); stroke-width: 1.5; }
+.lanterns .week__day { padding-top: calc(15px - var(--x) * var(--x) * 13px); color: rgb(255 255 255 / 0.86); font-size: 0.7rem; gap: 2px; }
+.lanterns .week__day.is-today { color: #fff; }
+.lanterns .is-today:not(.is-on) .week__lamp { filter: none; }
+.lanterns .week__lamp { width: 23px; height: 40px; margin-bottom: calc(var(--x) * var(--x) * 13px); }
+.lanterns .lampion--mark:not(.is-lit) { --metal: rgb(255 255 255 / 0.62); }
+.lanterns .lampion--mark:not(.is-lit) .lamp__glass { fill: rgb(255 255 255 / 0.16); }
+
+/* ---------- the five doors ---------- */
+.doors {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: clamp(34px, 6svh, 56px);
+  width: min(100%, 520px);
+}
+
+.doors__row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.door {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  color: #fff;
+}
+
+.door > svg {
+  display: block;
+  width: min(100%, 104px);
+  overflow: visible;
+  transition: transform 0.5s cubic-bezier(0.22, 1.3, 0.36, 1), filter 0.5s;
+  transform-origin: 50% 100%;
+}
+
+.door__wall { fill: rgb(20 28 66 / 0.82); transition: fill 0.4s; }
+.door__line { fill: none; stroke: #fff; stroke-width: 1.2; opacity: 0.4; transition: stroke 0.4s, opacity 0.4s; }
+
+.door > * { grid-area: 1 / 1; }
+
+.door__sign {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-bottom: 20%;
+  font-size: clamp(0.76rem, 1.1vw, 1rem);
+  font-weight: 500;
+  transition: color 0.4s, transform 0.5s cubic-bezier(0.22, 1.3, 0.36, 1);
+}
+
+.door.is-on > svg {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 16px rgb(255 207 107 / 0.6));
+}
+
+.door.is-on .door__wall { fill: var(--band); }
+.door.is-on .door__line { stroke: var(--saffron); opacity: 1; }
+.door.is-on .door__sign { color: var(--band-ink); font-weight: 650; transform: translateY(-9%) scale(1.08); }
+
+.doors__about {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 5.6em;
+  padding: 14px 20px;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 40px -24px rgb(8 14 40 / 0.75);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* it speaks for the door it points at */
+.doors__about::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 9px);
+  right: calc((var(--at) + 0.5) * 20%);
+  width: 18px;
+  height: 18px;
+  margin-right: -9px;
+  border-radius: 4px;
+  background: inherit;
+  rotate: 45deg;
+  transition: right 0.5s cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+
+.doors__about span { display: block; }
+
+/* ---------- a wide window: the words on the right, the scene on the left ---------- */
+@media (min-width: 960px) {
+  .tour {
+    grid-template: auto minmax(0, 1fr) auto auto minmax(0, 1.3fr) 44px / minmax(0, 1fr) minmax(0, 1.1fr);
+    column-gap: 60px;
+    height: 100dvh;
+    min-height: 620px;
+    padding-inline: max(60px, calc(50vw - 600px));
+  }
+
+  .tour .sky--full { height: calc(max(100dvh, 620px) - 44px); }
+  .tour .sky__roof { display: block; }
+
+  .tour .sky__stars,
+  .tour.is-starless .sky__stars {
+    -webkit-mask: radial-gradient(ellipse 36% 40% at 76% 46%, transparent 78%, #000 100%);
+    mask: radial-gradient(ellipse 36% 40% at 76% 46%, transparent 78%, #000 100%);
+  }
+
+  .tour__bar { grid-column: 1 / -1; padding: 24px 0 0; }
+
+  /* room for the longest of them, so the button keeps its place */
+  .tour__words {
+    grid-area: 3 / 1;
+    min-height: 14.5rem;
+    padding: 0;
+    text-align: start;
+  }
+
+  .tour__words h1 { font-size: 3.4rem; line-height: 1.45; }
+  .tour__words p { max-width: 36ch; margin: 0; font-size: 1.15rem; line-height: 1.8; text-wrap: pretty; }
+
+  .tour__stage { grid-area: 2 / 2 / 6 / 3; padding: 0; }
+  .tour__stage.is-held { padding: 0; }
+
+  .tour__go {
+    grid-area: 4 / 1;
+    position: relative;
+    width: 300px;
+    padding: 0;
+    background: none;
+  }
+
+  .tour__go .roof { display: none; }
+
+  .tour__bay { width: min(100%, 330px, 48svh); }
+  .tour__bay--reviews { width: min(100%, 420px, 62svh); }
+  .leaf { width: 360px; }
+  .practice { width: min(100%, 540px); }
+  .practice .mz__text { font-size: 1.85rem; }
+  .doors { width: 100%; }
+  .doors { gap: 44px; }
+  .doors__row { gap: 14px; }
+  .door__sign svg { width: 36px; height: 36px; }
+}
+
+/* a short phone: everything a size smaller, so the star is never set behind the button */
+@media (max-height: 700px) and (max-width: 959.9px) {
+  .day-arc { max-width: 210px; }
+  .tour__words { padding-top: 0; }
+  .tour__words p { line-height: 1.6; }
+  .tour__stage { padding-top: 8px; }
+  .tour__stage.is-held { padding-bottom: 18px; }
+  .tour__go { padding: 10px 20px max(12px, env(safe-area-inset-bottom)); }
+  .tour__go .btn { min-height: 52px; }
+  .tour .sky--full { height: calc(100dvh - 74px - env(safe-area-inset-bottom)); }
+  .leaf { gap: 11px; width: min(100%, 280px); }
+  .leaf__part { padding-block: 9px; }
+  .leaf__lines { gap: 7px; }
+  .leaf__lines i { height: 5px; }
+  .practice__in { gap: 7px; padding: 8px; }
+  .practice .guide__steps button { min-height: 32px; padding-top: 0; }
+  .practice .mz__sheet { padding: 9px 12px 4px; }
+  .practice .surah-band__name { font-size: 1.2rem; }
+  .practice .mz__bismillah { font-size: 1.15rem; }
+  .practice .mz__text { font-size: clamp(1.1rem, 5.3vw, 1.4rem); line-height: 1.95; }
+  .practice .guide__tool { min-height: 44px; }
+  .tour__bay { width: min(56vw, 31svh); }
+  .tour__bay--reviews { width: min(72vw, 44svh); }
+  .lanterns { margin-bottom: 0; }
+  .lanterns .week__lamp { width: 19px; height: 33px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nudge::before { opacity: 1; animation: none; }
+  .nudge::after,
+  .tour__go .btn.is-ready::after { display: none; }
+}

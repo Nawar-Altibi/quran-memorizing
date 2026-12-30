@@ -97,7 +97,7 @@ npm run dev
 ```
 src/
 ├─ app/          App shell, routing, layout
-├─ features/     account · memorize · onboarding · progress · riwaq · stories · today
+├─ features/     account · memorize · onboarding · progress · riwaq · stories · today · tour
 ├─ components/   Shared UI (Sky, Iwan, Arch, Lamp, Head, Sheet, Pick, JuzPicker)
 ├─ content/      Tales, surah notes, prophet stories, daily content
 ├─ lib/          Scheduler, passages, sky, Quran data, audio, backup, sync, cloud, hooks

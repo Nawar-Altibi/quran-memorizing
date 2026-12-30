@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import { useStore, type Settings as Prefs } from '../../store/store';
 import { juzPages, pagesCount, pagesObj, RECITERS } from '../../lib/quran';
@@ -143,6 +144,14 @@ export function Settings() {
             <button className="btn btn--quiet" onClick={() => void downloadReminder(time).catch(() => setMsg({ ok: false, text: 'لم نجد في هاتفك تقويمًا يفتح الموعد.' }))}>
               أضفه إلى تقويمك
             </button>
+          </Row>
+        </Group>
+
+        <Group title="كيف يعمل وِرد؟">
+          <Row label="جولة في دقيقة" note="من تقسيم الصفحة إلى أول نجمة وقنديل. لا تغيّر شيئًا من حفظك.">
+            <Link className="btn btn--quiet" to="/tour" state={{ from: 'settings' }}>
+              ابدأ الجولة
+            </Link>
           </Row>
         </Group>
 

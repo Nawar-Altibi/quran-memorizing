@@ -8,7 +8,7 @@ import { useSwipe } from '../lib/swipe';
 import { STORY_TABS, storyTab } from '../features/stories/Stories';
 import './layout.css';
 
-const TABS = [
+export const TABS = [
   { to: '/', label: 'اليوم', Icon: MihrabIcon },
   { to: '/mushaf', label: 'المصحف', Icon: RahlIcon },
   { to: '/riwaq', label: 'الرِّواق', Icon: RiwaqIcon },

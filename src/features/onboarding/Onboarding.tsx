@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useStore, type Settings } from '../../store/store';
 import { ar, juzPages, pagesObj } from '../../lib/quran';
@@ -12,6 +13,7 @@ import { Sky } from '../../components/Sky';
 import { BackIcon } from '../../icons/icons';
 import { useAccount } from '../../lib/account';
 import { SignIn } from '../account/SignIn';
+import { tourWatched } from '../tour/Tour';
 import './onboarding.css';
 
 type Option<T> = { value: T; title: string; note: string };
@@ -44,7 +46,9 @@ const SKIES: Period[] = ['isha', 'fajr', 'duha', 'zuhr'];
 export function Onboarding() {
   const update = useStore((s) => s.updateSettings);
   const importPages = useStore((s) => s.importPages);
-  const [step, setStep] = useState(0);
+  const navigate = useNavigate();
+  // back from the tour, the welcome has been said
+  const [step, setStep] = useState((useLocation().state as { step?: number } | null)?.step ?? 0);
   const user = useAccount((s) => s.user);
   const [juz, setJuz] = useState<number[]>([]);
   const [draft, setDraft] = useState({
@@ -61,6 +65,7 @@ export function Onboarding() {
   const finish = () => {
     if (known.length) importPages(known);
     update({ ...draft, name: draft.name.trim(), intention: draft.intention.trim(), onboarded: true });
+    if (!tourWatched()) navigate('/tour', { replace: true, state: { from: 'setup' } });
   };
 
   // the arch fills a little with every step, before a single page is memorized
@@ -194,6 +199,11 @@ export function Onboarding() {
             {step === 0 ? 'لنبدأ' : step === last ? 'بسم الله' : 'التالي'}
           </button>
         </footer>
+        {step === 0 && (
+          <button className="ob__tour" onClick={() => navigate('/tour', { state: { from: 'welcome' } })}>
+            كيف يعمل وِرد؟
+          </button>
+        )}
         {step === 0 && (user ? <p className="ob__account">دخلت بحسابك. لا يوجد فيه حفظ سابق، فلنبدأ معًا.</p> : <SignIn quiet />)}
       </div>
     </div>

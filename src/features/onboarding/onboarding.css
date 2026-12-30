@@ -332,3 +332,25 @@
 .ob__account {
   text-align: inherit;
 }
+
+.ob__tour {
+  min-height: 48px;
+  align-self: center;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (min-width: 960px) {
+  .ob__tour {
+    align-self: start;
+    color: #fff;
+  }
+}
+
+/* a short phone: the question under the button is seen without scrolling */
+@media (max-height: 700px) and (max-width: 959.9px) {
+  .ob--hi .ob__head h1 { font-size: 4rem; }
+  .ob--hi .ob__head p { font-size: 1rem; line-height: 1.7; }
+  .ob--hi .ob__arch { width: min(50vw, 27svh); }
+  .ob--hi .ob__body { padding-top: 12px; }
+}

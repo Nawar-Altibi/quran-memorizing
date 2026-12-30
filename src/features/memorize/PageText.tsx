@@ -1,10 +1,7 @@
 import { memo, useEffect, useRef, type CSSProperties } from 'react';
 import { ar, type Ayah, type Quran } from '../../lib/quran';
 import { hasReason } from '../../lib/tafsir';
-import { wordsOf } from '../../lib/passages';
-
-/** none: everything shows. gaps: every third word is hidden. starts: only first words show. all: everything is hidden. */
-export type Hide = 'none' | 'gaps' | 'starts' | 'all';
+import { isHidden, wordsOf, type Hide } from '../../lib/passages';
 
 /** What a click does, for the keyboard too. */
 const press = (act: () => void) => ({
@@ -18,13 +15,6 @@ const press = (act: () => void) => ({
     }
   },
 });
-
-const isHidden = (hide: Hide, i: number, w: number) => {
-  if (hide === 'none') return false;
-  if (hide === 'gaps') return (w + i) % 3 === 2;
-  if (hide === 'starts') return w > 0;
-  return !(i === 0 && w === 0); // the very first word is always given, to start from
-};
 
 export const PageText = memo(function PageText({
   quran,

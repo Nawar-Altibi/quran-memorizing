@@ -189,10 +189,13 @@ function leadFor(a: {
 
 /* ---------- the week: seven lanterns on one rope ---------- */
 
-const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+export const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+
+/** Saturday is 0. */
+export const weekday = () => (new Date().getDay() + 1) % 7;
 
 function Week({ log, today, streak }: { log: ReturnType<typeof useStore.getState>['log']; today: string; streak: StreakInfo }) {
-  const dow = (new Date().getDay() + 1) % 7; // Saturday = 0
+  const dow = weekday();
   return (
     <section className="section week">
       <header className="section__head">

@@ -19,6 +19,26 @@ export function wordsOf(text: string): string[] {
   return out;
 }
 
+/** none: everything shows. gaps: every third word is hidden. starts: only first words show. all: everything is hidden. */
+export type Hide = 'none' | 'gaps' | 'starts' | 'all';
+
+export const isHidden = (hide: Hide, i: number, w: number) => {
+  if (hide === 'none') return false;
+  if (hide === 'gaps') return (w + i) % 3 === 2;
+  if (hide === 'starts') return w > 0;
+  return !(i === 0 && w === 0); // the very first word is always given, to start from
+};
+
+/** The first word still hidden, as "ayahIndex:wordIndex": what a hint gives away. */
+export function nextWord(ayahs: Ayah[], shown: Set<string>, hide: Hide): string | null {
+  for (let i = 0; i < ayahs.length; i++) {
+    if (shown.has(`${i}:*`)) continue;
+    const count = wordsOf(ayahs[i].text).length;
+    for (let w = 0; w < count; w++) if (isHidden(hide, i, w) && !shown.has(`${i}:${w}`)) return `${i}:${w}`;
+  }
+  return null;
+}
+
 /** A half-open range of ayah indexes on a page. */
 export type Passage = [from: number, to: number];
 

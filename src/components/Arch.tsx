@@ -219,7 +219,7 @@ export const Arch = memo(function Arch({
                 role: 'button',
                 tabIndex: 0,
                 className: 'arch__hit',
-                'aria-label': `الصفحة ${ar(t.page)}${s ? '، محفوظة' : ''}`,
+                'aria-label': `الصفحة ${ar(t.page)}${s ? '، محفوظة' : ''}${due ? '، حان موعد مراجعتها' : ''}`,
                 onClick: () => onPage(t.page),
                 onKeyDown: (e: React.KeyboardEvent) => {
                   if (e.key === 'Enter' || e.key === ' ') {

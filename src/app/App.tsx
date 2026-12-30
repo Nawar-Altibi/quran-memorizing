@@ -15,6 +15,7 @@ import { Progress } from '../features/progress/Progress';
 import { Settings } from '../features/progress/Settings';
 import { Onboarding } from '../features/onboarding/Onboarding';
 import { Privacy } from '../features/account/Privacy';
+import { Tour } from '../features/tour/Tour';
 
 export function App() {
   useThemeEffect();
@@ -37,11 +38,13 @@ export function App() {
             <Route path="page/:n" element={<PageView />} />
             <Route path="done/:n?" element={<Done />} />
             <Route path="privacy" element={<Privacy />} />
+            <Route path="tour" element={<Tour />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         ) : (
           <Routes>
             <Route path="privacy" element={<Privacy />} />
+            <Route path="tour" element={<Tour />} />
             <Route path="*" element={<Onboarding />} />
           </Routes>
         )}

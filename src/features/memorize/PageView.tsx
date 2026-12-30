@@ -5,12 +5,12 @@ import { useStore } from '../../store/store';
 import { usePageBar, usePlan, useQuietScroll, useQuran, useToday } from '../../lib/hooks';
 import { useRecitation } from '../../lib/audio';
 import { ar, juzOf, surahsOnPage, TOTAL_PAGES } from '../../lib/quran';
-import { RATING_LABEL, type Rating } from '../../lib/scheduler';
+import type { Rating } from '../../lib/scheduler';
 import { Pick } from '../../components/Pick';
-import { Sheet } from '../../components/Sheet';
-import { STAR_POINTS, Tile } from '../../components/Tile';
+import { STAR_POINTS } from '../../components/Tile';
 import { Guide } from './Guide';
 import { PageText } from './PageText';
+import { RatingSheet } from './RatingSheet';
 import { TafsirSheet } from './TafsirSheet';
 import { Voice } from './Voice';
 import { BackIcon, NextPageIcon, PauseIcon, PlayIcon, RepeatIcon } from '../../icons/icons';
@@ -284,32 +284,5 @@ export function PageView() {
         )}
       </AnimatePresence>
     </div>
-  );
-}
-
-const RATINGS: { r: Rating; note: string; strength: number }[] = [
-  { r: 'itqan', note: 'سمّعتها بلا خطأ تقريبًا', strength: 3 },
-  { r: 'good', note: 'أخطاء قليلة صحّحتها بنفسي', strength: 1 },
-  { r: 'weak', note: 'ما زالت تتفلّت، أعيدها غدًا', strength: 0 },
-];
-
-function RatingSheet({ title, onPick, onClose }: { title: string; onPick: (r: Rating) => void; onClose: () => void }) {
-  return (
-    <Sheet label={title} onClose={onClose}>
-      <h2 className="display sheet__title">{title}</h2>
-      <div className="sheet__opts">
-        {RATINGS.map(({ r, note, strength }) => (
-          <button key={r} className={`rate rate--${r}`} onClick={() => onPick(r)}>
-            <span className="rate__tile">
-              <Tile state={{ strength, due: r === 'weak' }} />
-            </span>
-            <span>
-              <strong>{RATING_LABEL[r]}</strong>
-              <small>{note}</small>
-            </span>
-          </button>
-        ))}
-      </div>
-    </Sheet>
   );
 }

@@ -2,17 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../../store/store';
 import { useRecitation } from '../../lib/audio';
-import { splitPassages, wordsOf } from '../../lib/passages';
+import { nextWord, splitPassages, type Hide } from '../../lib/passages';
 import { ar, type Quran } from '../../lib/quran';
 import { Tile } from '../../components/Tile';
 import { EarIcon, HintIcon, PauseIcon, PlayIcon } from '../../icons/icons';
-import { PageText, type Hide } from './PageText';
+import { PageText } from './PageText';
 import { TafsirSheet } from './TafsirSheet';
 import { Voice } from './Voice';
 
 const REPEATS = [1, 3, 5, 10];
 
-const STEPS: { name: string; hint: string; hide: Hide; next: string }[] = [
+export const STEPS: { name: string; hint: string; hide: Hide; next: string }[] = [
   { name: 'استمع', hint: 'اسمع المقطع وتابع بعينك، وردّد مع القارئ. ولتفسير آية انقر على رقمها.', hide: 'none', next: 'سمعتها، التالي' },
   { name: 'املأ الفراغ', hint: 'اقرأ بصوتك، وأكمل الكلمات الغائبة من ذاكرتك. انقر على كلمة لتراها.', hide: 'gaps', next: 'أكملتها، التالي' },
   { name: 'سمّع', hint: 'الآن من حفظك. إن توقفت فاطلب كلمة.', hide: 'all', next: 'حفظت المقطع' },
@@ -83,13 +83,8 @@ export function Guide({
   };
 
   const hint = () => {
-    for (let i = 0; i < slice.length; i++) {
-      const words = wordsOf(slice[i].text);
-      for (let w = 0; w < words.length; w++) {
-        const key = `${i}:${w}`;
-        if (!shown.has(key) && !(i === 0 && w === 0)) return setShown(new Set(shown).add(key));
-      }
-    }
+    const key = nextWord(slice, shown, now.hide);
+    if (key) setShown(new Set(shown).add(key));
   };
 
   const listening = now.hide === 'none';
