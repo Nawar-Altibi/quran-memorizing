@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:app": "tsc -b && vite build --mode app && cap sync android",
+    "build:hosting": "tsc -b && vite build --mode hosting",
     "preview": "vite preview",
     "test": "vitest run",
     "data": "node scripts/fetch-quran.mjs"

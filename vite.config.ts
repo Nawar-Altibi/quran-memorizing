@@ -5,14 +5,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 // `--mode app` makes the files that go inside the Android app. They are on the phone already, so there the
 // service worker only keeps the recitations that were heard.
+// `--mode hosting` makes the files for Firebase Hosting (wird-quran.web.app), where the site sits at the root.
+// Without a mode it is the GitHub Pages build, under /quran-memorizing/.
 export default defineConfig(({ mode }) => ({
-  base: mode === 'app' ? './' : '/quran-memorizing/',
-  build: { outDir: mode === 'app' ? 'dist-app' : 'dist' },
+  base: mode === 'app' ? './' : mode === 'hosting' ? '/' : '/quran-memorizing/',
+  build: { outDir: mode === 'app' ? 'dist-app' : mode === 'hosting' ? 'dist-hosting' : 'dist' },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      scope: mode === 'app' ? '/' : '/quran-memorizing/',
+      scope: mode === 'app' || mode === 'hosting' ? '/' : '/quran-memorizing/',
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'وِرد — دفتر الحفظ',

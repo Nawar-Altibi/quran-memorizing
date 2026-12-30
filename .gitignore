@@ -6,4 +6,5 @@ firebase-debug.log
 firestore-debug.log
 .firebase
 dist-app
+dist-hosting
 *.apk
