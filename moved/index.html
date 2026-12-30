@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0E5E5A" />
+    <meta name="referrer" content="origin" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="canonical" href="https://wird-hifz.web.app/" />
+    <title>انتقل وِرد إلى عنوان جديد</title>
+    <script>
+      // The old address of وِرد. Browsers keep each address's data apart, so the save goes along after the #,
+      // where src/lib/moved.ts picks it up. It stays here too: opening this page again loses nothing.
+      var to = 'https://wird-hifz.web.app/';
+      try {
+        var save = localStorage.getItem('fusaifisa');
+        to += JSON.parse(save).state.settings.onboarded ? '#moved=' + encodeURIComponent(save) : location.hash;
+      } catch (e) {
+        to += location.hash;
+      }
+      location.replace(to);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=https://wird-hifz.web.app/" /></noscript>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 1.5rem; box-sizing: border-box; background: #0e5e5a; color: #f5f6f3; font: 1.125rem/1.8 system-ui, sans-serif; text-align: center; }
+      img { width: 72px; height: 72px; }
+      p { margin: 0; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <img src="icon.svg" alt="" />
+    <p>انتقل وِرد إلى عنوان جديد، وحفظك ينتقل معك.</p>
+    <a id="go" href="https://wird-hifz.web.app/">افتح وِرد</a>
+    <script>
+      document.getElementById('go').href = to;
+    </script>
+  </body>
+</html>

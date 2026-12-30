@@ -8,7 +8,7 @@
 
 Your daily *wird* of the Quran: memorize a page, review it on schedule, and build your *riwaq*, an arcade of thirty arches, one star at a time.
 
-[![Live demo](https://img.shields.io/badge/Live-Demo-0E5E5A?style=for-the-badge)](https://nawar-altibi.github.io/quran-memorizing/)
+[![Live demo](https://img.shields.io/badge/Live-Demo-0E5E5A?style=for-the-badge)](https://wird-hifz.web.app/)
 ![React](https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
@@ -104,6 +104,7 @@ src/
 └─ store/        Zustand state (persisted locally)
 scripts/         Quran data fetcher
 public/data/     Quran text, two tafsirs and the reasons of revelation
+moved/           The page left at the old address
 firestore.rules  Who may read and write a save (its owner, nobody else)
 ```
 
@@ -113,7 +114,9 @@ React 19 · TypeScript · Vite · Zustand · React Router · Motion · Vitest ·
 
 ## Deployment
 
-Pushes to `master` are built and published to GitHub Pages by `.github/workflows/deploy.yml`.
+The site is on Firebase Hosting: `npm run build`, then `npx firebase-tools deploy --only hosting`. A push to `master` does not publish it.
+
+Its first address, on GitHub Pages, only sends people to the new one together with what they had saved. That page is in `moved/`, published by `.github/workflows/deploy.yml`.
 
 To try accounts without touching real data, run `npx firebase-tools emulators:start --only auth,firestore` and `npm run dev -- --mode emulator`. After editing `firestore.rules`, publish them with `npx firebase-tools deploy --only firestore`.
 

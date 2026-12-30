@@ -6,13 +6,13 @@ import { VitePWA } from 'vite-plugin-pwa';
 // `--mode app` makes the files that go inside the Android app. They are on the phone already, so there the
 // service worker only keeps the recitations that were heard.
 export default defineConfig(({ mode }) => ({
-  base: mode === 'app' ? './' : '/quran-memorizing/',
+  base: mode === 'app' ? './' : '/',
   build: { outDir: mode === 'app' ? 'dist-app' : 'dist' },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      scope: mode === 'app' ? '/' : '/quran-memorizing/',
+      scope: '/',
       includeAssets: ['icon.svg'],
       manifest: {
         name: 'وِرد — دفتر الحفظ',
