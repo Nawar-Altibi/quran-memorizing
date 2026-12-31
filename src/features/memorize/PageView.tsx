@@ -213,7 +213,7 @@ export function PageView() {
           </motion.main>
 
           <footer className="mz__dock">
-            {rec.error && <p className="mz__audio-error">{rec.error}</p>}
+            {rec.note && <p className="mz__audio-note" role="status">{rec.note}</p>}
             <div className="player">
               <button className="player__play" onClick={rec.toggle} aria-label={rec.playing ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}>
                 {rec.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
@@ -224,7 +224,7 @@ export function PageView() {
                   <span className="muted player__hint">انقر على الآية لتسمعها، وعلى رقمها لتفسيرها</span>
                 ) : (
                   <>
-                    <Voice on={rec.playing} />
+                    <Voice on={rec.playing && !rec.loading} />
                     <strong>الآية {ar(ayahs[rec.index].ayah)}</strong>
                     {settings.repeat > 1 && (
                       <span className="muted">

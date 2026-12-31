@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
                 },
               ]),
           {
-            urlPattern: /^https:\/\/everyayah\.com\/data\/.*\.mp3$/,
+            urlPattern: /^https:\/\/(everyayah\.com\/data|mirrors\.quranicaudio\.com\/everyayah)\/.*\.mp3$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'recitations',

@@ -44,7 +44,7 @@ You stand in a Damascene courtyard. **The sky above it is the sky of this very m
 | **Spaced repetition** | Reviews after 1, 3, 7, 14, 30 and 60 days, split into near and far so the load stays light. |
 | **Guided memorizing** | A page is split into short passages: listen, fill the gaps, recite, then join them. |
 | **A mushaf that helps you recite** | Uthmani text by page. Hide it all, or all but the first word of each verse, and touch a verse to check yourself. Swipe to turn the page. |
-| **Recitation** | Verse by verse from [EveryAyah](https://everyayah.com), with a choice of reciters. The page follows the voice, and what you played stays available offline. |
+| **Recitation** | Verse by verse from [EveryAyah](https://everyayah.com), with a choice of 14 reciters. The page follows the voice, what you played stays available offline, and a connection that drops or hangs is retried from the same second, on a second host if need be. |
 | **Tales that open as you memorize** | Fourteen illustrated tales of the people of the Quran, each from a cited hadith, behind a wooden lattice until you reach them. Prophet stories and short notes on the surahs too. |
 | **Progress as a sunburst** | Thirty rays, one for each juz, with the last sixteen weeks under them and the month you would finish in. |
 | **An account only if you want one** | Sign in with Google to carry your progress between devices. Work done offline on two devices is joined, not overwritten. Without an account, everything stays on your device. |

@@ -95,15 +95,28 @@ export function surahsOnPage(q: Quran, page: number): Surah[] {
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => AR_DIGITS[+d]);
 
-export function audioUrl(reciter: string, surah: number, ayah: number) {
+/** The file of an ayah within a host: see HOSTS in steady.ts. */
+export function audioPath(reciter: string, surah: number, ayah: number) {
   const p = (n: number) => String(n).padStart(3, '0');
-  return `https://everyayah.com/data/${reciter}/${p(surah)}${p(ayah)}.mp3`;
+  return `${reciter}/${p(surah)}${p(ayah)}.mp3`;
 }
 
+/** Each has all 6236 ayahs, on both hosts. The pace comes from the length of the whole recording. */
 export const RECITERS = [
   { id: 'Husary_Muallim_128kbps', name: 'الحصري، المصحف المعلّم', note: 'بطيء وواضح، الأنسب للحفظ' },
   { id: 'Minshawy_Murattal_128kbps', name: 'المنشاوي، مرتّل', note: 'هادئ وخاشع' },
   { id: 'Alafasy_128kbps', name: 'مشاري العفاسي', note: 'إيقاع متوسط' },
+  { id: 'Husary_128kbps', name: 'الحصري، مرتّل', note: 'بطيء وواضح' },
+  { id: 'Ayman_Sowaid_64kbps', name: 'أيمن سويد', note: 'بطيء وواضح' },
+  { id: 'Abdul_Basit_Murattal_64kbps', name: 'عبد الباسط عبد الصمد، مرتّل', note: 'إيقاع متوسط' },
+  { id: 'Muhammad_Ayyoub_128kbps', name: 'محمد أيوب', note: 'إيقاع متوسط' },
+  { id: 'Hudhaify_128kbps', name: 'علي الحذيفي', note: 'إيقاع متوسط' },
+  { id: 'Abdullah_Basfar_192kbps', name: 'عبد الله بصفر', note: 'إيقاع متوسط' },
+  { id: 'Yasser_Ad-Dussary_128kbps', name: 'ياسر الدوسري', note: 'إيقاع متوسط' },
+  { id: 'Ghamadi_40kbps', name: 'سعد الغامدي', note: 'إيقاع متوسط، والأخفّ على الاتصال الضعيف' },
+  { id: 'Maher_AlMuaiqly_64kbps', name: 'ماهر المعيقلي', note: 'إيقاع سريع' },
+  { id: 'Abdurrahmaan_As-Sudais_192kbps', name: 'عبد الرحمن السديس', note: 'إيقاع سريع' },
+  { id: 'Saood_ash-Shuraym_128kbps', name: 'سعود الشريم', note: 'إيقاع سريع' },
 ] as const;
 
 /**

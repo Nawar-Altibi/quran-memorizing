@@ -114,12 +114,12 @@ export function Practice({ quran, step, onReady }: { quran: Quran; step: number;
             onTafsir={setAsked}
           />
         </div>
-        {rec.error && <p className="mz__audio-error">{rec.error}</p>}
+        {rec.note && <p className="mz__audio-note" role="status">{rec.note}</p>}
         <div className="guide__tools">
           <button className={`guide__tool ${listening ? 'is-main' : ''}`} onClick={() => { setTouched(true); rec.toggle(); }}>
             {rec.playing ? <PauseIcon size={20} /> : listening ? <PlayIcon size={20} /> : <EarIcon size={20} />}
             {rec.playing ? 'أوقف' : listening ? 'شغّل المقطع' : 'ذكّرني بالصوت'}
-            {rec.playing && <Voice on />}
+            {rec.playing && !rec.loading && <Voice on />}
             {rec.loading && <span className="player__spin" />}
           </button>
           {!listening && (

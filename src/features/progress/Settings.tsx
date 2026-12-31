@@ -101,7 +101,7 @@ export function Settings() {
         </Group>
 
         <Group title="القراءة والمظهر">
-          <Row label="القارئ">
+          <Row label="القارئ" note={RECITERS.find((r) => r.id === settings.reciter)?.note}>
             <select value={settings.reciter} onChange={(e) => update({ reciter: e.target.value })} aria-label="القارئ">
               {RECITERS.map((r) => (
                 <option key={r.id} value={r.id}>

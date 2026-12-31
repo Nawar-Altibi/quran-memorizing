@@ -168,10 +168,13 @@
 }
 
 .mz__error,
-.mz__audio-error {
-  color: var(--rose-ink);
+.mz__audio-note {
   font-size: var(--t-sm);
   text-align: center;
+}
+
+.mz__error {
+  color: var(--rose-ink);
 }
 
 /* the title of a surah: gold on glaze, between two stars */
@@ -404,7 +407,15 @@
   border: 2.5px solid transparent;
   border-top-color: var(--saffron);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  /* not for the blink between two ayahs */
+  opacity: 0;
+  animation: spin 0.8s linear infinite, spin-in 0s 0.35s forwards;
+}
+
+@keyframes spin-in {
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes spin {
