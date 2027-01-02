@@ -73,19 +73,6 @@ export function useJuzTiles(juz: number, order: number[]) {
   }, [juz, order, pages]);
 }
 
-/** Every juz in the order it is memorized, with how much of it is held. */
-export function useRiwaq() {
-  const pages = useStore((s) => s.pages);
-  const startMode = useStore((s) => s.settings.startMode);
-  return useMemo(() => {
-    const list = Array.from({ length: 30 }, (_, i) => {
-      const all = juzPages(i + 1);
-      return { juz: i + 1, fill: all.filter((p) => pages[p]).length / all.length };
-    });
-    return startMode === 'backward' ? list.reverse() : list;
-  }, [pages, startMode]);
-}
-
 /* ---------- the theme, the hour's sky, and the phone's status bar over them ---------- */
 
 export const isNight = () => document.documentElement.dataset.theme === 'night';

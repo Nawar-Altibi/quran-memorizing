@@ -366,14 +366,17 @@
   gap: 8px;
 }
 
-.player__repeat {
-  gap: 4px;
-  padding-inline: 11px 6px;
-}
+.player__repeat { min-width: 62px; padding-inline: 10px 30px; }
 
+/* the list covers its whole button, so any touch on it opens */
 .player__repeat select {
-  height: 40px;
+  position: absolute;
+  z-index: 1;
+  inset: -4px 0;
+  width: 100%;
+  padding-inline: 32px 6px;
   border: 0;
+  border-radius: inherit;
   background: none;
   appearance: none;
   font-weight: 500;

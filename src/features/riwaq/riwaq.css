@@ -46,6 +46,8 @@
   inset: 25% 0 auto;
   color: #fff;
   font: var(--t-h);
+  font-size: 1.1875rem;
+  font-weight: 700;
 }
 
 .is-tall .arcade__no { top: 18%; }
@@ -61,15 +63,9 @@
   font: var(--t-c);
 }
 
-.arcade__state i { font-style: normal; }
 .is-whole .arcade__state { color: var(--saffron-ink); }
 
-.is-here .arcade__state i {
-  padding: 2px 12px;
-  border-radius: 10px;
-  background: var(--band);
-  color: var(--band-ink);
-}
+.is-here .arcade__state { background: var(--band); color: var(--band-ink); }
 
 /* ---------- one arch ---------- */
 .juz { padding-bottom: calc(var(--nav-h) + 22px); }
@@ -182,6 +178,7 @@
   }
 
   .juz { padding-bottom: 0; }
+  .juz .scene__gallery { overflow: visible; }
   .juz .scene--wide { min-height: max(660px, 100dvh - 22px); }
   .juz .scene__text { display: flex; gap: 18px; padding-top: 40px; }
   .juz__back { align-self: flex-start; padding-inline: 10px; margin: 0 -10px -8px; }

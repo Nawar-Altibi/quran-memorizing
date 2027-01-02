@@ -38,7 +38,7 @@ export const Scene = forwardRef<HTMLDivElement, Props>(function Scene({ stage, l
   const room = (geo.base - 4 * ((geo.x1 - geo.x0) / 5) - geo.top) / (wide ? 413 : 313.6); // how much of the full sky there is
   const size = (wide ? 2 : 1.55) * u * Math.max(0.66, Math.min(1, room));
   const chain = Math.max(24, (wide ? 48 : 44) * Math.min(1, room * room));
-  const drawing = <Arch geo={geo} {...arch} />;
+  const drawing = <Arch geo={geo} deep={!!words} {...arch} />;
   return (
     <div className={`scene ${wide ? 'scene--wide' : ''} ${className}`} style={{ '--u': `${u}px`, '--arch-w': `${width}px`, '--arch-h': `${height}px` } as CSSProperties}>
       <div className="scene__gallery">

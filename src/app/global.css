@@ -144,11 +144,6 @@ a {
   color: var(--ink);
 }
 
-.btn--gold {
-  background: var(--saffron);
-  color: var(--on-gold);
-}
-
 /* on the sky */
 .btn--sky {
   background: rgb(255 255 255 / 0.17);
@@ -372,7 +367,6 @@ select.field {
   .chip:not(.is-on):hover,
   .icon-btn.is-filled:hover { background: color-mix(in srgb, var(--wash) 90%, var(--glaze)); }
   .btn--sky:hover { background: rgb(255 255 255 / 0.24); }
-  .btn--gold:hover { background: color-mix(in srgb, var(--saffron) 90%, #fff); }
   .btn--text:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
   .icon-btn:not(.is-filled):not(:disabled):hover { background: rgb(127 154 149 / 0.2); }
   .pick button:not(.is-on):hover { color: var(--ink); }

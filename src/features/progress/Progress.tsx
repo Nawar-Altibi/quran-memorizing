@@ -44,7 +44,7 @@ export function Progress() {
           ? 'لم تبدأ بعد. أول صفحة تحفظها تضيء أول شعاع في هذه الشمسة.'
           : total === TOTAL_PAGES
             ? 'المصحف كلّه في صدرك، ما شاء الله.'
-            : `على مقدارك الحالي تختم في ${hijriMonth(khatmDay(total, dailyNew, today))} بإذن الله.`}
+            : `في صدرك ${pagesCount(total)}. على مقدارك الحالي تختم في ${hijriMonth(khatmDay(total, dailyNew, today))} بإذن الله.`}
       </p>
       {rail && (
         <Link to="/settings" className="btn btn--sky">
@@ -55,7 +55,7 @@ export function Progress() {
   );
 
   return (
-    <div className="page progress">
+    <div className="progress">
       <SkyHead
         title="تقدّمي"
         period="isha"
@@ -72,60 +72,61 @@ export function Progress() {
         {rail && <div className="sun__side">{lede}</div>}
         <Shamsa juz={juz} total={total} />
       </SkyHead>
-      {!rail && lede}
-
-      <div className="progress__grid">
-        <section className="progress__sum">
-          {rail && (
-            <header className="section__head">
-              <h2>حصيلتك</h2>
-            </header>
-          )}
-          <div className={rail ? 'card facts-box' : ''}>
-            <dl className="facts">
-              <div>
-                <dd><Roll n={fullJuz} /></dd>
-                <dt>أجزاء مكتملة</dt>
-              </div>
-              <div>
-                <dd><Roll n={activeDays} /></dd>
-                <dt>أيام مع القرآن</dt>
-              </div>
-              <div>
-                <dd><Roll n={reviews} /></dd>
-                <dt>مرات المراجعة</dt>
-              </div>
-            </dl>
-            {letters > 0 && <p className="facts__letters">مرّ على لسانك نحو {countOf(letters, 'حرف واحد', 'حرفين', 'أحرف', 'حرفًا')} من كتاب الله.</p>}
-          </div>
-        </section>
-
-        <section className="progress__cal">
-          <header className="section__head">
-            <h2>آخر ستة عشر أسبوعًا</h2>
-          </header>
-          <Calendar log={log} today={today} />
-        </section>
-
-        {rail && quran && due.length > 0 && (
-          <section className="progress__due">
-            <header className="section__head">
-              <h2>تحتاج إلى مراجعة</h2>
-              <span>{pagesCount(due.length)}</span>
-            </header>
-            <ul className="card rows due">
-              {due.slice(0, 4).map((n) => (
-                <li key={n}>
-                  <Link to={`/page/${n}?mode=review`}>
-                    <StarNum n={n} colour={`s${pages[n].strength}`} />
-                    <span>{surahsOnPage(quran, n).map((s) => s.name).join('، ')}</span>
-                    <NextPageIcon size={20} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+      <div className="page">
+        {!rail && lede}
+        <div className="progress__grid">
+          <section className="progress__sum">
+            {rail && (
+              <header className="section__head">
+                <h2>حصيلتك</h2>
+              </header>
+            )}
+            <div className={rail ? 'card facts-box' : ''}>
+              <dl className="facts">
+                <div>
+                  <dd><Roll n={fullJuz} /></dd>
+                  <dt>أجزاء مكتملة</dt>
+                </div>
+                <div>
+                  <dd><Roll n={activeDays} /></dd>
+                  <dt>أيام مع القرآن</dt>
+                </div>
+                <div>
+                  <dd><Roll n={reviews} /></dd>
+                  <dt>مرات المراجعة</dt>
+                </div>
+              </dl>
+              {letters > 0 && <p className="facts__letters">مرّ على لسانك نحو {countOf(letters, 'حرف واحد', 'حرفين', 'أحرف', 'حرفًا')} من كتاب الله.</p>}
+            </div>
           </section>
-        )}
+
+          <section className="progress__cal">
+            <header className="section__head">
+              <h2>آخر ستة عشر أسبوعًا</h2>
+            </header>
+            <Calendar log={log} today={today} />
+          </section>
+
+          {rail && quran && due.length > 0 && (
+            <section className="progress__due">
+              <header className="section__head">
+                <h2>تحتاج إلى مراجعة</h2>
+                <span>{pagesCount(due.length)}</span>
+              </header>
+              <ul className="card rows due">
+                {due.slice(0, 4).map((n) => (
+                  <li key={n}>
+                    <Link to={`/page/${n}?mode=review`}>
+                      <StarNum n={n} colour={`s${pages[n].strength}`} />
+                      <span>{surahsOnPage(quran, n).map((s) => s.name).join('، ')}</span>
+                      <NextPageIcon size={20} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+      </div>
       </div>
     </div>
   );

@@ -57,7 +57,7 @@ export function Onboarding() {
   // back from the tour, the welcome has been said
   const [step, setStep] = useState((useLocation().state as { step?: number } | null)?.step ?? 0);
   const user = useAccount((s) => s.user);
-  const stage = useStage(270, 440);
+  const stage = useStage(270);
   const { wide } = stage;
   useTop(step > 0 && !wide ? SKIES[step] : 'wall');
   const [juz, setJuz] = useState<number[]>([]);
@@ -212,7 +212,7 @@ export function Onboarding() {
   if (step > 0 && !wide)
     return (
       <div className="ob ob--ask">
-        <header className="sky-head">
+        <header className={`sky-head ${step > 1 ? 'is-day' : ''}`}>
           <Sky period={SKIES[step]} orb={false} />
           <div className="ob__bar">
             {back}

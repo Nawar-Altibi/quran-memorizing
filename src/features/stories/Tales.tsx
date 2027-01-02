@@ -79,7 +79,7 @@ function Hero({ tale, held, onOpen }: { tale: Tale; held: number; onOpen: () => 
         <span>{tale.hook}</span>
         <span className="hero__go">
           {left > 0 ? <LockIcon size={18} /> : <ClockIcon size={17} />}
-          {left > 0 ? `تُفتح بعد ${pagesObj(left)}` : `اقرأها في ${countOf(minutes(tale), 'دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة')}`}
+          {left > 0 ? `تُفتح بعد ${pagesObj(left)}` : `${countOf(minutes(tale), 'دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة')}`}
         </span>
       </span>
       <span className="hero__cover">

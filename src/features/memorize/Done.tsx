@@ -122,15 +122,22 @@ export function Done() {
   const line = juzWhole
     ? 'الحمد لله الذي بنعمته تتمّ الصالحات.'
     : page
-      ? `الصفحة ${ar(page)} أخذت مكانها. ${juzLeft === 1 ? 'بقيت' : 'بقي'} ${pagesCount(juzLeft)} ليكتمل القوس.`
-      : `${dayPages(doneCount, !!halfPage)} ${doneCount > 2 ? 'بين حفظ ومراجعة' : 'اليوم'}. ${streak.days > 1 ? `هذا يومك ${ar(streak.days)} على التوالي.` : 'بارك الله في وقتك.'}`;
+      ? `الصفحة ${ar(page)} أخذت مكانها.`
+      : `${dayPages(doneCount, !!halfPage)} ${doneCount > 2 ? 'بين حفظ ومراجعة' : 'اليوم'}.`;
+  const more = juzWhole
+    ? ''
+    : page
+      ? `${juzLeft === 1 ? 'بقيت' : 'بقي'} ${pagesCount(juzLeft)} ليكتمل هذا القوس.`
+      : streak.days > 1
+        ? `هذا يومك ${ar(streak.days)} على التوالي.`
+        : 'بارك الله في وقتك.';
 
   const bare = set ? tiles : tiles.map((t) => (t.page === page ? { ...t, state: null } : t));
-  const thanks = (
-    <>
-      <h1>الحمد لله</h1>
-      <p>الذي بنعمته تتمّ الصالحات.</p>
-    </>
+  const said = (
+    <div key={String(set)} className={`done__say ${wide ? 'rise' : 'is-coming'}`}>
+      <h1>{set ? title : 'الحمد لله'}</h1>
+      <p>{set ? line : 'الذي بنعمته تتمّ الصالحات.'}</p>
+    </div>
   );
 
   return (
@@ -143,7 +150,8 @@ export function Done() {
         light={set ? (finished && lit ? 1 : 0.5) : null}
         falling={page !== null}
         label={`قوس ${juzName(juz)}`}
-        words={!set && !wide && thanks}
+        orb={set}
+        words={!wide && said}
         inside={
           page !== null && (
             <>
@@ -157,7 +165,7 @@ export function Done() {
       >
         {!set ? (
           <div className="done__text" key="earned">
-            {wide && <div className="done__say rise">{thanks}</div>}
+            {wide && said}
             <p className="done__whole rise">صفحة كاملة صارت في صدرك.</p>
             <div className="done__go rise">
               <button className="btn btn--primary btn--big" onClick={place}>
@@ -170,10 +178,8 @@ export function Done() {
           </div>
         ) : (
           <div className="done__text" key="set">
-            <div className="done__say rise">
-              <h1>{title}</h1>
-              <p>{line}</p>
-            </div>
+            {wide && said}
+            {more && <p className="done__whole rise">{more}</p>}
             <div className="done__go rise">
               {reviews.length > 0 ? (
                 <Link className="btn btn--primary btn--big" to={`/page/${reviews[0]}?mode=review`} replace>

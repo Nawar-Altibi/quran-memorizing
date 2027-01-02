@@ -32,7 +32,7 @@ export function Riwaq() {
 
   const here = next ? juzOf(next) : null;
   return (
-    <div className="page riwaq">
+    <div className="riwaq">
       <SkyHead
         title="الرِّواق"
         period="duha"
@@ -44,13 +44,15 @@ export function Riwaq() {
               }.`
         }
       />
-      <ul className="arcade">
-        {list.map((j, i) => (
-          <li key={j} style={{ '--i': i } as CSSProperties}>
-            <JuzArch juz={j} order={order} here={j === here} onOpen={() => setParams({ juz: String(j) })} />
-          </li>
-        ))}
-      </ul>
+      <div className="page">
+        <ul className="arcade">
+          {list.map((j, i) => (
+            <li key={j} style={{ '--i': i } as CSSProperties}>
+              <JuzArch juz={j} order={order} here={j === here} onOpen={() => setParams({ juz: String(j) })} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }
@@ -67,7 +69,7 @@ function JuzArch({ juz, order, here, onOpen }: { juz: number; order: number[]; h
         <span className="arcade__no">{ar(juz)}</span>
       </span>
       <span className="arcade__state" aria-hidden="true">
-        <i>{whole ? 'مكتمل' : here ? 'أنت هنا' : held ? `${ar(held)} من ${ar(tiles.length)}` : ''}</i>
+        {whole ? 'مكتمل' : here ? 'أنت هنا' : held ? `${ar(held)} من ${ar(tiles.length)}` : ''}
       </span>
       <span className="sr-only">
         الجزء {ar(juz)}، محفوظ {ar(held)} من {ar(tiles.length)}

@@ -134,6 +134,18 @@
   inset-inline-end: 8px;
 }
 
+/* the side the words are written on is a little deeper, or white would be lost over the hills */
+.sky-head.is-day > .sky::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(to left, color-mix(in srgb, var(--sky-near), #04101c 52%) 45%, transparent 120%);
+  opacity: 0.94;
+}
+
+.sky-head > .sky :is(.sky__crest, .sky__orb) { z-index: 2; }
+
 @media (min-width: 800px) and (min-height: 560px) {
   .sky {
     --k: 0.8;

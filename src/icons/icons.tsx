@@ -250,8 +250,3 @@ export const DeviceIcon = (p: P) => (
   </Svg>
 );
 
-export const CloudIcon = (p: P) => (
-  <Svg {...p}>
-    <path d="m17 15-5.500 5.500L9 18M5.516 16.070A7 7 0 1 1 15.710 8h1.790a4.500 4.500 0 0 1 3.501 7.327" />
-  </Svg>
-);

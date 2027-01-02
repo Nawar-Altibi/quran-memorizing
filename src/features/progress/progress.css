@@ -207,17 +207,27 @@
 
   .progress__grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    grid-template-rows: auto 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 24px 28px;
     margin-top: 26px;
   }
 
-  .progress__cal { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
-  .facts-box { padding: 20px 10px 18px; }
-  .facts { margin: 0; }
-  .facts__letters { padding-inline: 12px; }
+  .progress__cal { grid-column: 1 / -1; grid-row: 1; margin: 0; }
+  .facts-box { padding: 6px 22px 16px; }
+  .facts { grid-template-columns: 1fr; margin: 0; }
+
+  .facts > div {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 60px;
+  }
+
+  .facts > div + div { border: 0; border-top: 1px solid var(--line); }
+  .facts dt { font: var(--t-b); }
+  .facts__letters { margin: 0; padding-top: 12px; border-top: 1px solid var(--line); text-align: start; }
 
   .cal {
     grid-template-columns: auto minmax(0, 1fr);
@@ -258,5 +268,6 @@
   .progress .sun { height: 480px; }
   .shamsa { top: 48px; }
   .sun__lede { font-size: 1.375rem; }
-  .progress__grid { grid-template-columns: minmax(0, 1fr) 380px; }
+  .progress__grid { grid-template: auto 1fr / minmax(0, 1fr) 380px; }
+  .progress__cal { grid-column: 1; grid-row: 1 / span 2; }
 }

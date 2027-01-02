@@ -14,7 +14,6 @@
   --line: #dfe4e0;
   --glaze: #0e5e5a;
   --glaze-ink: #ffffff;
-  --lapis: #24407f;
   --saffron: #d6a13a;
   --rose: #b5645a;
   --wash: #e4edea; /* glaze tinted plaster for quiet fills */
@@ -26,7 +25,6 @@
   --stone: #dcc9a0;
   --stone-pale: #f2ead8;
   --niche: #e6dfcd;
-  --marble: #e3e6e2;
   --band: #0c4f4c;
   --band-ink: #f3d997;
   --glaze-deep: #0e5e5a;
@@ -38,12 +36,11 @@
   /* tile strengths: unglazed, then up to deep lapis */
   --s0: #a4d3ca;
   --s1: #63b3a7;
-  --s2: #26897e;
+  --s2: #22827a;
   --s3: #0e5e5a;
   --s4: #24407f;
   --s5: #1a2d5c;
   --tile-empty: #e7dfcf;
-  --tile-call: #e9cf8f;
 
   --bright: #ffd98a; /* lamplight on a dark ground */
   --metal: #5b4a2a;
@@ -107,7 +104,6 @@
   --line: #26375a;
   --glaze: #3aa79c;
   --glaze-ink: #0b1728;
-  --lapis: #8ea9e8;
   --saffron: #e6b95a;
   --rose: #e08c80;
   --wash: #1b2c4b;
@@ -117,7 +113,6 @@
   --stone: #46588a;
   --stone-pale: #263860;
   --niche: #2c3e66;
-  --marble: #1c2b4a;
   --band: #0c3f45;
   --band-ink: #f0d494;
   --glaze-deep: #2c8d84;
@@ -132,7 +127,6 @@
   --s4: #6f8fd8;
   --s5: #a3bbf0;
   --tile-empty: #2a3c60;
-  --tile-call: #7f745d;
   --metal: #8c6f38;
   --word: #2b4266;
   --read: #0e182b;

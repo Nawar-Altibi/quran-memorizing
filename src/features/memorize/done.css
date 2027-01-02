@@ -26,9 +26,8 @@
   text-align: center;
 }
 
-.done__whole { font: var(--t-h); }
-.done__say h1 { font: var(--t-d3); }
-.done__say p { color: var(--ink-soft); text-wrap: balance; }
+.done__whole { color: var(--ink-soft); }
+.done__say.is-coming { animation: fade 0.6s ease-out 0.42s backwards; }
 .done__go { display: grid; gap: 4px; }
 
 .done__letters {

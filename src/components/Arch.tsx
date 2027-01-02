@@ -29,6 +29,8 @@ export interface ArchProps {
   current?: number;
   picked?: number | null;
   numbers?: boolean;
+  /** words stand in its sky: the pale of the horizon keeps lower, so white stays readable by day */
+  deep?: boolean;
   /** the sun or the moon */
   orb?: boolean;
   /** the tiles run up the wall once */
@@ -39,7 +41,7 @@ export interface ArchProps {
 }
 
 /** One juz as an arch: a page is a star in its wall, and the stones turn to glaze as the wall fills. */
-export const Arch = memo(function Arch({ tiles, geo, period, current, picked, numbers, orb = true, arriving, today, onPage, label }: ArchProps) {
+export const Arch = memo(function Arch({ tiles, geo, period, current, picked, numbers, orb = true, deep, arriving, today, onPage, label }: ArchProps) {
   const now = useSkyTone();
   const tone = period ? toneOf(period, isNight()) : now;
   const shape = shapeOf(geo);
@@ -59,7 +61,7 @@ export const Arch = memo(function Arch({ tiles, geo, period, current, picked, nu
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
     >
-      <Beyond shape={shape} night={tone.night} t={tone.t} orb={orb} />
+      <Beyond shape={shape} night={tone.night} t={tone.t} orb={orb} deep={deep} />
       <path className="arch__wall" d={`M${x0} ${sill}H${x1}V${base}H${x0}Z`} />
       {extra > 0 && <path className="arch__wall" d={`M${cx - (extra * cell) / 2 - 2} ${sill - cell - 2}h${extra * cell + 4}v${cell + 2}h${-extra * cell - 4}Z`} />}
       <path className="arch__cross" d={crosses} />
@@ -143,7 +145,7 @@ export const STARS = [
   [88, 128, 1.1], [112, 74, 1.4], [134, 104, 0.9], [176, 66, 1.2], [198, 112, 1], [222, 142, 1.3], [70, 156, 0.9], [160, 134, 1], [208, 84, 0.8], [96, 104, 0.8],
 ];
 
-function Beyond({ shape, night, t, orb }: { shape: Shape; night: boolean; t: number; orb: boolean }) {
+function Beyond({ shape, night, t, orb, deep }: { shape: Shape; night: boolean; t: number; orb: boolean; deep?: boolean }) {
   const id = useId();
   const { geo, sill } = shape;
   const k = (geo.x1 - geo.x0) / 232;
@@ -156,9 +158,17 @@ function Beyond({ shape, night, t, orb }: { shape: Shape; night: boolean; t: num
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" style={{ stopColor: 'var(--sky-top)' }} />
-          <stop offset={(end * 0.55).toFixed(3)} style={{ stopColor: 'var(--sky-mid)' }} />
-          <stop offset={end.toFixed(3)} style={{ stopColor: 'var(--sky-low)' }} />
+          <stop offset={(end * (deep ? 0.84 : 0.55)).toFixed(3)} style={{ stopColor: 'var(--sky-mid)' }} />
+          <stop offset={(end * (deep ? 1.3 : 1)).toFixed(3)} style={{ stopColor: 'var(--sky-low)' }} />
         </linearGradient>
+        {deep && !night && (
+          <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset={(end * 0.3).toFixed(3)} className="arch__shade" stopOpacity="0" />
+            <stop offset={(end * 0.58).toFixed(3)} className="arch__shade" stopOpacity=".74" />
+            <stop offset={(end * 0.84).toFixed(3)} className="arch__shade" stopOpacity=".6" />
+            <stop offset={end.toFixed(3)} className="arch__shade" stopOpacity="0" />
+          </linearGradient>
+        )}
       </defs>
       <path d={shape.opening} fill={`url(#${id})`} />
       {night && (
@@ -175,6 +185,7 @@ function Beyond({ shape, night, t, orb }: { shape: Shape; night: boolean; t: num
         </g>
       )}
       <Skyline lit={night} transform={`translate(${geo.x0 - 34 * k} ${sill + 2 - 200 * 0.62 * k}) scale(${k} ${k * 0.62})`} />
+      {deep && !night && <path d={shape.opening} fill={`url(#${id}w)`} />}
     </>
   );
 }
@@ -220,8 +231,8 @@ export const MiniArch = memo(function MiniArch({ tiles, geo = MINI, period = 'du
           <defs>
             <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stopColor={tone.top} />
-              <stop offset={(end * 0.55).toFixed(3)} stopColor={tone.mid} />
-              <stop offset={end.toFixed(3)} stopColor={tone.low} />
+              <stop offset={(end * 1.05).toFixed(3)} stopColor={tone.mid} />
+              <stop offset={Math.min(1, end * 1.5).toFixed(3)} stopColor={tone.low} />
             </linearGradient>
           </defs>
           <path d={shape.opening} fill={`url(#${id})`} />

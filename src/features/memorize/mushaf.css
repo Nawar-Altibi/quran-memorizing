@@ -86,20 +86,30 @@
 
 .index__at small { color: var(--glaze); font: var(--t-c); }
 
+/* three surahs to a line: a juz with only one of them stands beside its neighbours */
 @media (min-width: 800px) and (min-height: 560px) {
+  .index { --cols: 2; }
   .index__top { grid-template-columns: minmax(0, 1fr) auto; gap: 16px; margin-top: 22px; }
   .index__search .field { min-height: 58px; }
   .index__here { min-height: 58px; padding: 6px 20px 6px 8px; border-radius: 19px; }
   .index__here span { display: flex; align-items: baseline; gap: 10px; }
 
-  .index__list {
+  .index__all {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-    padding: 6px 22px;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    column-gap: 20px;
   }
 
-  .index__list li { border: 0; }
+  .index__juz { grid-column: span min(var(--n), var(--cols)); }
+
+  .index__list {
+    display: grid;
+    grid-template-columns: repeat(min(var(--n), var(--cols)), minmax(0, 1fr));
+    column-gap: 36px;
+    padding: 6px 20px;
+  }
+
+  .index__list li + li { border: 0; }
   .index__row { min-height: 66px; }
 
   @media (hover: hover) and (pointer: fine) {
@@ -110,5 +120,5 @@
 }
 
 @media (min-width: 1180px) and (min-height: 560px) {
-  .index__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .index { --cols: 3; }
 }
