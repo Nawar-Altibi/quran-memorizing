@@ -57,6 +57,10 @@ export function PageView() {
     window.scrollTo({ top: 0 });
   }, [page, veil]);
   useEffect(() => setAsked(null), [page]);
+  const { stop } = rec;
+  useEffect(() => {
+    if (error) stop();
+  }, [error, stop]);
 
   const half = settings.dailyNew < 1 && mode === 'new' && !state;
   const isSecondHalf = half && pendingHalf === page && !halfDoneToday;
@@ -215,7 +219,7 @@ export function PageView() {
           <footer className="mz__dock">
             {rec.note && <p className="mz__audio-note" role="status">{rec.note}</p>}
             <div className="player">
-              <button className="player__play" onClick={rec.toggle} aria-label={rec.playing ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}>
+              <button className="player__play" onClick={rec.toggle} disabled={!!error} aria-label={rec.playing ? 'إيقاف مؤقت' : 'تشغيل التلاوة'}>
                 {rec.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
                 {rec.loading && <span className="player__spin" />}
               </button>

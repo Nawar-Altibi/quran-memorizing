@@ -55,7 +55,9 @@ export function useRecitation(ayahs: Ayah[], reciter: string, repeat: number, lo
   const [index, setIndex] = useState<number | null>(null);
   const [sound, setSound] = useState<Sound>('paused');
   const [round, setRound] = useState(1);
-  const st = useRef({ index: null as number | null, sound: 'paused' as Sound, repeat, loop, ayahs, reciter });
+  const [early, setEarly] = useState(false); // play was pressed before the page's ayahs arrived
+  const st = useRef({ index: null as number | null, sound: 'paused' as Sound, early, repeat, loop, ayahs, reciter });
+  st.current.early = early;
   st.current.repeat = repeat;
   st.current.loop = loop;
   st.current.ayahs = ayahs;
@@ -69,6 +71,7 @@ export function useRecitation(ayahs: Ayah[], reciter: string, repeat: number, lo
 
   const stop = useCallback(() => {
     voice.current?.stop();
+    setEarly(false);
     at(null);
   }, [at]);
 
@@ -108,12 +111,17 @@ export function useRecitation(ayahs: Ayah[], reciter: string, repeat: number, lo
     };
   }, [at, stop]);
 
-  // stop when the page or reciter changes
-  useEffect(() => stop(), [ayahs, reciter, stop]);
+  // stop when the page or reciter changes, and start if the page was only being waited for
+  useEffect(() => {
+    const waited = st.current.early && ayahs.length > 0;
+    stop();
+    if (waited) playFrom(0);
+  }, [ayahs, reciter, stop, playFrom]);
 
   useEffect(() => voice.current?.replan?.(), [repeat, loop]);
 
   const toggle = useCallback(() => {
+    if (!st.current.ayahs.length) return setEarly((was) => !was);
     if (st.current.index === null) return playFrom(0);
     if (st.current.sound === 'paused' || st.current.sound === 'lost') voice.current!.resume();
     else voice.current!.pause();
@@ -121,8 +129,8 @@ export function useRecitation(ayahs: Ayah[], reciter: string, repeat: number, lo
 
   return {
     index,
-    playing: sound !== 'paused' && sound !== 'lost',
-    loading: sound === 'waiting' || sound === 'trying',
+    playing: early || (sound !== 'paused' && sound !== 'lost'),
+    loading: early || sound === 'waiting' || sound === 'trying',
     note: NOTES[sound]?.() ?? null,
     round,
     playFrom,
