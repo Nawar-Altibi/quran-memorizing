@@ -79,7 +79,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: 4px 14px;
+  gap: 4px 12px;
   width: 100%;
   min-height: 62px;
   padding: 8px 16px;
@@ -130,7 +130,8 @@ select.settings__in {
 }
 
 .settings__in--num { width: 92px; }
-.settings__in--time { flex: none; width: 122px; padding-inline: 8px; }
+.settings__in--time { flex: none; width: 128px; padding-inline: 8px; }
+.set-row__control .chip { padding-inline: 9px; }
 .settings__font { padding: 8px 16px; }
 .settings__import { margin-bottom: 14px; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 .settings__msg { padding-inline: 8px; font: var(--t-sm); }

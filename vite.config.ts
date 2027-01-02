@@ -21,7 +21,7 @@ export default defineConfig(({ mode }) => ({
         lang: 'ar',
         dir: 'rtl',
         theme_color: '#0E5E5A',
-        background_color: '#F5F6F3',
+        background_color: '#F4F6F4',
         display: 'standalone',
         icons: [
           { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' },
