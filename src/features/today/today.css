@@ -25,6 +25,11 @@
 
 .scene__words h1.is-long { font: var(--t-d3); }
 
+/* on a very short screen the words come under the button, which stays in sight */
+.today .scene__text:has(> .scene__below) { display: flex; flex-direction: column; }
+.today .scene__text:has(> .scene__below) > .btn--big { order: -1; }
+.today .scene__below { margin-block: 12px 0; }
+
 .today__room,
 .today__why {
   margin-top: 8px;
@@ -127,11 +132,9 @@ a.wird__row:active { transform: scale(0.98); }
 .wird__what strong { font: var(--t-bm); }
 
 .wird__what small {
-  overflow: hidden;
   color: var(--ink-soft);
   font: var(--t-s);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  text-wrap: pretty;
 }
 
 .wird__state {

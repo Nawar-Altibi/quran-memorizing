@@ -140,8 +140,8 @@
   position: absolute;
   z-index: 1;
   inset: 0;
-  background: linear-gradient(to left, color-mix(in srgb, var(--sky-near), #04101c 52%) 45%, transparent 120%);
-  opacity: 0.94;
+  background: linear-gradient(to left, color-mix(in srgb, var(--sky-top), #04101c 12%) 62%, transparent 130%);
+  opacity: 0.86;
 }
 
 .sky-head > .sky :is(.sky__crest, .sky__orb) { z-index: 2; }

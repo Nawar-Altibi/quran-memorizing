@@ -29,7 +29,7 @@
 .arch__niche { fill: var(--niche); }
 
 /* what makes the sky deeper behind white words by day */
-.arch__shade { stop-color: color-mix(in srgb, var(--sky-top), #04101c 30%); }
+.arch__shade { stop-color: color-mix(in srgb, var(--sky-top), #04101c 20%); }
 
 /* a finished arch in the riwaq has its light on */
 .arch__glow {

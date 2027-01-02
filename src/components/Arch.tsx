@@ -3,7 +3,7 @@ import { ar } from '../lib/quran';
 import { isNight, useSkyTone } from '../lib/hooks';
 import { hijriDay, moonPath, toneOf, type Period } from '../lib/sky';
 import type { PageState } from '../lib/scheduler';
-import { MINI, WALL, cellOf, shapeOf, type Geo, type Shape } from './arch-shape';
+import { COLS, MINI, WALL, cellOf, shapeOf, type Geo, type Shape } from './arch-shape';
 import { STAR_POINTS } from './Tile';
 import './arch.css';
 
@@ -61,7 +61,7 @@ export const Arch = memo(function Arch({ tiles, geo, period, current, picked, nu
       aria-label={label || undefined}
       aria-hidden={label ? undefined : true}
     >
-      <Beyond shape={shape} night={tone.night} t={tone.t} orb={orb} deep={deep} />
+      <Beyond shape={shape} night={tone.night} t={tone.t} orb={orb} deep={deep} wall={Math.max(WALL, tiles.length) / COLS} />
       <path className="arch__wall" d={`M${x0} ${sill}H${x1}V${base}H${x0}Z`} />
       {extra > 0 && <path className="arch__wall" d={`M${cx - (extra * cell) / 2 - 2} ${sill - cell - 2}h${extra * cell + 4}v${cell + 2}h${-extra * cell - 4}Z`} />}
       <path className="arch__cross" d={crosses} />
@@ -145,12 +145,13 @@ export const STARS = [
   [88, 128, 1.1], [112, 74, 1.4], [134, 104, 0.9], [176, 66, 1.2], [198, 112, 1], [222, 142, 1.3], [70, 156, 0.9], [160, 134, 1], [208, 84, 0.8], [96, 104, 0.8],
 ];
 
-function Beyond({ shape, night, t, orb, deep }: { shape: Shape; night: boolean; t: number; orb: boolean; deep?: boolean }) {
+function Beyond({ shape, night, t, orb, deep, wall }: { shape: Shape; night: boolean; t: number; orb: boolean; deep?: boolean; wall: number }) {
   const id = useId();
   const { geo, sill } = shape;
   const k = (geo.x1 - geo.x0) / 232;
   const tall = (sill - geo.top) / (313.6 * ((geo.x1 - geo.x0) / 328)); // less sky on a short screen
   const end = (sill - geo.top) / (geo.base - geo.top);
+  const low = (geo.base - Math.ceil(wall) * shape.cell - geo.top) / (geo.base - geo.top); // where the tiles of this juz really end
   const sx = (x: number) => geo.x0 + (x - 34) * k;
   const sy = (y: number) => geo.top + (y - 30) * k * 0.8 * tall;
   return (
@@ -163,10 +164,10 @@ function Beyond({ shape, night, t, orb, deep }: { shape: Shape; night: boolean; 
         </linearGradient>
         {deep && !night && (
           <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset={(end * 0.3).toFixed(3)} className="arch__shade" stopOpacity="0" />
-            <stop offset={(end * 0.58).toFixed(3)} className="arch__shade" stopOpacity=".74" />
-            <stop offset={(end * 0.84).toFixed(3)} className="arch__shade" stopOpacity=".6" />
-            <stop offset={end.toFixed(3)} className="arch__shade" stopOpacity="0" />
+            <stop offset={(low * 0.3).toFixed(3)} className="arch__shade" stopOpacity="0" />
+            <stop offset={(low * 0.58).toFixed(3)} className="arch__shade" stopOpacity=".74" />
+            <stop offset={(low * 0.84).toFixed(3)} className="arch__shade" stopOpacity=".6" />
+            <stop offset={low.toFixed(3)} className="arch__shade" stopOpacity="0" />
           </linearGradient>
         )}
       </defs>

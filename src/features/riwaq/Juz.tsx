@@ -122,14 +122,8 @@ export function Juz({ juz, list, quran, order, next, onGo }: Props) {
         picked={picked}
         onPage={pick}
         label={`صفحات ${juzName(juz)}`}
-        words={
-          !wide && (
-            <>
-              {title}
-              {sub}
-            </>
-          )
-        }
+        words={!wide && title}
+        sub={sub}
         moved={{
           style: { x },
           drag: 'x',

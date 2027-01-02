@@ -141,6 +141,6 @@
   .ob__q h1 { font: var(--t-d2); }
   .ob__q p { color: var(--ink-soft); }
   .ob__khatm { text-align: start; }
-  .ob__go { position: static; padding: 6px 0 0; background: none; }
+  .ob__go { bottom: 22px; padding: 18px 0 14px; background: linear-gradient(transparent, var(--wall) 16px); }
   .ob__go .btn { width: 220px; }
 }

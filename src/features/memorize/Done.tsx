@@ -133,10 +133,21 @@ export function Done() {
         : 'بارك الله في وقتك.';
 
   const bare = set ? tiles : tiles.map((t) => (t.page === page ? { ...t, state: null } : t));
+  const say = wide ? 'rise' : 'is-coming';
+  const words = (
+    <h1 key={String(set)} className={`done__title ${say}`}>
+      {set ? title : 'الحمد لله'}
+    </h1>
+  );
+  const sub = (
+    <p key={`p${set}`} className={say}>
+      {set ? line : 'الذي بنعمته تتمّ الصالحات.'}
+    </p>
+  );
   const said = (
-    <div key={String(set)} className={`done__say ${wide ? 'rise' : 'is-coming'}`}>
-      <h1>{set ? title : 'الحمد لله'}</h1>
-      <p>{set ? line : 'الذي بنعمته تتمّ الصالحات.'}</p>
+    <div className="done__say">
+      {words}
+      {sub}
     </div>
   );
 
@@ -151,7 +162,9 @@ export function Done() {
         falling={page !== null}
         label={`قوس ${juzName(juz)}`}
         orb={set}
-        words={!wide && said}
+        words={!wide && words}
+        sub={sub}
+        hung={set ? undefined : sky * 0.36 + size / 2}
         inside={
           page !== null && (
             <>

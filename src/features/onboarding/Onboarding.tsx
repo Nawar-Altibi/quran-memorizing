@@ -218,7 +218,7 @@ export function Onboarding() {
             {back}
             {marks}
           </div>
-          <div key={step} className="ob__q rise">
+          <div key={`q${step}`} className="ob__q rise">
             <h1>{title}</h1>
             <p>{hint}</p>
           </div>
@@ -256,7 +256,7 @@ export function Onboarding() {
               {back}
               {marks}
             </div>
-            <div key={step} className="ob__q rise">
+            <div key={`q${step}`} className="ob__q rise">
               <h1>{title}</h1>
               <p>{hint}</p>
             </div>

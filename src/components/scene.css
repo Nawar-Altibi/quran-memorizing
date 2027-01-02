@@ -44,6 +44,24 @@
 .scene__words h2 { font: var(--t-d2); }
 .scene__words p { font: var(--t-b); }
 
+/* measured where it would stand, and read under the floor */
+.scene__words.is-short > :nth-child(2),
+.scene__words.is-out { visibility: hidden; }
+.scene__words.is-short > :nth-child(2) { position: absolute; top: 100%; inset-inline: 0; }
+.scene__words.is-short > :first-child { grid-row: 1; }
+
+.scene__below {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-bottom: 12px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.scene__below h1 { font: var(--t-d3); }
+.scene__below p { color: var(--ink-soft); font: var(--t-sm); }
+
 .scene__floor {
   position: relative;
   z-index: 1;
