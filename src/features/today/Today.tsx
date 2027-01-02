@@ -93,7 +93,7 @@ export function Today() {
         arriving={arriving && order.length > 0}
         light={light}
         to={`/riwaq?juz=${juz}`}
-        next="/riwaq"
+        alone
         label={`${juzName(juz)}: محفوظ ${ar(tiles.length - juzLeft)} من ${ar(tiles.length)} صفحة. افتح الرِّواق.`}
         words={!wide && <h1 className={lead.title.length > 21 ? 'is-long' : ''}>{lead.title}</h1>}
         sub={<p>{lead.sub}</p>}

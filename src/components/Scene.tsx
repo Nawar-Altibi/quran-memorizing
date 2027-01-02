@@ -26,8 +26,8 @@ interface Props extends Omit<ArchProps, 'geo'> {
   moved?: HTMLMotionProps<'div'>;
   /** on a phone: the two corners beside the crown */
   corners?: ReactNode;
-  /** in the gallery: the arch beside this one leads here */
-  next?: string;
+  /** in the gallery: this arch stands by itself, with no other beside it */
+  alone?: boolean;
   /** under the floor on a phone, beside the arch in the gallery */
   children: ReactNode;
   className?: string;
@@ -37,7 +37,7 @@ interface Props extends Omit<ArchProps, 'geo'> {
  * The room of this app. On a phone you stand inside the great arch and its stones are the sides of the screen;
  * on a wide screen it is a gallery: the arch, the next one waiting beside it, and words on the plaster.
  */
-export const Scene = forwardRef<HTMLDivElement, Props>(function Scene({ stage, light = null, falling, to, words, sub, hung, inside, moved, corners, next, children, className = '', ...arch }, ref) {
+export const Scene = forwardRef<HTMLDivElement, Props>(function Scene({ stage, light = null, falling, to, words, sub, hung, inside, moved, corners, alone, children, className = '', ...arch }, ref) {
   const { wide, geo, u, width, height } = stage;
   const cell = (geo.x1 - geo.x0) / COLS;
   const sky = geo.base - Math.ceil(Math.max(WALL, arch.tiles.length) / COLS) * cell - geo.top; // a long juz rises higher
@@ -48,11 +48,11 @@ export const Scene = forwardRef<HTMLDivElement, Props>(function Scene({ stage, l
   const [said, place, fits] = useRoom((sky - 24) * u - taken, words, sub);
   const drawing = <Arch geo={geo} deep={!!words} {...arch} />;
   return (
-    <div className={`scene ${wide ? 'scene--wide' : ''} ${className}`} style={{ '--u': `${u}px`, '--arch-w': `${width}px`, '--arch-h': `${height}px` } as CSSProperties}>
+    <div className={`scene ${wide ? 'scene--wide' : ''} ${alone ? 'scene--alone' : ''} ${className}`} style={{ '--u': `${u}px`, '--arch-w': `${width}px`, '--arch-h': `${height}px` } as CSSProperties}>
       <div className="scene__gallery">
-        {wide && (
-          <div className="scene__next" aria-hidden={next ? undefined : true}>
-            {next ? <Link to={next} aria-label="الأقواس الأخرى"><BareArch geo={geo} /></Link> : <BareArch geo={geo} />}
+        {wide && !alone && (
+          <div className="scene__next" aria-hidden="true">
+            <BareArch geo={geo} />
             <BareArch geo={geo} />
           </div>
         )}

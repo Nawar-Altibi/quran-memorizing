@@ -154,17 +154,10 @@
   width: var(--arch-w);
 }
 
-.scene__next a {
-  display: block;
-  outline-offset: -8px;
-  transition: transform 0.4s var(--out);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .scene__next a:hover { transform: translateX(14px); }
-}
-
 @media (max-width: 1179.9px) {
   .scene--wide { grid-template-columns: minmax(12px, 1fr) var(--arch-w) clamp(20px, 3vw, 40px) minmax(0, 420px) var(--side); }
   .scene--wide .scene__text { padding-top: 50px; }
 }
+
+/* by itself it stands in the middle of the room left beside the words */
+.scene--wide.scene--alone { grid-template-columns: minmax(12px, 1fr) var(--arch-w) minmax(clamp(20px, 3vw, 72px), 1fr) minmax(0, 480px) var(--side); }
