@@ -154,7 +154,7 @@
 .cal__day.l3 { background: var(--s3); }
 .cal__day.is-today { background: var(--saffron); }
 .cal__day.lx { visibility: hidden; }
-.cal__grid .cal__day.is-read { transform: scale(1.2) rotate(45deg); }
+.cal__grid .cal__day.is-read { transform: scale(1.04) rotate(45deg); }
 
 .cal__foot {
   display: flex;

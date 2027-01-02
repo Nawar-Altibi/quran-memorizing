@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/readme/cover.webp" alt="Wird on a laptop at sunset, on a phone at night and on a phone in the morning, over old Damascus" width="100%" />
+<img src="docs/readme/cover.webp" alt="The arch and its lit lamp on a laptop at sunset and on a phone at night, and a finished juz on a phone by day, over old Damascus" width="100%" />
 
 # وِرد — Wird
 
@@ -20,16 +20,16 @@ Your daily *wird* of the Quran: memorize a page, review it on schedule, and buil
 
 <table>
 <tr>
-<td width="34%"><img src="docs/readme/tour.webp" alt="A short tour on a phone: the lamp swings when pushed, an arch opens into its pages, a tale is read, and the ray of each juz lights up" /></td>
+<td width="34%"><img src="docs/readme/tour.webp" alt="A short tour on a phone: a star flies from the sky of the arch to its place in the wall, the lamp takes light and swings when pushed, a finished juz opens, a tale is read, and the ray of each juz lights up" /></td>
 <td>
 
-### An open courtyard, not a dashboard
+### An arch to stand in, not a dashboard
 
-You stand in a Damascene courtyard. **The sky above it is the sky of this very minute**, dark before dawn and copper at sunset, with Mount Qasioun and the Umayyad Mosque on the horizon. In front of you is one arch of the wall you are building.
+You stand inside a Damascene arch, under its hanging lamp. **The sky seen through it is the sky of this very minute**, dark before dawn and copper at sunset, with the domes and palms of the old city on the horizon. Below the sky is the wall you are building.
 
-- Each page you memorize sets **one star** in the arch. Each juz is one arch, and thirty arches make the *riwaq*.
-- Finish the day's pages and **the lamp lights up**, throwing stars across the wall. Push it with a finger and it swings.
-- The day's work hangs on a **string of prayer beads**; each page done slides one across.
+- Each page you memorize earns **one star**. It appears in the sky of the arch, then flies down to its own place in the wall. Each juz is one arch, and thirty arches make the *riwaq*.
+- Finish the day's pages and **the lamp takes light**. Push it with a finger and it swings.
+- The day's work hangs on a **string of prayer beads**; each page done fills one bead.
 - A streak is a **rope of lanterns**, with one rest day a week and a soft return after time away. No points, no guilt.
 
 </td>
@@ -98,7 +98,7 @@ npm run dev
 src/
 ├─ app/          App shell, routing, layout
 ├─ features/     account · memorize · onboarding · progress · riwaq · stories · today · tour
-├─ components/   Shared UI (Sky, Iwan, Arch, Lamp, Head, Sheet, Pick, JuzPicker)
+├─ components/   Shared UI (Scene, Arch, Lamp, EarnedStar, Sky, SkyHead, Sheet, Pick, JuzPicker)
 ├─ content/      Tales, surah notes, prophet stories, daily content
 ├─ lib/          Scheduler, passages, sky, Quran data, audio, backup, sync, cloud, hooks
 └─ store/        Zustand state (persisted locally)
