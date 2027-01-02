@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, type CSSProperties } from 'react';
 import { ar, type Ayah, type Quran } from '../../lib/quran';
 import { hasReason } from '../../lib/tafsir';
+import { STAR_POINTS } from '../../components/Tile';
 import { isHidden, wordsOf, type Hide } from '../../lib/passages';
 
 /** What a click does, for the keyboard too. */
@@ -34,8 +35,8 @@ export const PageText = memo(function PageText({
   shown: Set<string>;
   onAyah?: (i: number) => void;
   onWord?: (key: string) => void;
-  /** the number of the ayah was pressed */
-  onTafsir: (i: number) => void;
+  /** the number of the ayah was pressed, or the reason the surah was revealed */
+  onTafsir: (i: number, why?: boolean) => void;
 }) {
   // group consecutive ayahs by surah so each surah opening gets its header
   const blocks: { surah: number; start: boolean; items: { a: Ayah; i: number }[] }[] = [];
@@ -52,7 +53,7 @@ export const PageText = memo(function PageText({
     const el = current === null ? null : box.current?.querySelector('.is-playing');
     if (!el) return;
     const r = el.getBoundingClientRect();
-    if (r.top > 80 && r.bottom < window.innerHeight - 170) return;
+    if (r.top > 110 && r.bottom < window.innerHeight - 210) return;
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollBy({ top: r.top - window.innerHeight * 0.28, behavior: calm ? 'auto' : 'smooth' });
   }, [current]);
@@ -65,12 +66,12 @@ export const PageText = memo(function PageText({
           <section key={b.surah} className="mz__surah">
             {b.start && (
               <header className="surah-band">
-                <span className="surah-band__name display">سورة {s.name}</span>
+                <span className="surah-band__name">سورة {s.name}</span>
                 <span className="surah-band__meta">
                   {s.place}، آياتها {ar(s.ayahs)}
                 </span>
                 {hasReason(b.surah, 1) && (
-                  <button className="surah-band__reason" onClick={() => onTafsir(b.items[0].i)}>
+                  <button className="surah-band__reason" onClick={() => onTafsir(b.items[0].i, true)}>
                     سبب النزول
                   </button>
                 )}
@@ -100,8 +101,8 @@ export const PageText = memo(function PageText({
                             <span key={w.key}>
                               {k > 0 && ' '}
                               <span
-                                className={`word ${w.veiled ? 'veil' : ''}`}
-                                style={open ? ({ '--w': Math.min(k, 24) } as CSSProperties) : undefined}
+                                className={`word ${w.veiled ? 'veil' : ''} ${open ? 'is-open' : ''}`}
+                                style={{ '--w': Math.min(k, 24) } as CSSProperties}
                                 aria-hidden={w.veiled || undefined}
                                 onClick={w.veiled && onWord ? () => onWord(w.key) : undefined}
                               >
@@ -117,7 +118,10 @@ export const PageText = memo(function PageText({
                       aria-haspopup="dialog"
                       aria-label={`تفسير الآية ${ar(a.ayah)}${hasReason(a.surah, a.ayah) ? '، ولها سبب نزول' : ''}`}
                     >
-                      {'۝' + ar(a.ayah)}
+                      <svg viewBox="-54 -54 108 108" aria-hidden="true">
+                        <polygon points={STAR_POINTS} />
+                      </svg>
+                      <span>{ar(a.ayah)}</span>
                     </span>{' '}
                   </span>
                 );

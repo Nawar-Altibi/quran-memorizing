@@ -27,10 +27,10 @@ export function AccountCard() {
   };
 
   return (
-    <div className="account">
+    <div className="card account">
       {!user ? (
         <>
-          <h3 className="account__title">{owner ? 'سجّل الدخول من جديد' : 'احفظ تقدّمك في حسابك'}</h3>
+          <h3>{owner ? 'سجّل الدخول من جديد' : 'احفظ تقدّمك في حسابك'}</h3>
           <p className="muted">
             {owner
               ? 'انتهت جلستك. حفظك على هذا الجهاز في أمان، ويعود إلى المزامنة حين تدخل.'
@@ -40,7 +40,7 @@ export function AccountCard() {
         </>
       ) : (
         <>
-          <h3 className="account__title">تقدّمك محفوظ في حسابك</h3>
+          <h3>تقدّمك محفوظ في حسابك</h3>
           <p className="account__who">
             <bdi>{user.email}</bdi>
           </p>
@@ -54,7 +54,7 @@ export function AccountCard() {
               </p>
               <div className="account__actions">
                 <button
-                  className="btn btn--line"
+                  className="btn btn--danger"
                   disabled={busy}
                   onClick={() =>
                     ask === 'leave' ? run('signOut', 'خرجت من حسابك.') : run('deleteAccount', 'حُذف حسابك ونسخته. حفظك ما زال على هذا الجهاز.')

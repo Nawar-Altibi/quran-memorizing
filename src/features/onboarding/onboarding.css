@@ -1,356 +1,146 @@
 .ob {
-  display: flex;
-  flex-direction: column;
+  --rail: 0px;
   min-height: 100dvh;
 }
 
-/* ---------- the sky, and the question written in it ---------- */
-.ob__sky {
-  position: relative;
+/* ---------- the first screen: the finished arch, its name, one button ---------- */
+.ob .scene__words { --lay: 48ms; }
+.ob .scene__words h1 { font: var(--t-d1); }
+
+.ob__hi {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 78px;
-  gap: 14px;
-  align-items: end;
-  min-height: calc(184px + env(safe-area-inset-top));
-  padding: calc(env(safe-area-inset-top) + 20px) 20px 10px;
-  color: #fff;
-  background: var(--band);
-}
-
-/* the sky is this panel here, not the whole window */
-.ob__sky .sky--full {
-  position: absolute;
-  height: 100%;
-}
-
-.ob__sky .sky__deep { animation: none; }
-
-.ob__head {
-  position: relative;
-  align-self: start;
-}
-
-.ob__head h1 {
-  font-size: 2.05rem;
-  line-height: 1.5;
-}
-
-.ob__head p {
-  max-width: 40ch;
-  font-size: var(--t-sm);
-  text-wrap: pretty;
-}
-
-.ob__arch {
-  margin-bottom: -10px;
-}
-
-.ob__arch .arch__rosette { display: none; }
-
-.ob__roof {
-  position: absolute;
-  inset: auto 0 -0.5px;
-}
-
-/* the city would stand behind the words on so low a sky */
-.ob:not(.ob--hi) .sky :is(.sky__far, .sky__near, .sky__orb, .sky__stars) { display: none; }
-
-/* here the light has its own place, whatever the hour */
-.ob .sky__orb {
-  top: 7%;
-  bottom: auto;
-  left: 17%;
-}
-
-.ob--hi .sky__stars {
-  -webkit-mask: linear-gradient(#000 0 11%, transparent 16% 46%, #000 52%);
-  mask: linear-gradient(#000 0 11%, transparent 16% 46%, #000 52%);
-}
-
-/* ---------- the first screen: nothing but the sky, the arch and one button ---------- */
-.ob--hi .ob__sky {
-  flex: 1;
-  grid-template: 1fr auto / 1fr;
   justify-items: center;
-  gap: 18px;
+  gap: 14px;
+  width: min(100%, 420px);
+  margin-inline: auto;
   text-align: center;
-}
-
-.ob--hi .ob__head {
-  align-self: center;
-}
-
-.ob--hi .ob__head h1 {
-  font-size: 5.4rem;
-  line-height: 1.4;
-}
-
-.ob--hi .ob__head p {
-  max-width: 30ch;
-  font-size: 1.08rem;
-  line-height: 1.8;
   text-wrap: balance;
 }
 
-.ob--hi .ob__arch {
-  width: min(66vw, 280px, 38svh);
+.ob__ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 18px;
 }
 
-/* ---------- answers ---------- */
-.ob__body {
+.ob__ways .btn { min-height: 44px; padding-inline: 12px; font: var(--t-sm); }
+.ob__ways .signin { text-align: center; }
+
+/* ---------- the questions ---------- */
+.ob--ask {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  padding: 18px 20px max(20px, env(safe-area-inset-bottom));
 }
 
-.ob--hi .ob__body {
+.ob--ask .sky-head {
   flex: none;
-  text-align: center;
+  height: auto;
+  padding-bottom: 46px;
+}
+
+.ob__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--safe-t) + 8px) 18px 0 8px;
+}
+
+.ob__marks {
+  display: flex;
+  gap: 8px;
+  color: #ffffff59;
+}
+
+.ob__marks svg { fill: currentColor; transition: fill 0.3s; }
+.ob__marks .is-on { fill: var(--bright); }
+
+.ob__q {
+  position: relative;
+  padding: 2px 24px 0;
+}
+
+.ob__q h1 { font: var(--t-d3); }
+.ob__q p { max-width: 46ch; text-wrap: pretty; }
+
+.ob__body {
+  flex: 1;
+  padding: 12px 20px 16px;
 }
 
 .ob__step {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 
-.ob__sub {
-  margin-top: 12px;
-  font-size: 1.12rem;
-  font-weight: 650;
+.ob__sub { margin-top: 8px; }
+.ob__sub + .ob__note { margin-top: -12px; }
+.ob__note { color: var(--ink-soft); font: var(--t-s); }
+
+.choices { display: grid; gap: 10px; }
+.opt:has(:focus-visible) { outline: 2.5px solid var(--saffron); outline-offset: 3px; }
+
+.choice__star {
+  flex: none;
+  display: block !important;
+  width: 40px;
+  height: 40px;
 }
 
-.ob__sub + p {
-  margin-top: -10px;
-  font-size: var(--t-sm);
+.opt > .choice__star { flex: none; }
+
+.ob__khatm {
+  color: var(--ink-soft);
+  font: var(--t-s);
+  text-align: center;
 }
 
-.ob__actions {
+.ob__khatm strong {
+  display: block;
+  color: var(--glaze);
+  font: var(--t-d2);
+}
+
+.ob__go {
   position: sticky;
   bottom: 0;
   z-index: 3;
-  display: flex;
-  gap: 10px;
-  margin-top: auto;
-  padding: 24px 0 6px;
-  background: linear-gradient(transparent, var(--plaster) 20px);
+  padding: 18px 20px max(20px, calc(var(--safe-b) + 8px));
+  background: linear-gradient(transparent, var(--plaster) 16px);
 }
 
-.ob--hi .ob__actions {
-  padding-top: 6px;
-}
+@media (min-width: 800px) and (min-height: 560px) {
+  .ob .scene--wide { min-height: 100dvh; overflow: clip; }
 
-.ob__actions .btn {
-  min-height: 58px;
-}
+  /* the questions may be longer than the window: the arch stays */
+  .ob .scene__gallery { position: sticky; bottom: 20px; }
+  .ob .scene__floor { position: sticky; bottom: 0; }
+  .ob .scene__text { justify-content: center; gap: 18px; padding-block: 32px; }
+  .ob .scene__words p { font: var(--t-h); }
 
-.ob__account {
-  padding-top: 10px;
-  font-size: var(--t-sm);
-}
-
-@media (min-width: 960px) {
-  .ob {
-    display: grid;
-    grid-template-columns: 44% 56%;
-  }
-
-  .ob__sky,
-  .ob--hi .ob__sky {
-    position: sticky;
-    top: 0;
-    grid-template: auto 1fr / 1fr;
-    justify-items: center;
-    height: 100dvh;
-    padding: 9svh 48px 14px;
-  }
-
-  .ob:not(.ob--hi) .sky :is(.sky__far, .sky__near, .sky__orb, .sky__stars) { display: block; }
-
-  .ob:not(.ob--hi) .sky__orb {
-    top: 33svh;
-    left: 15%;
-  }
-
-  .ob:not(.ob--hi) .sky__stars {
-    -webkit-mask: linear-gradient(transparent 0 27svh, #000 36svh);
-    mask: linear-gradient(transparent 0 27svh, #000 36svh);
-  }
-
-  .ob__head {
-    justify-self: stretch;
-  }
-
-  .ob__head h1 {
-    font-size: 3.2rem;
-  }
-
-  .ob__head p {
-    font-size: 1.1rem;
-  }
-
-  .ob__arch,
-  .ob--hi .ob__arch {
-    align-self: end;
-    width: min(74%, 400px, 56svh);
-  }
-
-  .ob__body {
-    justify-content: center;
-    width: min(100%, 640px);
-    margin-inline: auto;
-    padding: 48px 40px;
-  }
-
-  .ob__actions {
-    margin-top: 0;
-    padding-top: 30px;
-  }
-
-  .ob--hi .sky__orb {
-    top: 12%;
-    left: 49%;
-  }
-
-  .ob--hi .sky__stars {
-    -webkit-mask: radial-gradient(ellipse 34% 36% at 76% 46%, transparent 78%, #000 100%);
-    mask: radial-gradient(ellipse 34% 36% at 76% 46%, transparent 78%, #000 100%);
-  }
-
-  /* the welcome takes the whole window */
-  .ob--hi {
-    position: relative;
-    grid-template-columns: 1fr;
-  }
-
-  .ob--hi .ob__sky {
-    grid-template: 1fr / minmax(0, 1fr) minmax(0, 1fr);
-    align-items: end;
-    padding: 0 max(60px, calc(50vw - 600px)) 14px;
+  .ob__hi {
+    justify-items: start;
+    gap: 22px;
+    margin: 0;
     text-align: start;
-  }
-
-  .ob--hi .ob__head {
-    align-self: center;
-    margin-bottom: 24svh;
-  }
-
-  .ob--hi .ob__head h1 {
-    font-size: 8.4rem;
-  }
-
-  .ob--hi .ob__head p {
-    max-width: 34ch;
-    font-size: 1.3rem;
     text-wrap: pretty;
   }
 
-  .ob--hi .ob__arch {
-    width: min(100%, 440px, 66svh);
-  }
-
-  .ob--hi .ob__body {
-    position: absolute;
-    top: 64svh;
-    right: max(60px, calc(50vw - 600px));
-    width: 300px;
-    margin: 0;
-    padding: 0;
-    color: #fff;
-    text-align: start;
-  }
-
-  .ob--hi .ob__actions {
-    background: none;
-  }
-
-  .ob--hi .signin__link {
-    color: #fff;
-  }
-}
-
-/* ---------- a few answers, one of them chosen ---------- */
-.choices {
-  display: grid;
-  gap: 10px;
-}
-
-.choice {
-  display: flex;
-  gap: 14px;
-  align-items: flex-start;
-  padding: 14px 16px;
-  border-radius: 18px;
-  background: var(--paper);
-  box-shadow: var(--lift);
-  cursor: pointer;
-  transition: box-shadow 0.2s, transform 0.15s var(--ease);
-}
-
-.choice:active {
-  transform: scale(0.985);
-}
-
-.choice:has(input:focus-visible) {
-  outline: 2.5px solid var(--saffron);
-  outline-offset: 2px;
-}
-
-.choice.is-on {
-  box-shadow: var(--lift), 0 0 0 2px var(--glaze);
-}
-
-.choice strong {
-  display: block;
-  font-weight: 600;
-}
-
-.choice small {
-  display: block;
-  color: var(--ink-soft);
-  font-size: var(--t-sm);
-  line-height: 1.6;
-}
-
-/* the star again: empty until it is the one */
-.choice__mark {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  margin-top: 1px;
-  background: var(--tile-empty);
-  clip-path: polygon(50% 0, 64.600% 14.600%, 85.400% 14.600%, 85.400% 35.400%, 100% 50%, 85.400% 64.600%, 85.400% 85.400%, 64.600% 85.400%, 50% 100%, 35.400% 85.400%, 14.600% 85.400%, 14.600% 64.600%, 0 50%, 14.600% 35.400%, 14.600% 14.600%, 35.400% 14.600%);
-  transition: background-color 0.2s, rotate 0.4s var(--ease);
-}
-
-.choice.is-on .choice__mark {
-  background: var(--glaze);
-  rotate: 45deg;
-}
-
-.ob .signin,
-.ob__account {
-  text-align: inherit;
-}
-
-.ob__tour {
-  min-height: 48px;
-  align-self: center;
-  color: var(--ink);
-  font-weight: 600;
-}
-
-@media (min-width: 960px) {
-  .ob__tour {
-    align-self: start;
-    color: #fff;
-  }
-}
-
-/* a short phone: the question under the button is seen without scrolling */
-@media (max-height: 700px) and (max-width: 959.9px) {
-  .ob--hi .ob__head h1 { font-size: 4rem; }
-  .ob--hi .ob__head p { font-size: 1rem; line-height: 1.7; }
-  .ob--hi .ob__arch { width: min(50vw, 27svh); }
-  .ob--hi .ob__body { padding-top: 12px; }
+  .ob__hi h1 { color: var(--glaze); font: 700 7.5rem / 1.33 var(--f-display); }
+  .ob__hi p { max-width: 440px; font: 400 1.1875rem / 1.9 var(--f-ui); }
+  .ob__hi .btn--big { width: 180px; }
+  .ob__ways { justify-content: flex-start; margin-inline-start: -12px; }
+  .ob__bar { justify-content: flex-start; gap: 12px; padding: 0; }
+  .ob__bar .icon-btn { margin-inline-start: -10px; }
+  .ob__marks { color: var(--tile-empty); }
+  .ob__marks .is-on { fill: var(--saffron); }
+  .ob__q { padding: 0; }
+  .ob__q h1 { font: var(--t-d2); }
+  .ob__q p { color: var(--ink-soft); }
+  .ob__khatm { text-align: start; }
+  .ob__go { position: static; padding: 6px 0 0; background: none; }
+  .ob__go .btn { width: 220px; }
 }

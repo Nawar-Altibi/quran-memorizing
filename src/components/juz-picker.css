@@ -1,35 +1,35 @@
 .juz-pick {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  gap: 4px;
+  max-width: 420px;
+  margin-inline: auto;
 }
 
-/* little arches */
 .juz-pick button {
-  height: 54px;
-  padding-top: 8px;
-  border-radius: 28px 28px 7px 7px / 34px 34px 7px 7px;
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1.5px var(--stone);
-  font-weight: 600;
-  transition: transform 0.15s var(--ease), background-color 0.2s, color 0.2s;
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-height: 44px;
+  font: var(--t-bm);
+  transition: color var(--quick), transform var(--press) var(--out);
 }
 
-.juz-pick button:active {
-  transform: scale(0.95);
+.juz-pick svg {
+  position: absolute;
+  inset: 2px;
+  fill: var(--tile-empty);
+  transition: fill var(--quick), transform 0.5s var(--bounce);
 }
 
-.juz-pick button[aria-pressed='true'] {
-  background: var(--band);
-  box-shadow: inset 0 0 0 1.5px var(--band), inset 0 0 0 3px var(--saffron);
-  color: var(--band-ink);
-}
+.juz-pick span { position: relative; }
+.juz-pick button:active { transform: scale(0.92); }
+.juz-pick [aria-pressed='true'] { color: var(--on-tile); }
+.juz-pick [aria-pressed='true'] svg { fill: var(--s3); transform: rotate(90deg); }
+.juz-pick :disabled { opacity: 0.55; cursor: default; }
 
-.juz-pick button:disabled {
-  opacity: 0.55;
-  cursor: default;
-}
-
+/* words to choose from */
 .chips {
   display: flex;
   flex-wrap: wrap;
@@ -37,41 +37,20 @@
 }
 
 .chips button {
-  min-height: 48px;
+  min-height: 46px;
   padding: 8px 17px;
-  border-radius: var(--r-md);
+  border-radius: 16px;
   background: var(--paper);
-  box-shadow: var(--lift);
-  transition: transform 0.15s var(--ease), background-color 0.2s, color 0.2s;
+  font: var(--t-bm);
+  transition: transform var(--press) var(--out), background-color var(--quick), color var(--quick);
 }
 
-.chips button:active {
-  transform: scale(0.97);
-}
+.chips button:active { transform: scale(0.96); }
+.chips [aria-checked='true'] { background: var(--band); color: var(--band-ink); }
 
-.chips button[aria-checked='true'] {
-  background: var(--glaze);
-  color: var(--glaze-ink);
-}
-
-.field {
+.labelled {
   display: grid;
   gap: 6px;
-  font-size: var(--t-sm);
   color: var(--ink-soft);
-}
-
-.field input {
-  width: 100%;
-  height: 54px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: var(--r-md);
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1.5px var(--stone);
-}
-
-.field input:focus {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--glaze);
+  font: var(--t-sm);
 }

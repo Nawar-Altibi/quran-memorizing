@@ -1,316 +1,197 @@
-/* ---------- the façade: arches shoulder to shoulder, standing on a course of stone ---------- */
-.arcade {
-  --cols: 3;
-  --course: 27px;
-  display: grid;
-  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  margin: 0 calc(var(--gutter) * -1);
-  padding: 0;
-  list-style: none;
+/* ---------- thirty arches, three to a shelf ---------- */
+.riwaq {
+  --crest: var(--wall);
+  min-height: 100dvh;
+  background: var(--wall);
 }
 
-.arcade > li {
-  position: relative;
+.riwaq .sky-head { height: calc(var(--safe-t) + 196px); }
+
+.arcade {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  row-gap: 20px;
+  margin-inline: calc(-1 * var(--gutter));
+  padding-top: 12px;
+}
+
+.arcade li { animation: stand 0.56s var(--out) calc(min(var(--i), 17) * 36ms) backwards; }
+
+@keyframes stand {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
 }
 
 .arcade__arch {
   display: block;
   width: 100%;
+  text-align: center;
 }
 
 .arcade__bay {
   position: relative;
   display: block;
-  padding: 14px 4px 0;
-  transition: transform 0.2s var(--ease);
+  width: min(86%, 126px);
+  margin-inline: auto;
   transform-origin: 50% 100%;
+  transition: transform 0.3s var(--out);
 }
 
-.arcade__bay .arch {
-  margin-bottom: -2.4%;
-}
-
-.arcade__arch:active .arcade__bay {
-  transform: scale(0.97);
-}
+.arcade__arch:active .arcade__bay { transform: scale(0.96); }
 
 .arcade__no {
   position: absolute;
-  inset: calc(14px + 17%) 0 auto;
+  inset: 25% 0 auto;
   color: #fff;
-  font-size: 1.35rem;
-  font-weight: 600;
-  line-height: 1.4;
-  text-align: center;
-  text-shadow: 0 1px 6px rgb(8 20 44 / 0.45);
+  font: var(--t-h);
 }
 
-/* a page not reached yet: a plain niche in the wall */
-.arcade__arch.is-bare:not(.is-here) .arch__sky {
-  fill: var(--niche);
-}
+.is-tall .arcade__no { top: 18%; }
+.is-bare .arcade__no { color: var(--ink-soft); }
 
-.arcade__arch.is-bare:not(.is-here) .arcade__no {
-  color: var(--ink-soft);
-  text-shadow: none;
-}
-
-/* the course runs the whole width of the wall; each arch signs its own stone */
-.arcade > li::before {
-  content: '';
-  position: absolute;
-  inset: auto -100vmax 0;
-  z-index: -1;
-  display: none;
-  height: var(--course);
-  border-top: 1.5px solid var(--stone);
-  background: var(--stone-pale);
-}
-
-.arcade > li:nth-child(3n + 1)::before {
-  display: block;
-}
-
+/* the shelf runs on from arch to arch */
 .arcade__state {
-  position: relative;
   display: grid;
   place-items: center;
-  height: var(--course);
+  height: 30px;
+  background: var(--stone-pale);
   color: var(--ink-soft);
-  font-size: var(--t-xs);
-  line-height: 1;
+  font: var(--t-c);
 }
 
-.arcade__arch.is-whole .arcade__state {
-  color: var(--saffron-ink);
-  font-weight: 650;
-}
+.arcade__state i { font-style: normal; }
+.is-whole .arcade__state { color: var(--saffron-ink); }
 
-.arcade__arch.is-here .arcade__state {
+.is-here .arcade__state i {
+  padding: 2px 12px;
+  border-radius: 10px;
   background: var(--band);
   color: var(--band-ink);
-  font-weight: 600;
 }
 
-.arcade__arch.is-here .arch__edge {
-  stroke: var(--saffron);
-  stroke-width: 7;
-}
+/* ---------- one arch ---------- */
+.juz { padding-bottom: calc(var(--nav-h) + 22px); }
+.juz .scene__gallery { overflow-x: clip; }
+.juz .scene__arch { touch-action: pan-y pinch-zoom; }
+.juz .scene__words { inset-inline: calc(var(--u) * 36); }
+.juz .scene__words h1 { font: var(--t-d3); }
 
-.arcade__arch.is-whole .arch__edge {
-  stroke-width: 4;
-}
-
-.arcade__arch.is-whole .arch__glow {
-  animation: kindle 0.9s var(--ease) calc(0.25s + min(var(--i), 12) * 90ms) backwards;
-}
-
-@keyframes kindle {
-  from { opacity: 0; }
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .arcade__arch:hover .arcade__bay {
-    transform: scale(1.035);
-  }
-  .arcade__arch:hover .arch__edge {
-    stroke: var(--saffron);
-    stroke-width: 6;
-  }
-}
-
-/* ---------- marble ---------- */
-.floor {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  height: 96px;
-  margin-inline: calc(var(--gutter) * -1 - 50vw);
-  padding-inline: 50vw;
-  overflow: hidden;
-  background: linear-gradient(var(--marble), var(--plaster));
-}
-
-.floor span {
-  position: relative;
-  padding: 0 4px;
-  opacity: 0.36;
-  transform: scaleY(-1);
-  filter: blur(1.2px);
-}
-
-.floor .arch {
-  position: absolute;
-  bottom: 0;
-  inset-inline: 4px;
-  width: calc(100% - 8px);
-}
-
-.floor::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 10%, var(--plaster) 92%);
-}
-
-@media (max-width: 639.9px) {
-  .floor span:nth-child(-n + 3) { display: none; }
-}
-
-@media (min-width: 640px) {
-  .arcade { --cols: 5; }
-  .arcade > li:nth-child(n)::before { display: none; }
-  .arcade > li:nth-child(5n + 1)::before { display: block; }
-  .floor { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-}
-
-@media (min-width: 640px) and (max-width: 1099.9px) {
-  .floor span:first-child { display: none; }
-}
-
-@media (min-width: 1100px) {
-  .arcade {
-    --cols: 6;
-    --course: 36px;
-    margin-inline: 0;
-  }
-  .arcade > li:nth-child(n)::before { display: none; }
-  .arcade > li:nth-child(6n + 1)::before { display: block; }
-  .arcade__bay { padding: 26px 9px 0; }
-  .arcade__no { inset-block-start: calc(26px + 16%); font-size: 1.8rem; }
-  .arcade__state { font-size: var(--t-sm); }
-  .floor {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    height: 170px;
-    margin-inline: -50vw;
-  }
-  .floor .arch { inset-inline: 9px; width: calc(100% - 18px); }
-}
-
-/* ---------- one arch up close ---------- */
-.juz-sheet__head {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+.juz__title {
+  display: flex;
   align-items: center;
-  margin-top: 38px;
-  text-align: center;
+  justify-content: space-between;
+  width: 100%;
 }
 
-.juz-sheet__head .sheet__title {
-  font-size: 1.75rem;
-}
+.juz__title h1 { min-width: 0; }
+.juz__title .icon-btn { width: 44px; height: 44px; pointer-events: auto; }
 
-.juz-sheet__head p {
-  grid-column: 1 / -1;
-  font-size: var(--t-sm);
-  text-wrap: balance;
-}
-
-.juz-sheet__go {
+.juz .scene__text {
   display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--wash);
-  color: var(--glaze);
-  transition: transform 0.15s var(--ease), opacity 0.2s;
-}
-
-.juz-sheet__go:active {
-  transform: scale(0.94);
-}
-
-.juz-sheet__go:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.juz-sheet__stage {
-  margin-inline: -18px;
-  overflow: hidden;
-}
-
-.juz-sheet__arch {
-  width: min(82%, 310px, 45svh);
-  margin-inline: auto;
-  touch-action: pan-y;
+  gap: 16px;
 }
 
 .legend {
-  list-style: none;
-  margin: 0;
-  padding: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px 16px;
-  font-size: var(--t-xs);
+  gap: 8px 16px;
   color: var(--ink-soft);
+  font: var(--t-sm);
 }
 
 .legend li {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
 }
 
 .legend__due {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--rose);
 }
 
-.page-facts {
+.facts-card {
   display: grid;
-  gap: 12px;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 28px;
 }
 
-.page-facts h3 {
-  font-size: var(--t-lg);
-  font-weight: 600;
-  text-align: center;
+.facts-card__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
-.page-facts h3 span {
-  font-weight: 400;
-  font-size: var(--t-md);
-}
+.facts-card__head > svg { flex: none; overflow: visible; }
+.facts-card__head p { color: var(--ink-soft); font: var(--t-s); }
 
-.page-facts dl {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 0;
-  text-align: center;
-}
-
-.page-facts dt {
-  font-size: var(--t-xs);
-  color: var(--ink-soft);
-}
-
-.page-facts dd {
-  margin: 0;
-  font-weight: 600;
-}
-
-.page-facts__actions {
+.facts-card__go {
   display: flex;
   gap: 10px;
 }
 
-.page-facts__actions .btn {
-  flex: 1;
+.facts-card__go .btn { flex: 1; padding-inline: 12px; }
+
+.facts-card__undo {
+  justify-self: center;
+  min-height: 44px;
+  margin-block: -6px -8px;
+  color: var(--ink-soft);
+  font: var(--t-s);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
-.page-facts__danger {
-  border-color: var(--rose);
-  color: var(--rose-ink);
+.facts-card__sure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-.page-facts__warn {
-  font-size: var(--t-sm);
-  color: var(--rose-ink);
-  text-align: center;
+.facts-card__sure p { flex: 1 0 100%; color: var(--rose-ink); font: var(--t-s); }
+
+.juz__surahs h2 { margin-bottom: 8px; }
+
+.juz__surahs div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: 800px) and (min-height: 560px) {
+  .riwaq .sky-head { height: 260px; }
+
+  .arcade {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 30px;
+    margin-inline: auto;
+    padding-top: 22px;
+  }
+
+  .arcade__bay { width: min(86%, 172px); }
+  .arcade__state { height: 38px; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .arcade__arch:hover .arcade__bay { transform: translateY(-4px); }
+  }
+
+  .juz { padding-bottom: 0; }
+  .juz .scene--wide { min-height: max(660px, 100dvh - 22px); }
+  .juz .scene__text { display: flex; gap: 18px; padding-top: 40px; }
+  .juz__back { align-self: flex-start; padding-inline: 10px; margin: 0 -10px -8px; }
+  .juz__title { justify-content: flex-start; gap: 6px; }
+  .juz__title h1 { order: -1; flex: 1; font: var(--t-d2); }
+  .juz .scene__text > p { color: var(--ink-soft); }
+  .legend { justify-content: flex-start; }
+}
+
+@media (min-width: 1180px) and (min-height: 560px) {
+  .arcade__no { font: var(--t-nm); }
+  .riwaq .sky-head { height: 290px; }
 }

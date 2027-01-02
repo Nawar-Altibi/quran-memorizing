@@ -6,38 +6,34 @@
   gap: 12px;
   min-height: 52px;
   padding: 0 24px;
-  border-radius: var(--r-md);
   border: 1px solid #747775;
+  border-radius: 17px;
   background: #fff;
   color: #1f1f1f;
-  font-weight: 500;
-  transition: transform 0.15s var(--ease);
+  font: var(--t-bm);
+  transition: transform var(--press) var(--out);
 }
 
-.signin__btn:active {
-  transform: scale(0.97);
-}
+.signin__btn:active { transform: scale(0.97); }
 
 .signin__btn:disabled,
-.signin__link:disabled {
-  opacity: 0.6;
-}
+.signin__link:disabled { opacity: 0.6; }
 
 .signin__link,
 .account__link {
-  min-height: 44px;
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   color: var(--ink-soft);
-  font-size: var(--t-sm);
+  font: var(--t-s);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 
 .signin__error {
   margin-top: 10px;
-  font-size: var(--t-sm);
   color: var(--rose-ink);
+  font: var(--t-s);
 }
 
 /* ---------- in the settings ---------- */
@@ -45,33 +41,13 @@
   display: grid;
   justify-items: start;
   gap: 10px;
-  padding: 16px 16px 8px;
-  border-radius: var(--r-card);
-  background: var(--paper);
-  box-shadow: var(--lift);
-}
-
-.account__title {
-  font-size: 1.08rem;
-  font-weight: 650;
+  padding: 18px 18px 8px;
 }
 
 .account > .muted,
-.account__ask p {
-  font-size: var(--t-sm);
-  max-width: 54ch;
-}
-
-.account__who {
-  font-size: var(--t-sm);
-  overflow-wrap: anywhere;
-}
-
-.account__state {
-  font-size: var(--t-sm);
-  color: var(--ink-soft);
-}
-
+.account__ask p { max-width: 54ch; font: var(--t-s); }
+.account__who { font: var(--t-sm); overflow-wrap: anywhere; }
+.account__state { color: var(--ink-soft); font: var(--t-s); }
 .account__state.is-idle { color: var(--glaze); }
 .account__state.is-error { color: var(--rose-ink); }
 
@@ -82,69 +58,51 @@
   gap: 6px 14px;
 }
 
-.account__ask {
-  display: grid;
-  gap: 12px;
-}
-
-.account__note { font-size: var(--t-sm); }
+.account__ask { display: grid; gap: 12px; }
+.account__note { font: var(--t-sm); }
 .account__note.ok { color: var(--glaze); }
 .account__note.err { color: var(--rose-ink); }
 
 /* ---------- on the finish screen ---------- */
 .invite {
-  width: 100%;
-  margin-top: 18px;
-  padding: 18px 16px 6px;
-  border-radius: var(--r-card);
-  background: var(--paper);
-  box-shadow: var(--lift);
   display: grid;
   justify-items: center;
   gap: 8px;
+  padding: 18px 16px 6px;
+  border-radius: 22px;
+  background: var(--paper);
   text-align: center;
 }
 
-.invite strong { font-weight: 600; }
-.invite > .muted { font-size: var(--t-sm); max-width: 38ch; text-wrap: balance; }
+.invite strong { font: var(--t-h); }
+.invite > .muted { max-width: 38ch; font: var(--t-s); text-wrap: balance; }
 .invite .signin { margin-top: 6px; }
 
 .invite--done {
   padding: 16px;
   color: var(--glaze);
-  font-weight: 500;
+  font: var(--t-bm);
 }
 
 /* ---------- privacy ---------- */
 .privacy {
   width: min(100%, 680px);
   margin-inline: auto;
-  padding: 22px 20px 80px;
+  padding: calc(var(--safe-t) + 18px) 20px 80px;
 }
 
-.privacy h1 {
-  margin: 22px 0 8px;
-  font-size: var(--t-2xl);
-}
-
-.privacy h2 {
-  margin: 28px 0 6px;
-  font-size: var(--t-lg);
-  font-weight: 600;
-}
+.privacy h1 { margin: 18px 0 8px; font: var(--t-d2); }
+.privacy h2 { margin: 26px 0 6px; }
 
 .privacy p,
-.privacy li {
-  max-width: 62ch;
-  line-height: 1.95;
-}
+.privacy li { max-width: 62ch; line-height: 1.95; }
 
 .privacy ul {
-  padding-inline-start: 20px;
-  list-style: disc;
   display: grid;
   gap: 6px;
   margin-bottom: 10px;
+  padding-inline-start: 20px;
+  list-style: disc;
 }
 
 .privacy a:not(.btn) { color: var(--glaze); }

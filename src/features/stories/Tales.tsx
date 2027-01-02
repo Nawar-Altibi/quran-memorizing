@@ -2,11 +2,12 @@ import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence } from 'motion/react';
 import { useStore } from '../../store/store';
-import { ar, pagesObj } from '../../lib/quran';
+import { buzz } from '../../lib/hooks';
+import { play } from '../../lib/motion';
+import { ar, countOf, pagesObj } from '../../lib/quran';
 import { nextTale, openTales, TALES, type Tale } from '../../content/tales';
-import { LockIcon, RahlIcon } from '../../icons/icons';
+import { ClockIcon, LockIcon, RahlIcon } from '../../icons/icons';
 import { StoryViewer, type Story } from './StoryViewer';
-import { TaleCard } from './TaleCard';
 import { TaleCover } from './TaleCover';
 import { TaleScene } from './TaleScene';
 
@@ -22,17 +23,26 @@ export function Tales({ focus }: { focus: string | null }) {
 
   return (
     <>
-      {front && <TaleCard tale={front} held={held} onOpen={() => setOpen(front)} className="tale-card--front" />}
-      <p className="stories__intro muted">
-        فُتح لك {ar(opened)} من {ar(TALES.length)}، وكلما حفظت أكثر انفتح المزيد.
-      </p>
+      {front && <Hero tale={front} held={held} onOpen={() => setOpen(front)} />}
+      <h2 className="tales__count">
+        فُتح لك {ar(opened)} من {ar(TALES.length)}
+      </h2>
       <ul className="tales">
-        {TALES.map((t) => {
+        {TALES.filter((t) => t !== front).map((t) => {
           const locked = t.unlock > held;
           const isRead = read.includes(t.id);
           return (
             <li key={t.id}>
-              <button className="tale" disabled={locked} onClick={() => setOpen(t)}>
+              <button
+                className="tale"
+                aria-disabled={locked}
+                onClick={(e) => {
+                  if (!locked) return setOpen(t);
+                  // a shutter that does not open yet
+                  play(e.currentTarget, [0, 7, -6, 3, 0].map((x) => ({ transform: `translateX(${x}px)` })), 380, 'ease-out');
+                  buzz(10);
+                }}
+              >
                 <span className="tale__cover">
                   <TaleCover tale={t} locked={locked} />
                   {locked && (
@@ -41,7 +51,7 @@ export function Tales({ focus }: { focus: string | null }) {
                     </span>
                   )}
                 </span>
-                <span className="tale__title display">{t.title}</span>
+                <span className="tale__title">{t.title}</span>
                 <span className={`tale__state ${!locked && !isRead ? 'is-new' : ''}`}>
                   {locked ? `بعد ${pagesObj(t.unlock - held)}` : isRead ? 'قرأتها' : 'جديدة'}
                 </span>
@@ -52,6 +62,37 @@ export function Tales({ focus }: { focus: string | null }) {
       </ul>
       <TaleReader tale={open} onClose={() => setOpen(null)} />
     </>
+  );
+}
+
+/** How long it takes to read, at an easy pace. */
+const minutes = (t: Tale) => Math.max(1, Math.round([t.hook, ...t.beats, t.forYou].join(' ').split(' ').length / 130));
+
+/** The tale to read now, or the one waiting ahead behind its lattice. */
+function Hero({ tale, held, onOpen }: { tale: Tale; held: number; onOpen: () => void }) {
+  const left = tale.unlock - held;
+  const body = (
+    <>
+      <span className="hero__text">
+        <small>{left > 0 ? 'الحكاية القادمة' : 'لم تقرأها بعد'}</small>
+        <strong>{tale.title}</strong>
+        <span>{tale.hook}</span>
+        <span className="hero__go">
+          {left > 0 ? <LockIcon size={18} /> : <ClockIcon size={17} />}
+          {left > 0 ? `تُفتح بعد ${pagesObj(left)}` : `اقرأها في ${countOf(minutes(tale), 'دقيقة واحدة', 'دقيقتين', 'دقائق', 'دقيقة')}`}
+        </span>
+      </span>
+      <span className="hero__cover">
+        <TaleCover tale={tale} locked={left > 0} />
+      </span>
+    </>
+  );
+  return left > 0 ? (
+    <div className="hero is-locked rise">{body}</div>
+  ) : (
+    <button className="hero rise" onClick={onOpen}>
+      {body}
+    </button>
   );
 }
 

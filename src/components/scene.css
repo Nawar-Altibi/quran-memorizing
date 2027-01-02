@@ -1,0 +1,152 @@
+/* ---------- a phone: you stand inside ---------- */
+.scene {
+  position: relative;
+  background: var(--wall);
+}
+
+.scene__gallery {
+  position: relative;
+  width: var(--arch-w);
+  height: var(--arch-h);
+  margin-inline: auto;
+}
+
+.scene__arch {
+  position: absolute;
+  inset: 0;
+}
+
+.scene__way {
+  display: block;
+  outline-offset: -8px;
+}
+
+.scene__hook {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+}
+
+.scene__words {
+  position: absolute;
+  z-index: 1;
+  inset-inline: calc(var(--u) * 42);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  color: #fff;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.scene__words h1,
+.scene__words h2 { font: var(--t-d2); }
+.scene__words p { font: var(--t-b); }
+
+.scene__floor {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: 18px;
+  margin-top: -8px;
+  background: var(--stone);
+}
+
+.scene__text {
+  position: relative;
+  padding: 16px var(--gutter) 0;
+  background: var(--plaster);
+}
+
+/* beside the crown, on the plaster */
+.scene__corner {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--safe-t) + 6px);
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.scene__corner--start { inset-inline-start: 16px; }
+.scene__corner--end { inset-inline-end: 12px; }
+
+.scene__stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  translate: -50% -50%;
+  animation: blink 3.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes blink {
+  50% { opacity: 0.1; }
+}
+
+/* ---------- the gallery ---------- */
+.scene--wide {
+  /* on a very wide screen the words keep to the same line as what is under them */
+  --side: calc(var(--rail) + var(--gutter) + max(0px, (100vw - var(--rail) - 2 * var(--gutter) - 1244px) / 2));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--arch-w) clamp(28px, 4vw, 72px) minmax(0, 480px) var(--side);
+  grid-template-rows: auto 22px;
+  min-height: 660px;
+  overflow: hidden;
+  direction: ltr;
+}
+
+.scene--wide > * { direction: rtl; }
+
+.scene--wide .scene__gallery {
+  grid-area: 1 / 2;
+  align-self: end;
+  margin: 16px 0 -2px;
+}
+
+.scene--wide .scene__text {
+  grid-area: 1 / 4;
+  display: flex;
+  flex-direction: column;
+  padding: 76px 0 40px;
+  background: none;
+}
+
+.scene--wide .scene__floor {
+  grid-area: 2 / 1 / 3 / -1;
+  height: 22px;
+  margin: 0;
+}
+
+.scene__next {
+  position: absolute;
+  inset-block: 0;
+  right: calc(100% + 26px);
+  display: flex;
+  flex-direction: row-reverse;
+  gap: 26px;
+  direction: ltr;
+}
+
+.scene__next > * {
+  flex: none;
+  width: var(--arch-w);
+}
+
+.scene__next a {
+  display: block;
+  outline-offset: -8px;
+  transition: transform 0.4s var(--out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene__next a:hover { transform: translateX(14px); }
+}
+
+@media (max-width: 1179.9px) {
+  .scene--wide { grid-template-columns: minmax(12px, 1fr) var(--arch-w) clamp(20px, 3vw, 40px) minmax(0, 420px) var(--side); }
+  .scene--wide .scene__text { padding-top: 50px; }
+}

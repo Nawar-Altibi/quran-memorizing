@@ -1,18 +1,22 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
+import { animate, useReducedMotion } from 'motion/react';
 import { useStore } from '../../store/store';
-import { dayName, hijriMonth, hijriMonthName, useQuran, useToday } from '../../lib/hooks';
-import { ar, countOf, daysCount, juzName, juzPages, pagesCount, pagesObj, TOTAL_PAGES } from '../../lib/quran';
+import { dayName, hijriMonth, hijriMonthName, useQuran, useRail, useToday } from '../../lib/hooks';
+import { ar, countOf, daysCount, juzName, juzPages, pagesCount, pagesObj, surahsOnPage, TOTAL_PAGES } from '../../lib/quran';
 import { lettersOnPages } from '../../lib/passages';
 import { addDays, isActive, khatmDay, type DayLog } from '../../lib/scheduler';
-import { Head } from '../../components/Head';
-import { TuneIcon } from '../../icons/icons';
+import { OUT_CURVE } from '../../lib/motion';
+import { SkyHead } from '../../components/SkyHead';
+import { StarNum } from '../../components/StarNum';
+import { NextPageIcon, TuneIcon } from '../../icons/icons';
 import './progress.css';
 
 export function Progress() {
   const pages = useStore((s) => s.pages);
   const log = useStore((s) => s.log);
   const today = useToday();
+  const rail = useRail();
 
   const total = Object.keys(pages).length;
   const { quran } = useQuran();
@@ -29,53 +33,117 @@ export function Progress() {
   );
   const fullJuz = juz.filter((j) => j.held === j.of).length;
 
-  return (
-    <div className="page page--wide progress">
-      <div className="sun">
-        <Head
-          title="تقدّمي"
-          end={
-            <Link to="/settings" className="sky-btn">
-              <TuneIcon size={20} /> الإعدادات
-            </Link>
-          }
-        />
-        <Shamsa juz={juz} total={total} />
-        <div className="sun__text">
-          <p className="sun__lede">
-            {total === 0
-              ? 'لم تبدأ بعد. أول صفحة تحفظها ستضيء أول قطعة في هذه الشمسة.'
-              : total === TOTAL_PAGES
-                ? 'المصحف كلّه في صدرك، ما شاء الله.'
-                : `في صدرك ${pagesCount(total)}. على مقدارك الحالي تختم في ${hijriMonth(khatmDay(total, dailyNew, today))} بإذن الله.`}
-          </p>
-          {letters > 0 && <p className="muted">مرّ على لسانك نحو {countOf(letters, 'حرف واحد', 'حرفين', 'أحرف', 'حرفًا')} من كتاب الله.</p>}
-        </div>
-      </div>
-
-      <dl className="facts card">
-        <div>
-          <dd className="display">{ar(fullJuz)}</dd>
-          <dt>أجزاء مكتملة</dt>
-        </div>
-        <div>
-          <dd className="display">{ar(activeDays)}</dd>
-          <dt>أيام مع القرآن</dt>
-        </div>
-        <div>
-          <dd className="display">{ar(reviews)}</dd>
-          <dt>مرات المراجعة</dt>
-        </div>
-      </dl>
-
-      <section className="section progress__cal">
-        <header className="section__head">
-          <h2>آخر ستة عشر أسبوعًا</h2>
-        </header>
-        <Calendar log={log} today={today} />
-      </section>
+  const due = Object.entries(pages)
+    .filter(([, p]) => p.nextDue <= today)
+    .sort(([, a], [, b]) => a.strength - b.strength || (a.nextDue < b.nextDue ? -1 : 1))
+    .map(([n]) => Number(n));
+  const lede = (
+    <div className="sun__text rise">
+      <p className="sun__lede">
+        {total === 0
+          ? 'لم تبدأ بعد. أول صفحة تحفظها تضيء أول شعاع في هذه الشمسة.'
+          : total === TOTAL_PAGES
+            ? 'المصحف كلّه في صدرك، ما شاء الله.'
+            : `على مقدارك الحالي تختم في ${hijriMonth(khatmDay(total, dailyNew, today))} بإذن الله.`}
+      </p>
+      {rail && (
+        <Link to="/settings" className="btn btn--sky">
+          غيّر المقدار
+        </Link>
+      )}
     </div>
   );
+
+  return (
+    <div className="page progress">
+      <SkyHead
+        title="تقدّمي"
+        period="isha"
+        orb={false}
+        className="sun"
+        end={
+          !rail && (
+            <Link to="/settings" className="icon-btn" aria-label="الإعدادات">
+              <TuneIcon size={24} />
+            </Link>
+          )
+        }
+      >
+        {rail && <div className="sun__side">{lede}</div>}
+        <Shamsa juz={juz} total={total} />
+      </SkyHead>
+      {!rail && lede}
+
+      <div className="progress__grid">
+        <section className="progress__sum">
+          {rail && (
+            <header className="section__head">
+              <h2>حصيلتك</h2>
+            </header>
+          )}
+          <div className={rail ? 'card facts-box' : ''}>
+            <dl className="facts">
+              <div>
+                <dd><Roll n={fullJuz} /></dd>
+                <dt>أجزاء مكتملة</dt>
+              </div>
+              <div>
+                <dd><Roll n={activeDays} /></dd>
+                <dt>أيام مع القرآن</dt>
+              </div>
+              <div>
+                <dd><Roll n={reviews} /></dd>
+                <dt>مرات المراجعة</dt>
+              </div>
+            </dl>
+            {letters > 0 && <p className="facts__letters">مرّ على لسانك نحو {countOf(letters, 'حرف واحد', 'حرفين', 'أحرف', 'حرفًا')} من كتاب الله.</p>}
+          </div>
+        </section>
+
+        <section className="progress__cal">
+          <header className="section__head">
+            <h2>آخر ستة عشر أسبوعًا</h2>
+          </header>
+          <Calendar log={log} today={today} />
+        </section>
+
+        {rail && quran && due.length > 0 && (
+          <section className="progress__due">
+            <header className="section__head">
+              <h2>تحتاج إلى مراجعة</h2>
+              <span>{pagesCount(due.length)}</span>
+            </header>
+            <ul className="card rows due">
+              {due.slice(0, 4).map((n) => (
+                <li key={n}>
+                  <Link to={`/page/${n}?mode=review`}>
+                    <StarNum n={n} colour={`s${pages[n].strength}`} />
+                    <span>{surahsOnPage(quran, n).map((s) => s.name).join('، ')}</span>
+                    <NextPageIcon size={20} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** A number that runs up to itself once. */
+function Roll({ n }: { n: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const calm = useReducedMotion();
+  useEffect(() => {
+    if (calm || n < 2) return;
+    const run = animate(0, n, { duration: 0.9, ease: OUT_CURVE, onUpdate: (v) => ref.current && (ref.current.textContent = ar(Math.round(v))) });
+    return () => {
+      run.stop();
+      if (ref.current) ref.current.textContent = ar(n);
+    };
+  }, [n, calm]);
+  return <span ref={ref}>{ar(n)}</span>;
 }
 
 /* ---------- shamsa: the illuminated sun of old manuscripts, one ray per juz ---------- */
@@ -109,14 +177,16 @@ function Shamsa({ juz, total }: { juz: { held: number; of: number }[]; total: nu
           const share = j.held / j.of;
           return (
             // juz 1 stands at the top; the rest follow clockwise
-            <g key={i} transform={`rotate(${i * 12})`} className={`shamsa__ray ${on === i ? 'is-on' : ''}`} style={{ '--i': i } as CSSProperties} onPointerEnter={() => setOn(i)} onClick={() => setOn(i)}>
-              <path d={ray} className="shamsa__empty" />
-              {share > 0 && (
-                <g clipPath="url(#ray)">
-                  <circle r={HUB + (TIP - HUB) * share} className="shamsa__gold" />
-                </g>
-              )}
-              {share === 1 && <circle cy="-107" r="2.600" className="shamsa__seal" />}
+            <g key={i} transform={`rotate(${i * 12})`} className={`shamsa__ray ${on === i ? 'is-on' : ''}`} onPointerEnter={() => setOn(i)} onClick={() => setOn(i)}>
+              <g className="shamsa__leaf" style={{ '--i': i } as CSSProperties}>
+                <path d={ray} className="shamsa__empty" />
+                {share > 0 && (
+                  <g clipPath="url(#ray)">
+                    <circle r={HUB + (TIP - HUB) * share} className="shamsa__gold" />
+                  </g>
+                )}
+                {share === 1 && <circle cy="-107" r="2.600" className="shamsa__seal" />}
+              </g>
             </g>
           );
         })}
@@ -136,7 +206,7 @@ function Shamsa({ juz, total }: { juz: { held: number; of: number }[]; total: nu
 /* ---------- sixteen weeks, one star a day ---------- */
 
 const WEEKS = 16;
-const WEEKDAYS = ['سبت', '', 'اثنين', '', 'أربعاء', '', 'جمعة'];
+const WEEKDAYS = ['السبت', '', 'الاثنين', '', 'الأربعاء', '', 'الجمعة'];
 
 function Calendar({ log, today }: { log: Record<string, DayLog>; today: string }) {
   // align the grid so the last column ends with today; weeks start on Saturday
@@ -167,28 +237,26 @@ function Calendar({ log, today }: { log: Record<string, DayLog>; today: string }
 
   return (
     <div className="cal card">
-      <div className="cal__box">
-        <div className="cal__months muted" aria-hidden="true">
-          {named.map((m, w) => (
-            <span key={w}>{m}</span>
-          ))}
-        </div>
-        <div className="cal__days muted" aria-hidden="true">
-          {WEEKDAYS.map((d, i) => (
-            <span key={i}>{d}</span>
-          ))}
-        </div>
-        <div className="cal__grid" role="img" aria-label={`حفظت أو راجعت في ${daysCount(busy)} من آخر ستة عشر أسبوعًا`} onPointerMove={read} onPointerDown={read} onPointerLeave={(e) => e.pointerType === 'mouse' && setDay(today)}>
-          {cells.map((k, i) => (
-            <i key={k} className={`cal__day l${k > today ? 'x' : level(k)} ${k === day ? 'is-read' : ''}`} style={{ '--w': Math.floor(i / 7) } as CSSProperties} />
-          ))}
-        </div>
+      <div className="cal__months" aria-hidden="true">
+        {named.map((m, w) => (
+          <span key={w}>{m}</span>
+        ))}
+      </div>
+      <div className="cal__days" aria-hidden="true">
+        {WEEKDAYS.map((d, i) => (
+          <span key={i}>{d}</span>
+        ))}
+      </div>
+      <div className="cal__grid" role="img" aria-label={`حفظت أو راجعت في ${daysCount(busy)} من آخر ستة عشر أسبوعًا`} onPointerMove={read} onPointerDown={read} onPointerLeave={(e) => e.pointerType === 'mouse' && setDay(today)}>
+        {cells.map((k, i) => (
+          <i key={k} className={`cal__day l${k > today ? 'x' : level(k)} ${k === day ? 'is-read' : ''} ${k === today ? 'is-today' : ''}`} style={{ '--w': WEEKS - 1 - Math.floor(i / 7) } as CSSProperties} />
+        ))}
       </div>
       <div className="cal__foot">
         <p>
-          <strong>{day === today ? 'اليوم' : dayName(day)}</strong> <span className="muted">{describeDay(log[day])}</span>
+          <strong>{day === today ? 'اليوم' : dayName(day)}</strong> {describeDay(log[day])}
         </p>
-        <div className="cal__legend muted" aria-hidden="true">
+        <div className="cal__legend" aria-hidden="true">
           أقل
           {[0, 1, 2, 3].map((l) => (
             <i key={l} className={`cal__day l${l}`} />

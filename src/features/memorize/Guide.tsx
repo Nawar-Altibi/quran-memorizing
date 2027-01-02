@@ -4,21 +4,19 @@ import { useStore } from '../../store/store';
 import { useRecitation } from '../../lib/audio';
 import { nextWord, splitPassages, type Hide } from '../../lib/passages';
 import { ar, type Quran } from '../../lib/quran';
-import { Tile } from '../../components/Tile';
-import { EarIcon, HintIcon, PauseIcon, PlayIcon } from '../../icons/icons';
+import { useRail } from '../../lib/hooks';
+import { BOUNCE, OUT_CURVE, play } from '../../lib/motion';
+import { EarIcon, HintIcon, PauseIcon } from '../../icons/icons';
 import { PageText } from './PageText';
-import { TafsirSheet } from './TafsirSheet';
+import { Player } from './Player';
+import { TafsirSheet, TafsirSide } from './TafsirSheet';
 import { Voice } from './Voice';
-
-const REPEATS = [1, 3, 5, 10];
 
 export const STEPS: { name: string; hint: string; hide: Hide; next: string }[] = [
   { name: 'استمع', hint: 'اسمع المقطع وتابع بعينك، وردّد مع القارئ. ولتفسير آية انقر على رقمها.', hide: 'none', next: 'سمعتها، التالي' },
   { name: 'املأ الفراغ', hint: 'اقرأ بصوتك، وأكمل الكلمات الغائبة من ذاكرتك. انقر على كلمة لتراها.', hide: 'gaps', next: 'أكملتها، التالي' },
   { name: 'سمّع', hint: 'الآن من حفظك. إن توقفت فاطلب كلمة.', hide: 'all', next: 'حفظت المقطع' },
 ];
-
-const ORDINAL = ['الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'السابع', 'الثامن'];
 
 /**
  * Learning a page in small wins: each short passage is heard, completed, then recited.
@@ -28,16 +26,18 @@ export function Guide({
   quran,
   page,
   half,
+  onWhere,
   onFinish,
 }: {
   quran: Quran;
   page: number;
   half: 'first' | 'second' | null;
+  /** which passage this is, for the bar over the page */
+  onWhere: (text: string) => void;
   onFinish: () => void;
 }) {
   const ayahs = quran.pages[page];
   const settings = useStore((s) => s.settings);
-  const update = useStore((s) => s.updateSettings);
   const saved = useStore((s) => s.guide);
   const { setGuide, logPassage } = useStore.getState();
 
@@ -59,12 +59,14 @@ export function Guide({
     : STEPS[step];
 
   const [shown, setShown] = useState<Set<string>>(new Set());
-  const [asked, setAsked] = useState<number | null>(null); // the ayah whose tafsir is open
+  const [asked, setAsked] = useState<{ at: number; why?: boolean } | null>(null); // the ayah whose tafsir is open
+  const rail = useRail();
   const rec = useRecitation(slice, settings.reciter, settings.repeat, false);
-  const topRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     setShown(new Set());
+    setAsked(null);
     window.scrollTo({ top: 0 });
   }, [at, step]);
 
@@ -85,43 +87,35 @@ export function Guide({
   const hint = () => {
     const key = nextWord(slice, shown, now.hide);
     if (key) setShown(new Set(shown).add(key));
+    play(hintRef.current, [{ transform: 'scale(.94)' }, { transform: 'none' }], 380, BOUNCE);
   };
 
   const listening = now.hide === 'none';
+  const which = `المقطع ${ar(Math.min(at + 1, passages.length))} من ${ar(passages.length)}`;
+  useEffect(() => onWhere(joining ? 'المقاطع كلها' : which), [onWhere, joining, which]);
+
+  const tafsir = asked && {
+    quran,
+    ayahs: slice,
+    at: asked.at,
+    why: asked.why,
+    hidden: () => !listening,
+    onMove: (i: number) => setAsked({ at: i }),
+    onListen: rec.playFrom,
+    onClose: () => setAsked(null),
+  };
 
   return (
     <>
-      <div className="guide" ref={topRef}>
-        <ol className="guide__path" aria-label={`المقطع ${ar(Math.min(at + 1, passages.length))} من ${ar(passages.length)}`}>
-          {passages.map((_, i) => (
-            <li key={i} className={i === at ? 'is-now' : i < at ? 'is-done' : ''}>
-              <Tile size={i === at ? 38 : 26} state={i < at ? { strength: 3, due: false } : null} current={i === at} />
-            </li>
-          ))}
-        </ol>
-        {/* no exit animation: the heading must never lag behind the button */}
-        <motion.div
-          key={`${at}-${step}`}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        >
-          <h1 className="display">{now.name}</h1>
-          <p className="guide__hint">{now.hint}</p>
-        </motion.div>
-        {!joining && (
-          <div className="guide__steps">
-            {STEPS.map((s, i) => (
-              <button key={s.name} aria-current={i === step ? 'step' : undefined} className={i < step ? 'is-done' : ''} onClick={() => go(at, i)}>
-                {s.name}
-              </button>
+      <main className="mz__sheet">
+        {passages.length > 1 && (
+          <div className="guide__path" role="img" aria-label={which}>
+            <span>{joining ? 'المقاطع كلها' : which}</span>
+            {passages.map((_, i) => (
+              <i key={i} className={i < at ? 'is-done' : i === at ? 'is-now' : ''} />
             ))}
           </div>
         )}
-      </div>
-
-      <main className="mz__sheet mz__sheet--guide">
-        {passages.length > 1 && !joining && <p className="guide__which">المقطع {ORDINAL[at] ?? ar(at + 1)}</p>}
         <PageText
           quran={quran}
           ayahs={slice}
@@ -130,50 +124,70 @@ export function Guide({
           shown={shown}
           onWord={(key) => setShown(new Set(shown).add(key))}
           onAyah={listening ? rec.playFrom : undefined}
-          onTafsir={setAsked}
+          onTafsir={(i, why) => setAsked({ at: i, why })}
         />
       </main>
 
-      <footer className="mz__dock">
-        {rec.note && <p className="mz__audio-note" role="status">{rec.note}</p>}
-        <div className="guide__tools">
-          <button className={`guide__tool ${listening ? 'is-main' : ''}`} onClick={rec.toggle}>
-            {rec.playing ? <PauseIcon size={20} /> : listening ? <PlayIcon size={20} /> : <EarIcon size={20} />}
-            {rec.playing ? 'أوقف' : listening ? 'شغّل المقطع' : 'ذكّرني بالصوت'}
-            {rec.playing && !rec.loading && <Voice on />}
-            {rec.loading && <span className="player__spin" />}
-          </button>
-          {listening ? (
-            <label className="guide__tool">
-              <span>كرّر كل آية</span>
-              <select value={settings.repeat} onChange={(e) => update({ repeat: Number(e.target.value) })}>
-                {REPEATS.map((r) => (
-                  <option key={r} value={r}>
-                    ×{ar(r)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          ) : (
-            <button className="guide__tool" onClick={hint}>
-              <HintIcon size={20} /> كلمة
-            </button>
-          )}
-        </div>
-        <div className="guide__go">
-          {!listening && (
-            <button className="btn btn--quiet" onClick={() => (joining ? setShown(new Set()) : go(at, step - 1))}>
-              أعيدها
-            </button>
-          )}
-          <button className="btn btn--primary" onClick={next}>
-            {now.next}
-          </button>
-        </div>
-      </footer>
-      <AnimatePresence>
-        {asked !== null && <TafsirSheet quran={quran} ayahs={slice} at={asked} hidden={() => !listening} onMove={setAsked} onClose={() => setAsked(null)} />}
-      </AnimatePresence>
+      <aside className="mz__panel">
+        {rail && tafsir ? (
+          <TafsirSide {...tafsir} />
+        ) : (
+          <>
+            <div className="mz__card guide__card">
+              {joining ? (
+                <h1 className="guide__join">{now.name}</h1>
+              ) : (
+                <ol className="guide__steps">
+                  {STEPS.map((s, i) => (
+                    <li key={s.name}>
+                      <button aria-current={i === step ? 'step' : undefined} className={i < step ? 'is-done' : ''} onClick={() => go(at, i)}>
+                        <i aria-hidden="true">{ar(i + 1)}</i>
+                        <span>{s.name}</span>
+                      </button>
+                      {rail && i === step && <p className="guide__hint">{now.hint}</p>}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              {/* no exit animation: the words must never lag behind the button */}
+              {(joining || !rail) && (
+                <motion.p key={`${at}-${step}`} className="guide__hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2, ease: OUT_CURVE }}>
+                  {now.hint}
+                </motion.p>
+              )}
+            </div>
+            {rec.note && <p className="mz__audio-note" role="status">{rec.note}</p>}
+            {listening ? (
+              <div className="mz__card">
+                <Player rec={rec} count={slice.length} label="شغّل المقطع" />
+              </div>
+            ) : (
+              <div className="guide__tools">
+                <button className="chip" onClick={rec.toggle}>
+                  {rec.playing ? <PauseIcon size={18} /> : <EarIcon size={18} />}
+                  {rec.playing ? 'أوقف' : 'ذكّرني بالصوت'}
+                  {rec.playing && !rec.loading && <Voice on />}
+                  {rec.loading && <span className="player__spin" />}
+                </button>
+                <button className="chip" onClick={() => (joining ? setShown(new Set()) : go(at, step - 1))}>
+                  أعيدها
+                </button>
+              </div>
+            )}
+            <div className="guide__go">
+              {!listening && (
+                <button ref={hintRef} className="btn btn--quiet" data-hint onClick={hint}>
+                  <HintIcon size={21} /> كلمة
+                </button>
+              )}
+              <button className="btn btn--primary" onClick={next}>
+                {now.next}
+              </button>
+            </div>
+          </>
+        )}
+      </aside>
+      <AnimatePresence>{!rail && tafsir && <TafsirSheet {...tafsir} />}</AnimatePresence>
     </>
   );
 }

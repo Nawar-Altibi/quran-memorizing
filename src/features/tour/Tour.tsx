@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { Sky } from '../../components/Sky';
 import { BackIcon } from '../../icons/icons';
-import { isNight, useQuran } from '../../lib/hooks';
+import { isNight, useQuran, useTop } from '../../lib/hooks';
+import { OUT_CURVE } from '../../lib/motion';
 import { daysObj } from '../../lib/quran';
 import { afterMemorize, dateKey, daysBetween, RATING_LABEL, type Rating } from '../../lib/scheduler';
 import { toneOf, type Period } from '../../lib/sky';
@@ -37,6 +38,7 @@ export function Tour() {
   const [asking, setAsking] = useState(false);
   const [ready, setReady] = useState(false); // what the scene asks for is done: the way on lights up
   const onReady = useCallback(() => setReady(true), []);
+  useTop(HOURS[step]);
 
   useEffect(() => {
     setReady(false);
@@ -86,21 +88,21 @@ export function Tour() {
 
   return (
     <div className={`tour ${step === 4 || step === 6 ? 'is-starless' : ''}`}>
-      <Sky size="full" tone={toneOf(HOURS[step], isNight())} />
+      <Sky tone={toneOf(HOURS[step], isNight())} orb={false} />
       <header className="tour__bar">
-        <button className="sky-btn" onClick={() => setStep(step - 1)} disabled={step === 0} aria-label="الخطوة السابقة">
+        <button className="btn btn--sky" onClick={() => setStep(step - 1)} disabled={step === 0} aria-label="الخطوة السابقة">
           <BackIcon size={20} />
         </button>
         <DayArc step={step} hours={HOURS} />
-        <button className="sky-btn" onClick={leave} disabled={step === LAST}>
+        <button className="btn btn--sky" onClick={leave} disabled={step === LAST}>
           تخطَّ
         </button>
       </header>
 
       {/* no exit animation: the words must never lag behind the button */}
       <div className="tour__words" aria-live="polite">
-        <motion.div key={title} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.34, ease: [0.23, 1, 0.32, 1] }}>
-          <h1 className="display">{title}</h1>
+        <motion.div key={title} initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.34, ease: OUT_CURVE }}>
+          <h1>{title}</h1>
           <p>{text}</p>
         </motion.div>
       </div>
@@ -114,7 +116,6 @@ export function Tour() {
       </main>
 
       <footer className="tour__go">
-        <i className="roof" aria-hidden="true" />
         <button className={`btn btn--primary btn--big ${ready ? 'is-ready' : ''}`} onClick={go}>
           {next}
         </button>

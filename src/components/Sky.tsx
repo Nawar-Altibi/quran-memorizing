@@ -1,36 +1,43 @@
 import { memo, type CSSProperties } from 'react';
-import { hijriDay, moonPath, type Tone } from '../lib/sky';
-import { useSkyTone } from '../lib/hooks';
+import { isNight, useSkyTone } from '../lib/hooks';
+import { hijriDay, moonPath, toneOf, type Period, type Tone } from '../lib/sky';
 import './sky.css';
 
-export type SkySize = 'today' | 'head' | 'head sky--low' | 'sun' | 'riwaq' | 'full';
+interface Props {
+  /** the hour it shows; without one it is the sky of this very minute */
+  period?: Period;
+  tone?: Tone;
+  /** the sun or the moon */
+  orb?: boolean;
+  /** the top of the app's own wall at its foot */
+  crest?: boolean;
+  className?: string;
+}
 
 /**
- * The sky of this very minute over old Damascus, with the roof line of the app's own wall at its foot.
+ * A wide sky over old Damascus: Mount Qasioun from edge to edge and the great mosque at its foot.
  * Purely a backdrop: everything a person needs to read or press stands in front of it.
  */
-export const Sky = memo(function Sky({ size, birds, tone }: { size: SkySize; birds?: boolean; tone?: Tone }) {
-  const now = useSkyTone();
-  const { night, t } = tone ?? now;
-  const style = { '--t': t.toFixed(3) } as Record<string, string>;
-  if (tone) for (const k of ['top', 'mid', 'low', 'far', 'near'] as const) style[`--sky-${k}`] = tone[k];
+export const Sky = memo(function Sky({ period, tone, orb = true, crest = true, className = '' }: Props) {
+  const now = useSkyTone(); // the theme may have turned
+  const shown = tone ?? (period ? toneOf(period, isNight()) : now);
+  const style = {} as Record<string, string>;
+  if (period || tone) for (const k of ['top', 'mid', 'low', 'far', 'near'] as const) style[`--sky-${k}`] = shown[k];
   return (
-    <div className={`sky sky--${size} ${tone ? 'sky--told' : ''}`} data-night={night || undefined} style={style as CSSProperties} aria-hidden="true">
-      <div className="sky__deep">
-        {night && <Stars />}
+    <div className={`sky ${tone ? 'sky--told' : ''} ${className}`} style={style as CSSProperties} aria-hidden="true">
+      {shown.night ? <Stars /> : <Clouds />}
+      {orb && (
         <span className="sky__orb">
-          {night ? (
-            <svg viewBox="-14 -14 28 28">
-              <path d={moonPath(hijriDay(), 12)} fill="#fdf3d3" />
-            </svg>
-          ) : null}
+          <svg viewBox="-62 -62 124 124">
+            {shown.night ? <path d={moonPath(hijriDay(), 22)} fill="#fdf3d3" /> : <circle r="22" fill="#fff6d8" />}
+          </svg>
         </span>
-        {!night && <Clouds />}
-        <Mountain lit={night} />
-      </div>
-      {birds && !night && <Birds />}
-      <City lit={night} />
-      <i className="sky__roof" />
+      )}
+      <svg className="sky__far" viewBox="0 0 1400 200" preserveAspectRatio="none">
+        <path d="M0 200V96c60-6 108-26 172-40 70-15 120 4 186-14 74-20 118-36 196-32 66 3 96 26 158 30 84 6 122-22 206-18 78 4 110 34 186 36 92 2 142-26 296-6v148z" />
+      </svg>
+      <City lit={shown.night} />
+      {crest && <i className="sky__crest" />}
     </div>
   );
 });
@@ -42,21 +49,20 @@ const seeded = (n: number) => {
   return x - Math.floor(x);
 };
 
-const STARS = Array.from({ length: 46 }, (_, i) => ({
-  x: Math.round(seeded(i + 1) * 800),
-  y: Math.round(seeded(i + 60) ** 1.4 * 230),
-  r: 0.7 + seeded(i + 120) * 1.1,
-  blink: i % 5 === 0,
+const STARS = Array.from({ length: 70 }, (_, i) => ({
+  x: Math.round(seeded(i + 1) * 1000) / 10,
+  y: Math.round(seeded(i + 60) * 680) / 10,
+  r: 1.2 + seeded(i + 120) * 1.8,
+  blink: i % 6 === 0,
 }));
 
-function Stars() {
+export function Stars() {
   return (
-    // round line caps that do not scale: a star is a point of light on any screen, never a ball
-    <svg className="sky__stars" viewBox="0 0 800 260" preserveAspectRatio="none" fill="none" stroke="#fff" strokeLinecap="round">
+    <>
       {STARS.map((s, i) => (
-        <path key={i} d={`M${s.x} ${s.y}h.01`} strokeWidth={s.r * 1.7} vectorEffect="non-scaling-stroke" className={s.blink ? 'is-blinking' : undefined} style={s.blink ? { animationDelay: `${-i * 0.9}s` } : undefined} />
+        <i key={i} className={`sky__star ${s.blink ? 'is-blinking' : ''} ${i > 32 ? 'is-extra' : ''}`} style={{ left: `${s.x}%`, top: `${s.y}%`, width: s.r, height: s.r, animationDelay: s.blink ? `${-i * 0.37}s` : undefined }} />
       ))}
-    </svg>
+    </>
   );
 }
 
@@ -65,52 +71,12 @@ const CLOUD = 'M8 30c-9 0-10-13 1-13 1-9 13-12 18-5C32 2 50 2 53 13c9-3 17 3 15 
 function Clouds() {
   return (
     <>
-      <svg className="sky__cloud" viewBox="0 0 76 32" fill="#fff">
-        <path d={CLOUD} />
-      </svg>
-      <svg className="sky__cloud sky__cloud--far" viewBox="0 0 76 32" fill="#fff">
-        <path d={CLOUD} />
-      </svg>
-    </>
-  );
-}
-
-function Birds() {
-  return (
-    <svg className="sky__birds" viewBox="0 0 90 40" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round">
-      {[
-        [10, 22],
-        [28, 12],
-        [40, 24],
-        [56, 8],
-        [72, 18],
-      ].map(([x, y], i) => (
-        <g key={x} transform={`translate(${x} ${y})`}>
-          <path d="M-6-2q4-3 6 2 2-5 6-2" className="sky__wing" style={{ animationDelay: `${-i * 0.23}s` }} />
-        </g>
+      {[0, 1, 2].map((i) => (
+        <svg key={i} className={`sky__cloud sky__cloud--${i}`} viewBox="0 0 76 32" fill="#fff">
+          <path d={CLOUD} />
+        </svg>
       ))}
-    </svg>
-  );
-}
-
-/** Mount Qasioun, with the houses that climb its foot lit after sunset. */
-const LAMPS = Array.from({ length: 70 }, (_, i) => ({ x: Math.round(seeded(i + 300) * 1400), y: Math.round(118 + seeded(i + 400) * 60) }));
-
-function Mountain({ lit }: { lit: boolean }) {
-  return (
-    <svg className="sky__far" viewBox="0 0 1400 200" preserveAspectRatio="xMidYMax slice">
-      <path
-        d="M0 200V96c60-6 108-26 172-40 70-15 120 4 186-14 74-20 118-36 196-32 66 3 96 26 158 30 84 6 122-22 206-18 78 4 110 34 186 36 92 2 142-26 296-6v148z"
-        fill="var(--sky-far)"
-      />
-      {lit && (
-        <g fill="#ffdf9e">
-          {LAMPS.map((l, i) => (
-            <circle key={i} cx={l.x} cy={l.y} r={i % 4 ? 0.9 : 1.4} opacity={0.35 + (i % 3) * 0.2} />
-          ))}
-        </g>
-      )}
-    </svg>
+    </>
   );
 }
 
@@ -131,9 +97,11 @@ const WINDOWS = Array.from({ length: 34 }, (_, i) => ({ x: Math.round(seeded(i +
 
 function City({ lit }: { lit: boolean }) {
   return (
-    <svg className="sky__near" viewBox="0 0 1400 170" preserveAspectRatio="xMidYMax slice">
-      <g fill="var(--sky-near)">
+    <svg className="sky__near" viewBox="0 0 1400 170">
+      <g className="sky__city">
         <path d={HOUSES} />
+        <path d={HOUSES} transform="translate(-1400)" />
+        <path d={HOUSES} transform="translate(1400)" />
         {/* the hall and its gable */}
         <path d="M498 170v-42h404v42zM636 130v-24l54-22 54 22v24z" />
         {/* the dome of the eagle */}
@@ -154,11 +122,9 @@ function City({ lit }: { lit: boolean }) {
             <rect key={i} x={w.x} y={w.y} width="3" height="5" rx="1.500" opacity={0.5 + (i % 3) * 0.2} />
           ))}
           {[520, 548, 576, 604, 776, 804, 832, 860].map((x) => (
-            <path key={x} d={`M${x} 158v-12q0-5 5-7 5 2 5 7v12z`} opacity=".85" />
+            <path key={x} d={`M${x} 158v-12q0-5 5-7 5 2 5 7v12z`} />
           ))}
           <path d="M682 160v-22q0-7 8-11 8 4 8 11v22z" />
-          <rect x="475" y="50" width="6" height="9" rx="3" />
-          <rect x="925" y="58" width="6" height="10" rx="3" />
         </g>
       )}
     </svg>

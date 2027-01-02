@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import type { ComponentProps } from 'react';
 
 /** Eight-point star (khatam) outline, 16 vertices, centered in a 100×100 box. */
 export const STAR_POINTS = (() => {
@@ -13,29 +13,11 @@ export const STAR_POINTS = (() => {
   return pts.join(' ');
 })();
 
-export type TileState = { strength: number; due: boolean } | null;
-
-export const Tile = memo(function Tile({
-  state,
-  current,
-  size = '100%',
-}: {
-  state: TileState;
-  current?: boolean;
-  size?: number | string;
-}) {
-  const fill = state ? `var(--s${state.strength})` : 'var(--tile-empty)';
+/** The star on its own. `colour` is the name of a colour token. */
+export function Star({ colour, size, ...rest }: ComponentProps<'svg'> & { colour?: string; size?: number }) {
   return (
-    <svg viewBox="-52 -52 104 104" width={size} height={size} aria-hidden="true" className="tile-svg">
-      <polygon
-        points={STAR_POINTS}
-        fill={fill}
-        stroke={current ? 'var(--saffron)' : 'none'}
-        strokeWidth={current ? 5 : 0}
-        strokeDasharray={current ? '7 5' : undefined}
-      />
-      {state && state.strength >= 5 && <circle r="11" fill="var(--saffron)" />}
-      {state?.due && <circle r="8" fill="var(--plaster)" stroke="var(--rose)" strokeWidth="5" />}
+    <svg viewBox="-50 -50 100 100" width={size} height={size} aria-hidden="true" style={colour ? { fill: `var(--${colour})` } : undefined} {...rest}>
+      <polygon points={STAR_POINTS} />
     </svg>
   );
-});
+}

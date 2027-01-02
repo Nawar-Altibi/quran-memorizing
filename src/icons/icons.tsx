@@ -208,3 +208,50 @@ export const TuneIcon = (p: P) => (
     <circle cx="10" cy="17" r="2.500" />
   </Svg>
 );
+
+/** The size of the letters. */
+export const TypeIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M12 4v16M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2M9 20h6" />
+  </Svg>
+);
+
+export const ClockIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 6v6l4 2" />
+  </Svg>
+);
+
+/** Recitation runs from right to left, so the ayah before this one is on the right. */
+export const PrevAyahIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M21 4v16M6.030 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.030 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" />
+  </Svg>
+);
+
+export const NextAyahIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M17.970 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.030 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432zM3 20V4" />
+  </Svg>
+);
+
+export const BellIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .740-1.673C19.410 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" />
+  </Svg>
+);
+
+/** The theme that follows the phone. */
+export const DeviceIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M9.671 4.136a2.340 2.340 0 0 1 4.659 0 2.340 2.340 0 0 0 3.319 1.915 2.340 2.340 0 0 1 2.330 4.033 2.340 2.340 0 0 0 0 3.831 2.340 2.340 0 0 1-2.330 4.033 2.340 2.340 0 0 0-3.319 1.915 2.340 2.340 0 0 1-4.659 0 2.340 2.340 0 0 0-3.320-1.915 2.340 2.340 0 0 1-2.330-4.033 2.340 2.340 0 0 0 0-3.831A2.340 2.340 0 0 1 6.350 6.051a2.340 2.340 0 0 0 3.319-1.915" />
+    <circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+export const CloudIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="m17 15-5.500 5.500L9 18M5.516 16.070A7 7 0 1 1 15.710 8h1.790a4.500 4.500 0 0 1 3.501 7.327" />
+  </Svg>
+);

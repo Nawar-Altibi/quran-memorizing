@@ -1,21 +1,26 @@
 /* ---------- the shamsa rises over the city ---------- */
-.sun .head {
-  height: auto;
+.sun { --shamsa: min(300px, 78vw); }
+
+.progress .sun {
+  height: calc(var(--safe-t) + 106px + var(--shamsa) + 54px);
 }
 
 .shamsa {
-  position: relative;
-  width: 236px;
-  margin: 0 auto;
+  position: absolute;
+  top: calc(var(--safe-t) + 92px);
+  left: 50%;
+  width: var(--shamsa);
+  margin: 0;
+  translate: -50% 0;
 }
 
 /* its light on the sky */
 .shamsa::before {
   content: '';
   position: absolute;
-  inset: -22%;
+  inset: -12%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(255 224 150 / 0.42), rgb(255 214 130 / 0.14) 46%, transparent 68%);
+  background: radial-gradient(#ffd6824d, #ffc35c1f 45%, #ffc35c00 70%);
 }
 
 .shamsa svg {
@@ -26,145 +31,102 @@
 }
 
 .shamsa__rim {
-  fill: rgb(8 24 52 / 0.32);
-  stroke: rgb(255 217 138 / 0.55);
-  stroke-width: 1;
+  fill: none;
+  stroke: #f3d99780;
+  stroke-width: 0.8;
 }
 
-.shamsa__empty { fill: rgb(255 255 255 / 0.2); }
-.shamsa__gold { fill: #ffd27a; }
-.shamsa__seal { fill: #ffe6ad; }
+.shamsa__empty { fill: #ffffff2e; }
+.shamsa__gold { fill: #ffd98a; }
+.shamsa__seal { fill: #ffd98a; }
+.shamsa__ray { cursor: pointer; }
 
-.shamsa__ray {
-  cursor: pointer;
-}
-
-.shamsa__ray > * {
-  transition: opacity 0.2s;
-}
-
-.shamsa:has(.is-on) .shamsa__ray:not(.is-on) .shamsa__gold { opacity: 0.55; }
-.shamsa__ray.is-on .shamsa__empty { fill: rgb(255 255 255 / 0.5); }
-
-/* the gold runs out along the rays once, when the sun comes up */
-.shamsa__gold {
-  animation: ray-out 0.8s var(--ease) calc(0.15s + var(--i) * 14ms) backwards;
-}
+/* the rays open like a fan, once */
+.shamsa__leaf { animation: ray-out 1s var(--out) calc(0.1s + var(--i) * 14ms) backwards; }
 
 @keyframes ray-out {
-  from { transform: scale(0.46); }
+  from {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * -12deg)) scale(0.5);
+  }
 }
 
+.shamsa__ray > * { transition: opacity 0.2s; }
+.shamsa:has(.is-on) .shamsa__ray:not(.is-on) { opacity: 0.55; }
+.shamsa__ray.is-on .shamsa__empty { fill: #ffffff70; }
 .shamsa__hub { fill: var(--band); }
 
 .shamsa__ring {
   fill: none;
-  stroke: var(--saffron);
-  stroke-width: 1;
+  stroke: var(--band-ink);
+  stroke-width: 0.8;
 }
 
 .shamsa__pct {
   fill: #fff;
-  font-family: var(--f-ui);
-  font-size: 21px;
-  font-weight: 650;
+  font: 600 20px var(--f-ui);
 }
 
 .shamsa__pct.is-juz {
   fill: var(--band-ink);
-  font-family: var(--f-display);
-  font-size: 14px;
-  font-weight: 400;
+  font: 700 13px var(--f-display);
 }
 
 .shamsa__sub {
-  fill: #dfeae4;
-  font-family: var(--f-ui);
-  font-size: 9.5px;
+  fill: var(--band-ink);
+  font: 400 9.5px var(--f-ui);
 }
 
 .sun__text {
-  margin-top: 30px;
+  padding-top: 14px;
   text-align: center;
 }
 
 .sun__lede {
-  max-width: 32ch;
+  max-width: 34ch;
   margin-inline: auto;
-  font-size: 1.18rem;
-  font-weight: 500;
-  line-height: 1.75;
+  font: var(--t-h);
   text-wrap: balance;
 }
 
-.sun__text .muted {
-  max-width: 44ch;
-  margin: 6px auto 0;
-  font-size: var(--t-sm);
-  text-wrap: balance;
-}
-
-/* ---------- three facts ---------- */
+/* ---------- three numbers ---------- */
 .facts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin: 22px 0 0;
-  padding: 14px 4px 16px;
+  margin-top: 18px;
   text-align: center;
 }
 
-.facts > div + div {
-  border-inline-start: 1px solid var(--line);
-}
+.facts > div + div { border-inline-start: 1px solid var(--line); }
+.facts dd { color: var(--glaze); font: var(--t-nm); }
+.facts dt { color: var(--ink-soft); font: var(--t-s); }
 
-.facts dd {
-  margin: 0;
-  color: var(--glaze);
-  font-size: 2.1rem;
-  line-height: 1.4;
-}
-
-.facts dt {
+.facts__letters {
+  margin-top: 14px;
   color: var(--ink-soft);
-  font-size: var(--t-xs);
+  font: var(--t-s);
+  text-align: center;
+  text-wrap: balance;
 }
 
-/* ---------- calendar ---------- */
+/* ---------- sixteen weeks, a star a day ---------- */
+.progress__cal { margin-top: 26px; }
+
 .cal {
-  --cell-0: var(--niche);
-  --cell-1: #7fc0b5;
-  --cell-2: #3a978b;
-  --cell-3: #0e5e5a;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: 14px 14px 16px;
 }
 
-:root[data-theme='night'] .cal {
-  --cell-1: #3a7f7d;
-  --cell-2: #45b3a6;
-  --cell-3: #a3ebdf;
-}
-
-.cal__box {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 4px 8px;
-}
+.cal__days { display: none; }
 
 .cal__months {
-  grid-column: 2;
   display: grid;
   grid-template-columns: repeat(16, minmax(0, 1fr));
-  height: 1.7em;
-  font-size: 0.72rem;
+  height: 22px;
+  color: var(--ink-soft);
+  font: var(--t-c);
   white-space: nowrap;
-}
-
-.cal__days {
-  display: grid;
-  grid-template-rows: repeat(7, 1fr);
-  align-items: center;
-  font-size: 0.68rem;
-  line-height: 1;
 }
 
 .cal__grid {
@@ -180,142 +142,121 @@
 .cal__day {
   display: block;
   aspect-ratio: 1;
-  background: var(--cell-0);
+  background: var(--tile-empty);
   clip-path: polygon(50% 0, 64.600% 14.600%, 85.400% 14.600%, 85.400% 35.400%, 100% 50%, 85.400% 64.600%, 85.400% 85.400%, 64.600% 85.400%, 50% 100%, 35.400% 85.400%, 14.600% 85.400%, 14.600% 64.600%, 0 50%, 14.600% 35.400%, 14.600% 14.600%, 35.400% 14.600%);
-  transform: scale(0.88);
-  transition: transform 0.16s var(--ease), background-color 0.16s;
+  transform: scale(0.92);
+  transition: transform 0.16s var(--out), background-color 0.16s;
 }
 
-.cal__day.l1 { background: var(--cell-1); }
-.cal__day.l2 { background: var(--cell-2); }
-.cal__day.l3 { background: var(--cell-3); }
+.cal__grid .cal__day { animation: fade 0.5s ease-out calc(var(--w) * 30ms) backwards; }
+.cal__day.l1 { background: var(--s0); }
+.cal__day.l2 { background: var(--s1); }
+.cal__day.l3 { background: var(--s3); }
+.cal__day.is-today { background: var(--saffron); }
 .cal__day.lx { visibility: hidden; }
-
-.cal__day.is-read {
-  background: var(--saffron);
-  transform: scale(1.24) rotate(45deg);
-}
+.cal__grid .cal__day.is-read { transform: scale(1.2) rotate(45deg); }
 
 .cal__foot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  margin-top: 14px;
-  font-size: var(--t-sm);
+  gap: 6px 16px;
+  margin-top: 12px;
+  color: var(--ink-soft);
+  font: var(--t-s);
 }
 
-.cal__foot p {
-  min-height: 1.65em;
-}
-
-.cal__foot strong {
-  font-weight: 650;
-}
+.cal__foot strong { color: var(--ink); font-weight: 600; }
 
 .cal__legend {
   display: flex;
   align-items: center;
   gap: 4px;
   margin-inline-start: auto;
-  font-size: var(--t-xs);
+  font: var(--t-c);
 }
 
-.cal__legend .cal__day {
-  width: 15px;
-}
+.cal__legend .cal__day { width: 15px; }
 
-@media (min-width: 960px) {
-  .sun {
-    display: grid;
-    grid-template: auto 1fr / minmax(0, 1fr) 356px;
-    align-items: start;
-    min-height: 424px;
-  }
-
-  .sun .head__row {
-    justify-content: flex-start;
-    gap: 26px;
-  }
+@media (min-width: 800px) and (min-height: 560px) {
+  .sun { --shamsa: 320px; }
+  .progress .sun { height: 430px; }
 
   .shamsa {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    width: 340px;
-    margin: 52px 0 0;
+    top: 42px;
+    left: clamp(200px, 20vw, 300px);
+  }
+
+  .sun .sky-head__text { padding-top: 62px; }
+
+  .sun__side {
+    position: relative;
+    padding-inline: calc(var(--rail) + var(--gutter)) 0;
+    max-width: calc(1244px + var(--rail) + 2 * var(--gutter));
+    margin-inline: auto;
   }
 
   .sun__text {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
-    margin: 6px 0 0;
-    color: #fff;
+    width: min(440px, 48%);
+    padding-top: 10px;
     text-align: start;
   }
 
-  .sun__lede {
-    max-width: 30ch;
-    margin: 0;
-    font-size: 1.45rem;
-    text-wrap: pretty;
-  }
+  .sun__lede { margin: 0 0 20px; font: 600 1.25rem / 1.8 var(--f-ui); text-wrap: pretty; }
 
-  .sun__text .muted {
-    margin-inline: 0;
-    color: #fff;
-  }
-
-  .progress {
+  .progress__grid {
     display: grid;
-    grid-template-columns: 300px minmax(0, 1fr);
-    gap: 0 28px;
-  }
-
-  .sun {
-    grid-column: 1 / -1;
-  }
-
-  .facts {
-    grid-template-columns: 1fr;
-    grid-auto-rows: 1fr;
-    margin-top: 66px;
-    padding-block: 10px;
-  }
-
-  .facts > div {
-    display: grid;
-    align-content: center;
-  }
-
-  .facts > div + div {
-    border-top: 1px solid var(--line);
-    border-inline-start: 0;
-  }
-
-  .facts dd {
-    font-size: 2.7rem;
-  }
-
-  .facts dt {
-    font-size: var(--t-sm);
-  }
-
-  .progress__cal {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 24px 28px;
     margin-top: 26px;
   }
 
+  .progress__cal { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+  .facts-box { padding: 20px 10px 18px; }
+  .facts { margin: 0; }
+  .facts__letters { padding-inline: 12px; }
+
   .cal {
-    padding: 20px 26px 22px;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 14px;
+    padding: 22px 24px;
   }
 
-  .cal__grid {
-    max-width: 780px;
-  }
+  .cal__months { grid-column: 2; height: 26px; }
 
-  .cal__months,
   .cal__days {
-    font-size: var(--t-xs);
+    display: grid;
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    align-items: center;
+    color: var(--ink-soft);
+    font: var(--t-c);
+    line-height: 1;
   }
+
+  .cal__foot { grid-column: 1 / -1; margin-top: 18px; }
+
+  .due { padding-inline: 16px; }
+
+  .due a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    font: var(--t-bm);
+    text-decoration: none;
+  }
+
+  .due a > span:nth-child(2) { flex: 1; min-width: 0; }
+  .due a > svg { color: var(--ink-soft); }
+}
+
+@media (min-width: 1180px) and (min-height: 560px) {
+  .sun { --shamsa: 360px; }
+  .progress .sun { height: 480px; }
+  .shamsa { top: 48px; }
+  .sun__lede { font-size: 1.375rem; }
+  .progress__grid { grid-template-columns: minmax(0, 1fr) 380px; }
 }

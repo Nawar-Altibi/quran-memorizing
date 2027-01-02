@@ -1,13 +1,12 @@
+import type { CSSProperties } from 'react';
 import { ar } from '../lib/quran';
-import { STAR_POINTS } from './Tile';
+import { Star } from './Tile';
 
-/** A number on the app's own star. */
-export function StarNum({ n, on }: { n: number; on?: boolean }) {
+/** A number on the app's own star. `colour` is one of the tile colours; the deep ones carry light ink. */
+export function StarNum({ n, colour }: { n: number; colour?: string }) {
   return (
-    <span className={`star-num ${on ? 'is-on' : ''}`}>
-      <svg viewBox="-52 -52 104 104" aria-hidden="true">
-        <polygon points={STAR_POINTS} />
-      </svg>
+    <span className={`star-num ${colour && /s[2-5]/.test(colour) ? 'is-dark' : ''}`} style={colour ? ({ '--star': `var(--${colour})` } as CSSProperties) : undefined}>
+      <Star />
       <span>{ar(n)}</span>
     </span>
   );

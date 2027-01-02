@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
 import type { Period } from '../../lib/sky';
 import type { Tale } from '../../content/tales';
+import { Stars } from '../../components/Sky';
 import { GOLD, MOTIFS } from './motifs';
 
-/** Deeper than the home sky: white text sits on the top half and has to stay readable. */
+/** Deeper than the home sky: white text stands in front of it and has to stay readable. */
 const DEEP: Record<Period, { sky: [string, string, string]; far: string; near: string; night: boolean }> = {
   fajr: { sky: ['#141f4c', '#4f4d86', '#f2b79c'], far: '#6a5b8c', near: '#231f47', night: true },
   duha: { sky: ['#0f4763', '#23708f', '#d6ebe2'], far: '#6fa9b4', near: '#1f5c70', night: false },
@@ -13,9 +14,6 @@ const DEEP: Record<Period, { sky: [string, string, string]; far: string; near: s
   isha: { sky: ['#0a1230', '#14235a', '#33508f'], far: '#1c2f68', near: '#080f27', night: true },
 };
 
-// Kept to the scene's own band: loose dots behind Arabic text read as letter dots.
-const STARS = [[28, 40, 1.6], [74, 92, 1.3], [118, 30, 1.8], [168, 74, 1.4], [226, 26, 1.5], [262, 96, 1.7], [318, 52, 1.4], [362, 104, 1.6], [348, 18, 1.3]];
-
 /**
  * The place where the tale happens. `p` runs 0→1 with the telling: we walk closer,
  * the moon or sun crosses from right to left, and the light grows.
@@ -24,43 +22,29 @@ export function TaleScene({ tale, p }: { tale: Pick<Tale, 'sky' | 'motif'>; p: n
   const tone = DEEP[tale.sky];
   const [a, b, c] = tone.sky;
   return (
-    <div
-      className="scene"
-      aria-hidden="true"
-      style={{ '--p': p, background: `linear-gradient(${a}, ${b} 56%, ${c} 92%)` } as CSSProperties}
-    >
-      {/* on its own, so it keeps to the band under the words however wide the landscape is drawn */}
-      <svg className="scene__orb" viewBox="-21 -21 42 42">
-        {tone.night ? (
-          <path d="M-8-20a20 20 0 1 0 15 33A17 17 0 0 1-8-20z" fill="#fdf3d3" />
-        ) : (
-          <circle r="21" fill="#fff4cf" />
-        )}
+    <div className="place" aria-hidden="true" style={{ '--p': p, '--ground': tone.near, background: `linear-gradient(${a}, ${b} 42%, ${c} 66%)` } as CSSProperties}>
+      {tone.night && (
+        <div className="place__stars">
+          <Stars />
+        </div>
+      )}
+      <svg className="place__orb" viewBox="-21 -21 42 42">
+        {tone.night ? <path d="M-8-20a20 20 0 1 0 15 33A17 17 0 0 1-8-20z" fill="#fdf3d3" /> : <circle r="21" fill="#fff4cf" />}
       </svg>
-      <svg className="scene__land" viewBox="0 0 390 420" preserveAspectRatio="xMidYMax slice">
-        {tone.night && (
-          <g fill="#fff">
-            {STARS.map(([x, y, r]) => (
-              <circle key={x} cx={x} cy={y} r={r} opacity=".8" />
-            ))}
-          </g>
-        )}
-        <path
-          className="scene__far"
-          d="M-60 300c60-44 130-48 190-18s110 14 160-12 100-18 160 14v160H-60z"
-          fill={tone.far}
-        />
-        <g className={`scene__place scene__place--${tale.motif}`}>
-          <radialGradient id="scene-glow">
+      <i className="place__ground" />
+      <svg className="place__land" viewBox="0 0 390 420">
+        <path className="place__far" d="M-1500 316c180-50 320-60 520-24s300 30 460-4 300-32 460 12c60-44 130-48 190-18s110 14 160-12 100-18 160 14c140 40 260-40 420-30s260 60 420 20 240-20 320 6v140h-3110z" fill={tone.far} />
+        <g className={`place__at place__at--${tale.motif}`}>
+          <radialGradient id="place-glow">
             <stop offset="0" stopColor={GOLD} stopOpacity=".75" />
             <stop offset="1" stopColor={GOLD} stopOpacity="0" />
           </radialGradient>
-          <circle className="scene__glow" cx="150" cy="310" r="130" fill="url(#scene-glow)" />
+          <circle className="place__glow" cx="150" cy="310" r="130" fill="url(#place-glow)" />
           <g fill={tone.near} style={{ color: tone.near }}>
             {MOTIFS[tale.motif]}
           </g>
         </g>
-        <path className="scene__near" d="M-60 392c90-26 170-24 250-10s150 8 260-14v80H-60z" fill={tone.near} />
+        <path className="place__near" d="M-1500 384c300-30 600 20 900 10s360-20 540-2c90-26 170-24 250-10s150 8 260-14c260-26 520 30 760 16s260-20 360-4v80h-3070z" fill={tone.near} />
       </svg>
     </div>
   );

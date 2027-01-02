@@ -1,14 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { useStore } from '../../store/store';
-import { buzz, useJuzTiles, useMedia, usePlan, useQuran, useRiwaq, useSkyTone } from '../../lib/hooks';
+import { buzz, useJuzTiles, usePlan, useQuran, useTop } from '../../lib/hooks';
 import { lettersOnPages } from '../../lib/passages';
 import { ar, countOf, dayPages, daysCount, juzName, juzOf, juzPages, pagesCount, surahsOnPage } from '../../lib/quran';
 import { taleOpenedAt } from '../../content/tales';
 import { noteFor } from '../../content/surah-notes';
-import { Iwan } from '../../components/Iwan';
-import { Sky } from '../../components/Sky';
+import { cellOf, shapeOf } from '../../components/arch-shape';
+import { Scene } from '../../components/Scene';
+import { EarnedStar, settle, type EarnedStarHandle } from '../../components/EarnedStar';
+import { sparks } from '../../lib/motion';
+import { useStage } from '../../lib/stage';
 import { TaleCover } from '../stories/TaleCover';
 import { TaleReader } from '../stories/Tales';
 import { SaveInvite } from '../account/SaveInvite';
@@ -16,7 +18,7 @@ import './done.css';
 
 /**
  * The end of a sitting, and the one place the app celebrates.
- * With a page: its star is set into the arch. Without: the day's lantern is lit.
+ * With a page: its star is earned, and the reader sets it in the arch. When nothing is left for the day, the lamp takes light.
  */
 export function Done() {
   const { n } = useParams();
@@ -31,20 +33,56 @@ export function Done() {
   const focus = page ?? plan.doneNew.at(-1) ?? halfPage ?? plan.doneReview.at(-1) ?? 1;
   const juz = juzOf(focus);
   const tiles = useJuzTiles(juz, order);
-  const riwaq = useRiwaq();
-  const sky = useSkyTone();
-  const wide = useMedia('(min-width: 960px)');
-
-  // first the star is set, then the lamp of the day takes light
+  const stage = useStage(216);
+  const room = useRef<HTMLDivElement>(null);
+  const big = useRef<EarnedStarHandle>(null);
+  // the page just finished hangs in the sky of its arch until the reader sets it in the wall
+  const [set, setSet] = useState(page === null);
   const [lit, setLit] = useState(false);
+  useTop('wall');
+
+  const { geo, u, wide } = stage;
+  const shape = shapeOf(geo);
+  const k = tiles.findIndex((t) => t.page === page);
+  const sky = (shape.sill - geo.top) * u;
+  const size = Math.min((wide ? 190 : 146) * u, sky * 0.46);
+  const spot = { x: shape.cx * u, y: geo.top * u + sky * 0.36 };
+  const colour = `s${(page && pages[page]?.strength) || 0}`;
+
   useEffect(() => {
-    const land = page ? setTimeout(() => buzz(18), 1350) : 0;
-    const light = setTimeout(() => setLit(true), page ? 2100 : 700);
-    return () => {
-      clearTimeout(land);
-      clearTimeout(light);
-    };
-  }, [page]);
+    if (!set) buzz([12, 50, 24]);
+    // once, when it is earned
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const place = () => {
+    const to = cellOf(k, tiles.length, shape);
+    big.current?.fly(to.x * u, to.y * u, shape.cell * 0.95 * u, () => {
+      setSet(true);
+      buzz([20, 30, 40]);
+    });
+  };
+
+  useEffect(() => {
+    if (set && page !== null) settle(room.current?.querySelectorAll('.arch__tile')[k]);
+  }, [set, page, k]);
+
+  // when nothing is left for today the lamp takes light
+  const finished = !!quran && plan.newPages.length + plan.near.length + plan.far.length === 0;
+  useEffect(() => {
+    if (!set || !finished) return;
+    const id = setTimeout(
+      () => {
+        setLit(true);
+        buzz(18);
+        sparks(room.current, spot.x, geo.top * u + sky * 0.42, 16, ['#ffd98a', '#f08a24'], 130 * u, 14);
+      },
+      page === null ? 700 : 900,
+    );
+    return () => clearTimeout(id);
+    // the size of the window has no say in it
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [set, finished, page]);
 
   const letters = useMemo(
     () =>
@@ -62,7 +100,6 @@ export function Done() {
   const held = Object.keys(pages).length;
   const juzLeft = juzPages(juz).filter((p) => !pages[p]).length;
   const reviews = [...plan.near, ...plan.far];
-  const allDone = plan.newPages.length + reviews.length === 0;
   const doneCount = plan.doneNew.length + plan.doneReview.length;
   const opened = page !== null && plan.doneNew.includes(page) ? taleOpenedAt(held) : null;
   // a surah that is now complete, and only because of this page
@@ -78,7 +115,7 @@ export function Done() {
         ? surah
           ? `أتممت سورة ${surah.name}`
           : 'نجمة جديدة في رِواقك'
-        : allDone
+        : finished
           ? 'اكتمل وِردك، وامتلأ قنديلك نورًا'
           : 'خطوة طيبة في وِرد اليوم';
 
@@ -88,71 +125,97 @@ export function Done() {
       ? `الصفحة ${ar(page)} أخذت مكانها. ${juzLeft === 1 ? 'بقيت' : 'بقي'} ${pagesCount(juzLeft)} ليكتمل القوس.`
       : `${dayPages(doneCount, !!halfPage)} ${doneCount > 2 ? 'بين حفظ ومراجعة' : 'اليوم'}. ${streak.days > 1 ? `هذا يومك ${ar(streak.days)} على التوالي.` : 'بارك الله في وقتك.'}`;
 
+  const bare = set ? tiles : tiles.map((t) => (t.page === page ? { ...t, state: null } : t));
+  const thanks = (
+    <>
+      <h1>الحمد لله</h1>
+      <p>الذي بنعمته تتمّ الصالحات.</p>
+    </>
+  );
+
   return (
-    <div className={`done ${juzWhole ? 'is-juz' : ''}`}>
-      <Sky size="today" birds />
-      <div className="done__arch">
-        <Iwan
-          key={focus}
-          juz={juz}
-          tiles={tiles}
-          riwaq={riwaq}
-          fresh={page ?? undefined}
-          light={allDone && lit ? 1 : 0.35}
-          orb={!wide && sky.t > 0.2 && sky.t < 0.8}
-          label={`قوس ${juzName(juz)}`}
-        />
-      </div>
-      <motion.div
-        className="done__text"
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: page ? 1.5 : 0.3, duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-      >
-        <h1 className="display">{title}</h1>
-        <p>{line}</p>
-        <p className="done__letters muted">
-          قرأت نحو {countOf(letters, 'حرف واحد', 'حرفين', 'أحرف', 'حرفًا')}. قال ﷺ: «من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر
-          أمثالها» <span>(الترمذي)</span>
-        </p>
-
-        {opened ? (
-          <button className="done__tale card" onClick={() => setTale(true)}>
-            <span className="done__cover">
-              <TaleCover tale={opened} />
-            </span>
-            <span>
-              <strong>فُتحت لك حكاية</strong>
-              <span className="display">{opened.title}</span>
-            </span>
-          </button>
-        ) : (
-          note && (
-            <p className="done__note card">
-              <strong className="display">وقفة مع سورة {surah!.name}</strong> {note.pause}
-            </p>
+    <div className={`done ${juzWhole && set ? 'is-juz' : ''} ${set ? '' : 'is-earned'}`}>
+      <Scene
+        ref={room}
+        stage={stage}
+        tiles={bare}
+        current={set ? undefined : page!}
+        light={set ? (finished && lit ? 1 : 0.5) : null}
+        falling={page !== null}
+        label={`قوس ${juzName(juz)}`}
+        words={!set && !wide && thanks}
+        inside={
+          page !== null && (
+            <>
+              <i className={`done__glow ${set ? 'is-gone' : ''}`} style={{ left: spot.x, top: spot.y, width: size * 1.65, height: size * 1.65 }} aria-hidden="true" />
+              {!set && (
+                <EarnedStar ref={big} room={room} x={spot.x} y={spot.y} size={size} colour={colour} wide={wide} />
+              )}
+            </>
           )
+        }
+      >
+        {!set ? (
+          <div className="done__text" key="earned">
+            {wide && <div className="done__say rise">{thanks}</div>}
+            <p className="done__whole rise">صفحة كاملة صارت في صدرك.</p>
+            <div className="done__go rise">
+              <button className="btn btn--primary btn--big" onClick={place}>
+                ضعها في القوس
+              </button>
+              <Link className="btn btn--text is-soft" to="/" replace>
+                أكتفي الآن
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="done__text" key="set">
+            <div className="done__say rise">
+              <h1>{title}</h1>
+              <p>{line}</p>
+            </div>
+            <div className="done__go rise">
+              {reviews.length > 0 ? (
+                <Link className="btn btn--primary btn--big" to={`/page/${reviews[0]}?mode=review`} replace>
+                  تابع إلى المراجعة، {pagesCount(reviews.length)}
+                </Link>
+              ) : plan.newPages.length > 0 ? (
+                <Link className="btn btn--primary btn--big" to={`/page/${plan.newPages[0]}?mode=new`} replace>
+                  احفظ الصفحة التالية
+                </Link>
+              ) : null}
+              <Link className={`btn ${finished ? 'btn--primary btn--big' : 'btn--text is-soft'}`} to="/" replace>
+                {finished ? 'إلى الغد إن شاء الله' : 'أكتفي الآن'}
+              </Link>
+            </div>
+            {opened ? (
+              <button className="done__tale card rise" onClick={() => setTale(true)}>
+                <span className="done__cover">
+                  <TaleCover tale={opened} />
+                </span>
+                <span>
+                  <small>فُتحت لك حكاية</small>
+                  <strong>{opened.title}</strong>
+                </span>
+              </button>
+            ) : (
+              note && (
+                <p className="done__note card rise">
+                  <strong>وقفة مع سورة {surah!.name}</strong> {note.pause}
+                </p>
+              )
+            )}
+            <p className="done__letters rise">
+              قرأت نحو {countOf(letters, 'حرف واحد', 'حرفين', 'أحرف', 'حرفًا')}. قال ﷺ: «من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر
+              أمثالها» <span>(الترمذي)</span>
+            </p>
+            {page !== null && <SaveInvite />}
+          </div>
         )}
-
-        <div className="done__go">
-          {reviews.length > 0 ? (
-            <Link className="btn btn--primary btn--big" to={`/page/${reviews[0]}?mode=review`} replace>
-              تابع إلى المراجعة، {pagesCount(reviews.length)}
-            </Link>
-          ) : plan.newPages.length > 0 ? (
-            <Link className="btn btn--primary btn--big" to={`/page/${plan.newPages[0]}?mode=new`} replace>
-              احفظ الصفحة التالية
-            </Link>
-          ) : null}
-          <Link className={`btn ${allDone ? 'btn--primary btn--big' : 'btn--quiet'}`} to="/" replace>
-            {allDone ? 'إلى الغد إن شاء الله' : 'أكتفي الآن'}
-          </Link>
-        </div>
-        {page !== null && <SaveInvite />}
-      </motion.div>
+      </Scene>
       <TaleReader tale={tale ? opened : null} onClose={() => setTale(false)} />
       <span className="sr-only" role="status">
-        {title}. {streak.days > 0 && `${daysCount(streak.days)} على التوالي حتى ${today}.`}
+        {set && `${title}. ${streak.days > 0 ? `${daysCount(streak.days)} على التوالي حتى ${today}.` : ''}`}
       </span>
     </div>
   );

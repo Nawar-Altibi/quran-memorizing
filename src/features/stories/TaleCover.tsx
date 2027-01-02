@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { COVER_PATH } from '../../components/Arch';
+import { COVER_PATH } from '../../components/arch-shape';
 import { SKY } from '../../lib/sky';
 import type { Tale } from '../../content/tales';
 import { MOTIFS } from './motifs';

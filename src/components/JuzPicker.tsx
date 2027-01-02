@@ -1,4 +1,5 @@
 import { ar } from '../lib/quran';
+import { Star } from './Tile';
 import './juz-picker.css';
 
 /** Thirty juz to tick, starting from juz Amma: the one most people already know. */
@@ -16,7 +17,8 @@ export function JuzPicker({ value, onChange, held = [] }: { value: number[]; onC
             aria-label={`الجزء ${ar(j)}`}
             onClick={() => onChange(on ? value.filter((x) => x !== j) : [...value, j])}
           >
-            {ar(j)}
+            <Star />
+            <span>{ar(j)}</span>
           </button>
         );
       })}

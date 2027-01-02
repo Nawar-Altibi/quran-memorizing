@@ -1,214 +1,85 @@
+.stories__in {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 10px;
+}
+
+.stories__in > * { width: 100%; }
+
 .stories__tabs {
   position: sticky;
   z-index: 5;
-  top: calc(env(safe-area-inset-top) + 10px);
-  margin: -28px 0 20px;
+  top: calc(var(--safe-t) + 8px);
 }
 
-.stories__tabs .pick {
-  padding: 5px;
-  border-radius: 20px;
-  background: var(--paper);
-  box-shadow: var(--lift-high);
-}
-
-.stories__tabs .pick button {
-  min-height: 46px;
-  border-radius: 15px;
-  font-size: var(--t-md);
-}
-
-.stories__tabs .pick__thumb {
-  border-radius: 15px;
-  background: var(--band);
-  box-shadow: none;
-}
-
-.stories__tabs .pick button.is-on {
-  color: var(--band-ink);
-}
+.stories__tabs .pick { box-shadow: 0 0 0 6px var(--plaster); }
+.stories__part { animation: fade 0.22s var(--out); }
 
 .stories__intro {
-  max-width: 54ch;
-  margin: 0 4px 18px;
-  font-size: var(--t-sm);
-}
-
-/* ---------- surah notes ---------- */
-.notes {
-  display: grid;
-  gap: 14px;
-}
-
-.note {
-  padding: 16px 18px 8px;
-  scroll-margin-top: 90px;
-}
-
-.note.is-focus {
-  box-shadow: var(--lift), 0 0 0 2px var(--saffron);
-}
-
-.note__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.note__head h2 {
-  flex: 1;
-  font-size: 1.6rem;
-}
-
-.note__seal {
-  padding: 2px 12px;
-  border-radius: 1em;
-  background: var(--wash);
-  color: var(--glaze);
-  font-size: var(--t-xs);
-  font-weight: 600;
-}
-
-.note__theme {
-  max-width: 60ch;
-  margin-top: 8px;
-  line-height: 1.85;
-  text-wrap: pretty;
-}
-
-.note__pause {
-  max-width: 60ch;
-  margin-top: 12px;
-  padding: 10px 16px 13px;
-  border-radius: var(--r-md);
-  background: var(--stone-pale);
-}
-
-.note__pause strong {
-  color: var(--saffron-ink);
-  font-size: 1.25rem;
-  font-weight: 400;
-}
-
-.note__pause cite {
-  display: block;
-  margin-top: 4px;
+  margin-bottom: 14px;
   color: var(--ink-soft);
-  font-size: var(--t-xs);
-  font-style: normal;
+  font: var(--t-s);
 }
 
-.note__open {
+/* ---------- the tale in front, on the band of the wall ---------- */
+.hero {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: 236px;
+  padding: 16px 20px 0 18px;
+  border-radius: 26px;
+  background: var(--band);
+  color: #fff;
+  overflow: hidden;
+  text-align: start;
+}
+
+.hero:active { opacity: 0.94; }
+
+.hero__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  padding-block: 10px 20px;
+  font: var(--t-s);
+}
+
+.hero__text small { color: var(--band-ink); font: var(--t-s); }
+.hero__text strong { font: var(--t-d3); }
+
+.hero__go {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 46px;
-  color: var(--glaze);
-  font-size: var(--t-sm);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-/* ---------- prophets ---------- */
-.prophets__list {
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-}
-
-.prophet {
-  scroll-margin-top: 90px;
-}
-
-.prophet + .prophet {
-  border-top: 1px solid var(--line);
-}
-
-.prophet__head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  width: 100%;
-  min-height: 64px;
-  padding: 8px 10px;
-  border-radius: 16px;
-  text-align: start;
-  transition: background-color 0.2s;
-}
-
-.prophet__head:active {
-  background: var(--wash);
-}
-
-.prophet__name {
-  flex: 1;
-  font-size: 1.4rem;
-}
-
-.prophet__chev {
-  width: 9px;
-  height: 9px;
-  margin-inline-end: 8px;
-  border: solid var(--ink-soft);
-  border-width: 0 2px 2px 0;
-  transform: translateY(-3px) rotate(45deg);
-  transition: transform 0.25s var(--ease);
-}
-
-.prophet.is-open .prophet__chev {
-  transform: translateY(2px) rotate(-135deg);
-}
-
-.prophet__body {
-  overflow: hidden;
-}
-
-.prophet__inner {
-  display: grid;
-  gap: 12px;
-  max-width: 62ch;
-  padding: 4px 12px 20px;
-  line-height: 1.95;
-}
-
-.prophet__lesson {
-  padding: 12px 16px;
-  border-radius: var(--r-md);
-  background: var(--stone-pale);
-  font-weight: 500;
-}
-
-.prophet__where {
-  font-size: var(--t-sm);
-}
-
-.prophet__refs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: -6px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.prophet__refs a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: 38px;
+  margin-top: auto;
+  padding: 4px 14px;
   border-radius: 14px;
-  background: var(--wash);
-  color: var(--glaze);
-  font-size: var(--t-sm);
-  font-weight: 600;
-  text-decoration: none;
+  background: var(--saffron);
+  color: var(--on-gold);
+  font: var(--t-sm);
 }
+
+.hero.is-locked .hero__go { background: rgb(255 255 255 / 0.14); color: #fff; }
+
+.hero__cover {
+  flex: none;
+  align-self: flex-end;
+  width: min(146px, 40%);
+  transition: transform 0.4s var(--out);
+}
+
+.tales__count { margin: 20px 0 14px; }
 
 /* ---------- tales: windows in the wall ---------- */
-.tale-card--front {
-  margin-bottom: 22px;
-}
-
 .cover {
   display: block;
   width: 100%;
@@ -223,36 +94,33 @@
   stroke-width: 7;
 }
 
-:root[data-theme='night'] .cover.is-locked { filter: brightness(0.72); }
+[data-theme='night'] .cover.is-locked { filter: brightness(0.72); }
 
 .tales {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
-  gap: 26px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
 }
 
 .tale {
-  display: block;
+  display: grid;
+  justify-items: center;
   width: 100%;
+  max-width: 186px;
+  margin-inline: auto;
   text-align: center;
 }
 
-.tale:disabled {
-  cursor: default;
-}
+.tale[aria-disabled='true'] { cursor: default; }
 
 .tale__cover {
   position: relative;
   display: block;
-  transition: transform 0.24s var(--ease);
+  width: 100%;
+  transition: transform 0.28s var(--out);
 }
 
-.tale:not(:disabled):active .tale__cover {
-  transform: scale(0.97);
-}
+.tale:not([aria-disabled='true']):active .tale__cover { transform: scale(0.97); }
 
 .tale__lock {
   position: absolute;
@@ -263,74 +131,182 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--saffron);
-  color: #33220b;
-  box-shadow: 0 2px 8px rgb(20 12 0 / 0.4);
+  background: var(--paper);
+  color: var(--saffron-ink);
 }
 
 .tale__title {
-  display: block;
   margin-top: 8px;
-  font-size: 1.25rem;
-  line-height: 1.5;
+  font: var(--t-bm);
   text-wrap: balance;
 }
 
-.tale__state {
-  display: block;
-  color: var(--ink-soft);
-  font-size: var(--t-xs);
+.tale__state { color: var(--ink-soft); font: var(--t-s); }
+.tale__state.is-new { color: var(--saffron-ink); font: var(--t-sm); }
+
+/* ---------- surah notes ---------- */
+.notes {
+  display: grid;
+  gap: 12px;
 }
 
-.tale__state.is-new {
-  color: var(--saffron-ink);
-  font-weight: 650;
+.note {
+  padding: 16px 18px 8px;
+  scroll-margin-top: calc(var(--safe-t) + 78px);
+}
+
+.note.is-focus { box-shadow: 0 0 0 2px var(--saffron); }
+
+.note__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.note__head h2 { flex: 1; font: var(--t-d4); }
+
+.note__seal {
+  color: var(--glaze);
+  font: var(--t-sm);
+}
+
+.note__theme { margin-top: 8px; text-wrap: pretty; }
+
+.note__pause {
+  margin-top: 12px;
+  padding: 10px 16px 13px;
+  border-radius: 17px;
+  background: var(--stone-pale);
+}
+
+.note__pause strong { color: var(--saffron-ink); font: var(--t-d4); }
+
+.note__pause cite {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font: var(--t-s);
+}
+
+.note__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  color: var(--glaze);
+  font: var(--t-sm);
+  text-decoration: none;
+}
+
+/* ---------- prophets ---------- */
+.prophets__list { padding: 4px 8px; }
+.prophet { scroll-margin-top: calc(var(--safe-t) + 78px); }
+.prophet + .prophet { border-top: 1px solid var(--line); }
+
+.prophet__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px;
+  border-radius: 16px;
+  transition: background-color var(--quick);
+}
+
+.prophet__head:active { background: var(--wash); }
+.prophet__name { flex: 1; font: var(--t-d4); }
+
+.prophet__chev {
+  width: 12px;
+  height: 8px;
+  margin-inline-end: 8px;
+  background: var(--chev) center / contain no-repeat;
+  transition: transform 0.25s var(--out);
+}
+
+.prophet.is-open .prophet__chev { transform: rotate(180deg); }
+.prophet__body { overflow: hidden; }
+
+.prophet__inner {
+  display: grid;
+  gap: 12px;
+  max-width: 62ch;
+  padding: 4px 8px 20px;
+}
+
+.prophet__lesson {
+  padding: 12px 16px;
+  border-radius: 17px;
+  background: var(--stone-pale);
+  font-weight: 500;
+}
+
+.prophet__where { color: var(--ink-soft); font: var(--t-s); }
+
+.prophet__refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prophet__refs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
+  background: var(--wash);
+  color: var(--ink);
+  font: var(--t-sm);
+  text-decoration: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .tale:not(:disabled):hover .tale__cover {
-    transform: translateY(-5px);
-  }
-  .prophet__head:hover {
-    background: var(--wash);
-  }
+  .tale:not([aria-disabled='true']):hover .tale__cover { transform: translateY(-7px); }
+  button.hero:hover .hero__cover { transform: translateY(-5px); }
+  .prophet__head:hover { background: var(--wash); }
 }
 
-@media (min-width: 760px) {
-  .stories__tabs {
-    top: 16px;
-    width: 440px;
-    margin-bottom: 26px;
+@media (min-width: 800px) and (min-height: 560px) {
+  .stories__in { gap: 28px; padding-top: 18px; }
+  .stories__tabs { top: 16px; }
+  .stories__tabs .pick { width: 420px; margin-inline-start: 0; }
+
+  .hero {
+    align-items: center;
+    min-height: 330px;
+    padding: 20px 56px 0 72px;
+    border-radius: 28px;
   }
 
-  .tale-card--front {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  .hero__text {
+    flex: 0 1 520px;
+    gap: 12px;
+    padding-block: 0 20px;
+    font: var(--t-b);
   }
 
-  .tale-card--front .tale-card__pic {
-    order: 2;
-    height: 320px;
-  }
+  .hero__text small { font: var(--t-sm); }
+  .hero__text strong { font: 700 2.875rem / 1.43 var(--f-display); }
+  .hero__go { min-height: 44px; margin-top: 4px; padding-inline: 18px; border-radius: 15px; }
+  .hero__cover { width: 212px; }
 
-  .tale-card--front .tale-card__text {
-    padding: 28px 32px;
-  }
-
-  .tale-card--front .tale-card__text strong {
-    font-size: 2.3rem;
-  }
-
-  .tale-card--front .tale-card__text .muted {
-    font-size: 1.05rem;
-  }
+  .tales__count { margin: 28px 0 20px; }
 
   .tales {
-    grid-template-columns: repeat(auto-fill, minmax(172px, 1fr));
-    gap: 34px 26px;
+    grid-template-columns: repeat(auto-fill, 186px);
+    justify-content: space-between;
+    gap: 26px 16px;
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 800px) and (max-width: 1100px) {
+  .hero { padding-inline: 32px; }
+  .tales { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1100px) and (min-height: 560px) {
   .notes {
     display: block;
     columns: 2;
@@ -350,29 +326,20 @@
     gap: 28px;
   }
 
-  .prophet.is-open .prophet__head {
-    background: var(--wash);
-  }
-
-  .prophet__chev,
-  .prophet.is-open .prophet__chev {
-    transform: rotate(135deg);
-  }
+  .prophet.is-open .prophet__head { background: var(--wash); }
+  .prophet__chev, .prophet.is-open .prophet__chev { transform: rotate(90deg); }
 
   .prophets__pane {
     position: sticky;
     top: 92px;
-    padding: 30px 36px 26px;
+    padding: 30px 36px 32px;
   }
 
-  .prophets__pane h2 {
-    color: var(--glaze);
-    font-size: 2.8rem;
-  }
+  .prophets__pane h2 { color: var(--glaze); font: var(--t-d2); }
 
   .prophets__pane .prophet__inner {
     gap: 18px;
     padding: 10px 0 0;
-    font-size: 1.14rem;
+    font-size: 1.0625rem;
   }
 }

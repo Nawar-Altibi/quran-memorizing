@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useStore } from '../../store/store';
-import { useQuran, useWide } from '../../lib/hooks';
+import { useMedia, useQuran } from '../../lib/hooks';
+import { OUT_CURVE, still } from '../../lib/motion';
 import { ar, type Quran } from '../../lib/quran';
 import { SURAH_NOTES } from '../../content/surah-notes';
 import { PROPHETS } from '../../content/prophets';
-import { Head } from '../../components/Head';
+import { SkyHead } from '../../components/SkyHead';
 import { Pick } from '../../components/Pick';
 import { StarNum } from '../../components/StarNum';
 import { NextPageIcon } from '../../icons/icons';
@@ -38,17 +39,18 @@ export function Stories() {
   const tab = storyTab(params);
 
   return (
-    <div className="page page--wide stories">
-      <Head title="الحكايات">
-        <p>{ABOUT[tab]}</p>
-      </Head>
-      <div className="stories__tabs">
-        <Pick role="tab" label="أبواب الحكايات" value={tab} onChange={(id) => setParams({ tab: id }, { replace: true })} options={STORY_TABS} />
+    <div className="stories">
+      <SkyHead title="الحكايات" text={ABOUT[tab]} period="asr" />
+      <div className="page stories__in">
+        <div className="stories__tabs">
+          <Pick role="tab" label="أبواب الحكايات" value={tab} onChange={(id) => setParams({ tab: id }, { replace: true })} options={STORY_TABS} />
+        </div>
+        <div key={tab} className="stories__part">
+          {tab === 'tales' && <Tales focus={params.get('tale')} />}
+          {quran && tab === 'surahs' && <SurahNotes quran={quran} focus={focusSurah} />}
+          {quran && tab === 'prophets' && <Prophets quran={quran} focus={focusProphet} />}
+        </div>
       </div>
-
-      {tab === 'tales' && <Tales focus={params.get('tale')} />}
-      {quran && tab === 'surahs' && <SurahNotes quran={quran} focus={focusSurah} />}
-      {quran && tab === 'prophets' && <Prophets quran={quran} focus={focusProphet} />}
     </div>
   );
 }
@@ -57,12 +59,12 @@ function SurahNotes({ quran, focus }: { quran: Quran; focus: number | null }) {
   const pages = useStore((s) => s.pages);
   const focusRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    focusRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    focusRef.current?.scrollIntoView({ block: 'start', behavior: still() ? 'auto' : 'smooth' });
   }, [focus]);
 
   return (
     <>
-      <p className="stories__intro muted">للتوسع ارجع إلى تفسير موثوق كتفسير ابن كثير أو السعدي.</p>
+      <p className="stories__intro">للتوسع ارجع إلى تفسير موثوق كتفسير ابن كثير أو السعدي.</p>
       <div className="notes">
         {SURAH_NOTES.map((n) => {
           const s = quran.surahs[n.surah - 1];
@@ -73,13 +75,13 @@ function SurahNotes({ quran, focus }: { quran: Quran; focus: number | null }) {
           return (
             <article key={n.surah} ref={n.surah === focus ? focusRef : undefined} className={`note card ${n.surah === focus ? 'is-focus' : ''}`}>
               <header className="note__head">
-                <StarNum n={n.surah} on={mine} />
-                <h2 className="display">سورة {s.name}</h2>
+                <StarNum n={n.surah} colour={mine ? 's3' : undefined} />
+                <h2>سورة {s.name}</h2>
                 {mine && <span className="note__seal">من محفوظك</span>}
               </header>
               <p className="note__theme">{n.theme}</p>
               <div className="note__pause">
-                <strong className="display">وقفة</strong>
+                <strong>وقفة</strong>
                 <p>{n.pause}</p>
                 {n.source && <cite>{n.source}</cite>}
               </div>
@@ -96,11 +98,11 @@ function SurahNotes({ quran, focus }: { quran: Quran; focus: number | null }) {
 
 function Prophets({ quran, focus }: { quran: Quran; focus: string | null }) {
   // side by side on a wide screen, one under the other on a phone
-  const wide = useWide();
+  const wide = useMedia('(min-width: 1100px) and (min-height: 560px)');
   const [open, setOpen] = useState<string | null>(focus);
   const focusRef = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    focusRef.current?.scrollIntoView({ block: wide ? 'nearest' : 'start', behavior: 'smooth' });
+    focusRef.current?.scrollIntoView({ block: wide ? 'nearest' : 'start', behavior: still() ? 'auto' : 'smooth' });
   }, [focus, wide]);
   const shown = wide ? (open ?? PROPHETS[0].id) : open;
   const told = PROPHETS.find((p) => p.id === shown);
@@ -113,8 +115,8 @@ function Prophets({ quran, focus }: { quran: Quran; focus: string | null }) {
           return (
             <li key={p.id} ref={p.id === focus ? focusRef : undefined} className={`prophet ${isOpen ? 'is-open' : ''}`}>
               <button className="prophet__head" aria-expanded={isOpen} onClick={() => setOpen(isOpen && !wide ? null : p.id)}>
-                <StarNum n={i + 1} on={isOpen} />
-                <span className="prophet__name display">{p.name}</span>
+                <StarNum n={i + 1} colour={isOpen ? 's3' : undefined} />
+                <span className="prophet__name">{p.name}</span>
                 <span className="prophet__chev" aria-hidden="true" />
               </button>
               {!wide && (
@@ -125,7 +127,7 @@ function Prophets({ quran, focus }: { quran: Quran; focus: string | null }) {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                      transition={{ duration: 0.28, ease: OUT_CURVE }}
                     >
                       <Told p={p} quran={quran} />
                     </motion.div>
@@ -137,8 +139,8 @@ function Prophets({ quran, focus }: { quran: Quran; focus: string | null }) {
         })}
       </ol>
       {wide && told && (
-        <motion.article key={told.id} className="prophets__pane card" initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.26, ease: [0.23, 1, 0.32, 1] }}>
-          <h2 className="display">{told.name}</h2>
+        <motion.article key={told.id} className="prophets__pane card" initial={{ opacity: 0, x: 14 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.26, ease: OUT_CURVE }}>
+          <h2>{told.name}</h2>
           <Told p={told} quran={quran} />
         </motion.article>
       )}
@@ -151,7 +153,7 @@ function Told({ p, quran }: { p: (typeof PROPHETS)[number]; quran: Quran }) {
     <div className="prophet__inner">
       <p>{p.story}</p>
       <p className="prophet__lesson">{p.lesson}</p>
-      <p className="prophet__where muted">ذُكرت قصته في:</p>
+      <p className="prophet__where">ذُكرت قصته في:</p>
       <ul className="prophet__refs">
         {p.refs.map(([s, a]) => {
           const ay = ayahText(quran, s, a);

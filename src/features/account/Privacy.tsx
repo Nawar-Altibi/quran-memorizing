@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom';
 import { BackIcon } from '../../icons/icons';
+import { useTop } from '../../lib/hooks';
 import './account.css';
 
 export function Privacy() {
+  useTop('plaster');
   return (
     <main className="privacy">
       <Link className="btn btn--quiet" to="/">
         <BackIcon size={18} /> رجوع
       </Link>
-      <h1 className="display">ماذا نحفظ عنك؟</h1>
+      <h1>ماذا نحفظ عنك؟</h1>
 
       <h2>من دون حساب</h2>
       <p>كل شيء يبقى على جهازك: صفحاتك وأيامك وإعداداتك. لا يصلنا منه شيء.</p>

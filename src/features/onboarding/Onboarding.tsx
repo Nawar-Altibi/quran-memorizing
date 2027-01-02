@@ -4,12 +4,15 @@ import { motion } from 'motion/react';
 import { useStore, type Settings } from '../../store/store';
 import { ar, juzPages, pagesObj } from '../../lib/quran';
 import { dateKey, khatmDay } from '../../lib/scheduler';
-import { isNight, hijriMonth } from '../../lib/hooks';
-import { toneOf, type Period } from '../../lib/sky';
-import { Arch, type ArchTile } from '../../components/Arch';
+import { hijriMonth, useTop } from '../../lib/hooks';
+import { spring } from '../../lib/motion';
+import type { Period } from '../../lib/sky';
+import { useStage } from '../../lib/stage';
+import type { ArchTile } from '../../components/Arch';
 import { JuzPicker } from '../../components/JuzPicker';
-import { Lamp } from '../../components/Lamp';
+import { Scene } from '../../components/Scene';
 import { Sky } from '../../components/Sky';
+import { Star } from '../../components/Tile';
 import { BackIcon } from '../../icons/icons';
 import { useAccount } from '../../lib/account';
 import { SignIn } from '../account/SignIn';
@@ -40,8 +43,12 @@ export const INTENTIONS = [
 
 export const ANCHORS = ['بعد الفجر', 'بعد الظهر', 'بعد العصر', 'بعد المغرب', 'بعد العشاء', 'قبل النوم'];
 
-// night turns to morning as you go through the steps
-const SKIES: Period[] = ['isha', 'fajr', 'duha', 'zuhr'];
+// the day breaks as you go through the steps
+const SKIES: Period[] = ['fajr', 'fajr', 'duha', 'duha'];
+
+/** The strengths of the stars on the first screen, from the floor up, and of an arch two weeks old. */
+const HELLO = [4, 3, 4, 3, 4, 2, 3, 2, 3, 2, 1, 2, 1, 2, 1, 0, 1, 0, 1, 0];
+const GROWN = [3, 2, 2, 1, 2, 1, 1];
 
 export function Onboarding() {
   const update = useStore((s) => s.updateSettings);
@@ -50,6 +57,9 @@ export function Onboarding() {
   // back from the tour, the welcome has been said
   const [step, setStep] = useState((useLocation().state as { step?: number } | null)?.step ?? 0);
   const user = useAccount((s) => s.user);
+  const stage = useStage(270, 440);
+  const { wide } = stage;
+  useTop(step > 0 && !wide ? SKIES[step] : 'wall');
   const [juz, setJuz] = useState<number[]>([]);
   const [draft, setDraft] = useState({
     name: '',
@@ -68,14 +78,16 @@ export function Onboarding() {
     if (!tourWatched()) navigate('/tour', { replace: true, state: { from: 'setup' } });
   };
 
-  // the arch fills a little with every step, before a single page is memorized
+  // the arch fills a little with every step, before a single page is memorized; the last one is a promise
+  const filled = step === 0 ? HELLO : step === 3 ? Array.from({ length: Math.min(20, draft.dailyNew * 14) }, (_, i) => GROWN[i % 7]) : HELLO.slice(0, step * 5);
+  const lit = filled.join('');
   const tiles = useMemo<ArchTile[]>(
     () =>
       Array.from({ length: 20 }, (_, i) => ({
         page: i,
-        state: i < step * 5 ? { strength: 1 + (i % 3), memorizedAt: '', lastReviewed: '', nextDue: '9', reviews: 0 } : null,
+        state: i < lit.length ? { strength: Number(lit[i]), memorizedAt: '', lastReviewed: '', nextDue: '9', reviews: 0 } : null,
       })),
-    [step],
+    [lit],
   );
 
   // the question stands in the sky, the answers under it on the wall
@@ -97,13 +109,13 @@ export function Onboarding() {
               </button>
             ))}
           </div>
-          <label className="field">
+          <label className="labelled">
             <span>أو اكتبها بكلماتك</span>
-            <input value={draft.intention} onChange={(e) => set({ intention: e.target.value })} maxLength={80} enterKeyHint="done" />
+            <input className="field" value={draft.intention} onChange={(e) => set({ intention: e.target.value })} maxLength={80} enterKeyHint="done" />
           </label>
-          <label className="field">
+          <label className="labelled">
             <span>بماذا نناديك؟ (اختياري)</span>
-            <input value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={30} enterKeyHint="done" autoComplete="given-name" />
+            <input className="field" value={draft.name} onChange={(e) => set({ name: e.target.value })} maxLength={30} enterKeyHint="done" autoComplete="given-name" />
           </label>
         </>
       ),
@@ -119,9 +131,10 @@ export function Onboarding() {
           <h2 className="ob__sub">ومن أين تكمل؟</h2>
           <Choices options={STARTS} value={draft.startMode} onChange={(startMode) => set({ startMode })} name="start" />
           {draft.startMode === 'custom' && (
-            <label className="field">
+            <label className="labelled">
               <span>رقم الصفحة، من ١ إلى ٦٠٤</span>
               <input
+                className="field"
                 type="number"
                 inputMode="numeric"
                 min={1}
@@ -136,16 +149,15 @@ export function Onboarding() {
     },
     {
       title: 'كم تحفظ كل يوم؟',
-      hint: (
-        <span aria-live="polite">
-          على هذا المقدار تختم في <strong>{hijriMonth(khatmDay(known.length, draft.dailyNew, dateKey()))}</strong> بإذن الله.
-        </span>
-      ),
+      hint: 'القليل الدائم يثبت. تغيّره متى شئت من الإعدادات.',
       body: (
         <>
           <Choices options={AMOUNTS} value={draft.dailyNew} onChange={(dailyNew) => set({ dailyNew })} name="amount" />
+          <p className="ob__khatm" aria-live="polite">
+            على هذا المقدار تختم في <Turned text={hijriMonth(khatmDay(known.length, draft.dailyNew, dateKey()))} /> بإذن الله
+          </p>
           <h2 className="ob__sub">ومتى يكون وقتك مع القرآن؟</h2>
-          <p className="muted">اربطه بشيء تفعله كل يوم، فيسهل عليك أن تداوم.</p>
+          <p className="ob__note">اربطه بشيء تفعله كل يوم، فيسهل عليك أن تداوم.</p>
           <div className="chips" role="radiogroup" aria-label="وقت الورد">
             {ANCHORS.map((t) => (
               <button key={t} role="radio" aria-checked={draft.anchor === t} onClick={() => set({ anchor: draft.anchor === t ? '' : t })}>
@@ -159,80 +171,131 @@ export function Onboarding() {
   ];
   const last = steps.length - 1;
   const { title, hint, body } = steps[step];
+  const onward = () => {
+    if (step === last) return finish();
+    setStep(step + 1);
+    window.scrollTo({ top: 0 });
+  };
+  const marks = (
+    <span className="ob__marks" role="img" aria-label={`الخطوة ${ar(step)} من ${ar(last)}`}>
+      {steps.slice(1).map((s, i) => (
+        <Star key={s.title} size={16} className={i < step ? 'is-on' : ''} />
+      ))}
+    </span>
+  );
+  const back = (
+    <button className="icon-btn" onClick={() => setStep(step - 1)} aria-label="رجوع">
+      <BackIcon size={23} />
+    </button>
+  );
+  const ways = (
+    <div className="ob__ways">
+      <button className="btn btn--text" onClick={() => navigate('/tour', { state: { from: 'welcome' } })}>
+        كيف يعمل وِرد؟
+      </button>
+      {user ? <p className="ob__note">دخلت بحسابك. لا يوجد فيه حفظ سابق، فلنبدأ معًا.</p> : <SignIn quiet />}
+    </div>
+  );
+  const answers = (
+    <div key={step} className="ob__step rise">
+      {body}
+    </div>
+  );
+  const go = (
+    <footer className="ob__go">
+      <button className="btn btn--primary btn--big" onClick={onward}>
+        {step === last ? 'بسم الله' : 'التالي'}
+      </button>
+    </footer>
+  );
+
+  if (step > 0 && !wide)
+    return (
+      <div className="ob ob--ask">
+        <header className="sky-head">
+          <Sky period={SKIES[step]} orb={false} />
+          <div className="ob__bar">
+            {back}
+            {marks}
+          </div>
+          <div key={step} className="ob__q rise">
+            <h1>{title}</h1>
+            <p>{hint}</p>
+          </div>
+        </header>
+        <main className="ob__body">{answers}</main>
+        {go}
+      </div>
+    );
 
   return (
-    <div className={`ob ${step === 0 ? 'ob--hi' : ''}`}>
-      <div className="ob__sky">
-        <Sky size="full" tone={toneOf(SKIES[step], isNight())} />
-        <motion.header key={step} className="ob__head" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}>
-          <h1 className="display">{title}</h1>
-          <p>{hint}</p>
-        </motion.header>
-        <div className="ob__arch bay">
-          <Arch tiles={tiles} period={SKIES[step]} orb={false} label={`الخطوة ${ar(step + 1)} من ${ar(steps.length)}`} />
-          <Lamp light={step / last} />
-        </div>
-        <i className="roof ob__roof" aria-hidden="true" />
-      </div>
-
-      <div className="ob__body">
-        {body && (
-          <motion.div key={step} className="ob__step" initial={{ opacity: 0, x: 18 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}>
-            {body}
-          </motion.div>
-        )}
-
-        <footer className="ob__actions">
-          {step > 0 && (
-            <button className="btn btn--quiet" onClick={() => setStep(step - 1)}>
-              <BackIcon size={18} /> رجوع
+    <div className="ob">
+      <Scene
+        stage={stage}
+        tiles={tiles}
+        arriving={step === 0 || step === last}
+        key={step === last ? `last-${draft.dailyNew}` : undefined}
+        period={SKIES[step]}
+        orb={false}
+        light={step === 0 ? 0.9 : step / last}
+        label=""
+        words={!wide ? <h1>وِرد</h1> : step === last ? <p>قوسك بعد أسبوعين</p> : undefined}
+      >
+        {step === 0 ? (
+          <div className="ob__hi">
+            {wide && <h1 className="rise">وِرد</h1>}
+            <p className="rise">{hint}</p>
+            <button className="btn btn--primary btn--big rise" onClick={onward}>
+              ابدأ
             </button>
-          )}
-          <button
-            className="btn btn--primary btn--big"
-            onClick={() => {
-              if (step === last) return finish();
-              setStep(step + 1);
-              window.scrollTo({ top: 0 });
-            }}
-          >
-            {step === 0 ? 'لنبدأ' : step === last ? 'بسم الله' : 'التالي'}
-          </button>
-        </footer>
-        {step === 0 && (
-          <button className="ob__tour" onClick={() => navigate('/tour', { state: { from: 'welcome' } })}>
-            كيف يعمل وِرد؟
-          </button>
+            {ways}
+          </div>
+        ) : (
+          <>
+            <div className="ob__bar">
+              {back}
+              {marks}
+            </div>
+            <div key={step} className="ob__q rise">
+              <h1>{title}</h1>
+              <p>{hint}</p>
+            </div>
+            {answers}
+            {go}
+          </>
         )}
-        {step === 0 && (user ? <p className="ob__account">دخلت بحسابك. لا يوجد فيه حفظ سابق، فلنبدأ معًا.</p> : <SignIn quiet />)}
-      </div>
+      </Scene>
     </div>
   );
 }
 
-function Choices<T extends string | number>({
-  options,
-  value,
-  onChange,
-  name,
-}: {
-  options: Option<T>[];
-  value: T;
-  onChange: (v: T) => void;
-  name: string;
-}) {
+/** The month changes under the finger. */
+function Turned({ text }: { text: string }) {
+  return (
+    <motion.strong key={text} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={spring(460)}>
+      {text}
+    </motion.strong>
+  );
+}
+
+function Choices<T extends string | number>({ options, value, onChange, name }: { options: Option<T>[]; value: T; onChange: (v: T) => void; name: string }) {
   return (
     <div className="choices" role="radiogroup">
-      {options.map((o) => (
-        <label key={String(o.value)} className={`choice ${o.value === value ? 'is-on' : ''}`}>
-          <input type="radio" name={name} checked={o.value === value} onChange={() => onChange(o.value)} className="sr-only" />
-          <span className="choice__mark" aria-hidden="true" />
-          <span>
-            <strong>{o.title}</strong>
-            <small>{o.note}</small>
-          </span>
-        </label>
-      ))}
+      {options.map((o, i) => {
+        const on = o.value === value;
+        return (
+          <label key={String(o.value)} className={`opt ${on ? 'is-on' : ''}`}>
+            <input type="radio" name={name} checked={on} onChange={() => onChange(o.value)} className="sr-only" />
+            <motion.span className="choice__star" initial={false} animate={on ? { rotate: [-60, 0], scale: [0.7, 1] } : { rotate: 0, scale: 1 }} transition={spring(560, true)}>
+              <Star colour={`s${i * 2}`} />
+            </motion.span>
+            <span>
+              <strong>{o.title}</strong>
+              <small>{o.note}</small>
+            </span>
+          </label>
+        );
+      })}
     </div>
   );
 }

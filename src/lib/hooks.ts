@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useState, useSyncExternalStore } f
 import { create } from 'zustand';
 import { juzPages, loadQuran, type Quran } from './quran';
 import { dailyPlan, dateKey, pageOrder, streakInfo } from './scheduler';
-import { skyAt, type Tone } from './sky';
+import { skyAt, toneOf, type Period, type Tone } from './sky';
 import { useStore } from '../store/store';
 import { barsOver } from './native';
 
@@ -100,23 +100,28 @@ function paint() {
   paintBar();
 }
 
-/** The status bar continues whatever is under it: the sky on most screens, the paper while reading. */
+/** What is at the very top of a screen: the plaster beside the arch, the band over a page, or the sky of an hour. */
+type Top = 'wall' | 'band' | 'plaster' | Period;
+let over: Top | null = null;
+
+/** The status bar continues whatever is under it. */
 function paintBar() {
   const root = document.documentElement;
-  const colour = root.dataset.bar === 'page' ? getComputedStyle(root).getPropertyValue('--plaster').trim() : useTone.getState().top;
+  const read = (name: string) => getComputedStyle(root).getPropertyValue(name).trim();
+  const colour = !over ? useTone.getState().top : over === 'wall' || over === 'band' || over === 'plaster' ? read(`--${over}`) : toneOf(over, isNight()).top;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
-  barsOver(colour, getComputedStyle(root).getPropertyValue('--plaster').trim());
+  barsOver(colour, read('--plaster'));
 }
 
-export function usePageBar() {
+export function useTop(top: Top) {
   useLayoutEffect(() => {
-    document.documentElement.dataset.bar = 'page';
+    over = top;
     paintBar();
     return () => {
-      delete document.documentElement.dataset.bar;
+      over = null;
       paintBar();
     };
-  }, []);
+  }, [top]);
 }
 
 export function useThemeEffect() {
@@ -151,8 +156,9 @@ export function useMedia(query: string) {
   );
 }
 
-/** Wide enough for two things side by side. */
-export const useWide = () => useMedia('(min-width: 1100px)');
+/** Wide and tall enough for the rail, and for two things side by side. The same query opens the wide part of every style file. */
+export const RAIL = '(min-width: 800px) and (min-height: 560px)';
+export const useRail = () => useMedia(RAIL);
 
 /** True while the reader moves down the page: bars step aside, and come back on the way up or at either end. */
 export function useQuietScroll() {
@@ -179,8 +185,8 @@ export function useQuietScroll() {
   return quiet;
 }
 
-/** A short tick in the hand on phones that have one. */
-export const buzz = (ms = 8) => {
+/** A short tick in the hand on phones that have one, or a few in a row. */
+export const buzz = (ms: number | number[] = 8) => {
   if (matchMedia('(pointer: coarse)').matches) navigator.vibrate?.(ms);
 };
 
@@ -205,6 +211,9 @@ const dayOf = (key: string) => {
   const [y, m, d] = key.split('-').map(Number);
   return new Date(y, m - 1, d);
 };
+
+/** «١٥ رجب» */
+export const hijriDayMonth = (key: string) => hijri(dayOf(key), { day: 'numeric', month: 'long' });
 
 /** «رجب», to stand over the weeks of the calendar. */
 export const hijriMonthName = (key: string) => hijri(dayOf(key), { month: 'long' });

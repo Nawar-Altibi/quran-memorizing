@@ -1,0 +1,165 @@
+/* ---------- colour, type, motion: one place for all of it ---------- */
+/* a length the script can read back: lib/stage.ts */
+@property --safe-t {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+:root {
+  --plaster: #f4f6f4;
+  --paper: #ffffff;
+  --ink: #16212b;
+  --ink-soft: #51606b;
+  --line: #dfe4e0;
+  --glaze: #0e5e5a;
+  --glaze-ink: #ffffff;
+  --lapis: #24407f;
+  --saffron: #d6a13a;
+  --rose: #b5645a;
+  --wash: #e4edea; /* glaze tinted plaster for quiet fills */
+  --saffron-ink: #855a0c; /* saffron that reads as text */
+  --rose-ink: #9a463c;
+
+  /* the wall and its stone */
+  --wall: #fbfaf6;
+  --stone: #dcc9a0;
+  --stone-pale: #f2ead8;
+  --niche: #e6dfcd;
+  --marble: #e3e6e2;
+  --band: #0c4f4c;
+  --band-ink: #f3d997;
+  --glaze-deep: #0e5e5a;
+  --grout: #fdfcf9;
+  --cross-empty: #f3eee2;
+  --cross: #b9cfe6;
+  --on-tile: #ffffff;
+
+  /* tile strengths: unglazed, then up to deep lapis */
+  --s0: #a4d3ca;
+  --s1: #63b3a7;
+  --s2: #26897e;
+  --s3: #0e5e5a;
+  --s4: #24407f;
+  --s5: #1a2d5c;
+  --tile-empty: #e7dfcf;
+  --tile-call: #e9cf8f;
+
+  --bright: #ffd98a; /* lamplight on a dark ground */
+  --metal: #5b4a2a;
+  --word: #cfe0dc; /* the cover over a word */
+  --on-gold: #2b1d05;
+  --read: #ffffff;
+  --veil: rgb(10 16 32 / 0.7);
+  --shade: rgb(10 26 42 / 0.35);
+
+  --f-display: 'Aref Ruqaa', serif;
+  --f-ui: 'Readex Pro Variable', 'Readex Pro', system-ui, sans-serif;
+  --f-quran: 'Amiri Quran', 'Amiri', serif;
+
+  /* the type of the app: every text takes one of these whole */
+  --t-d1: 700 4.5rem / 1.28 var(--f-display);
+  --t-d2: 700 2.0625rem / 1.46 var(--f-display);
+  --t-d3: 700 1.625rem / 1.47 var(--f-display);
+  --t-d4: 700 1.25rem / 1.5 var(--f-display);
+  --t-nm: 600 1.75rem / 1.29 var(--f-ui);
+  --t-h: 600 1.0625rem / 1.59 var(--f-ui);
+  --t-bm: 500 0.9375rem / 1.67 var(--f-ui);
+  --t-b: 400 0.9375rem / 1.74 var(--f-ui);
+  --t-sm: 500 0.8125rem / 1.54 var(--f-ui);
+  --t-s: 400 0.8125rem / 1.62 var(--f-ui);
+  --t-c: 500 0.6875rem / 1.46 var(--f-ui);
+  --t-tale: 600 1.0625rem / 1.94 var(--f-ui);
+
+  /* how things move. The two springs are the design's own, sampled */
+  --out: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --spring: linear(0, 0.142, 0.381, 0.6, 0.764, 0.873, 0.939, 0.975, 0.993, 1.001, 1.004, 1.004, 1.003, 1.002, 1.001, 1.001, 1, 1, 1, 1, 1);
+  --bounce: linear(0, 0.102, 0.312, 0.547, 0.756, 0.916, 1.021, 1.077, 1.096, 1.091, 1.072, 1.05, 1.028, 1.012, 1, 0.994, 0.991, 0.991, 0.992, 0.995, 0.997, 0.999, 1, 1.001, 1.001, 1.001, 1.001, 1.001, 1);
+  --press: 0.14s;
+  --quick: 0.2s;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --nav-h: calc(72px + max(12px, var(--safe-b)));
+  --gutter: 20px;
+  --rail: 0px; /* what the side rail takes of the width */
+
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2351606b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500 6 6l4.500-4.500'/%3E%3C/svg%3E");
+  /* the crest of a wall, and the same steps hanging from a band */
+  --merlon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 12V9h3V6h3V3h3V0h2v3h3v3h3v3h3v3z'/%3E%3C/svg%3E");
+  --merlon-down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12' viewBox='0 0 20 12'%3E%3Cpath d='M0 0h20v3h-3v3h-3v3h-3v3H9V9H6V6H3V3H0z'/%3E%3C/svg%3E");
+
+  /* set each minute by the clock; these are only for the first paint */
+  --sky-top: #155d8a;
+  --sky-mid: #4390b7;
+  --sky-low: #d2e9e6;
+  --sky-far: #83b4c6;
+  --sky-near: #4a86a0;
+  color-scheme: light;
+}
+
+:root[data-theme='night'] {
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23a3b0c2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.500 1.500 6 6l4.500-4.500'/%3E%3C/svg%3E");
+  --plaster: #0f1a2e;
+  --paper: #16233d;
+  --ink: #eceee8;
+  --ink-soft: #a3b0c2;
+  --line: #26375a;
+  --glaze: #3aa79c;
+  --glaze-ink: #0b1728;
+  --lapis: #8ea9e8;
+  --saffron: #e6b95a;
+  --rose: #e08c80;
+  --wash: #1b2c4b;
+  --saffron-ink: #e6b95a;
+  --rose-ink: #eba197;
+  --wall: #1a2947;
+  --stone: #46588a;
+  --stone-pale: #263860;
+  --niche: #2c3e66;
+  --marble: #1c2b4a;
+  --band: #0c3f45;
+  --band-ink: #f0d494;
+  --glaze-deep: #2c8d84;
+  --grout: #131f38;
+  --cross-empty: #1d2c4a;
+  --cross: #45639c;
+  --on-tile: #0b1728;
+  --s0: #1f4d55;
+  --s1: #24706c;
+  --s2: #2f9289;
+  --s3: #3fb3a6;
+  --s4: #6f8fd8;
+  --s5: #a3bbf0;
+  --tile-empty: #2a3c60;
+  --tile-call: #7f745d;
+  --metal: #8c6f38;
+  --word: #2b4266;
+  --read: #0e182b;
+  --veil: rgb(3 7 15 / 0.78);
+  --shade: rgb(2 6 16 / 0.6);
+  color-scheme: dark;
+}
+
+/* beside a rail there is room for a bigger voice */
+@media (min-width: 800px) and (min-height: 560px) {
+  :root {
+    --t-d1: 700 2.625rem / 1.43 var(--f-display);
+    --t-d2: 700 2.25rem / 1.45 var(--f-display);
+    --t-d3: 700 1.75rem / 1.5 var(--f-display);
+    --t-nm: 600 1.875rem / 1.33 var(--f-ui);
+    --t-c: 500 0.75rem / 1.42 var(--f-ui);
+    --t-tale: 600 1.625rem / 1.92 var(--f-ui);
+    --gutter: 24px;
+    --nav-h: 0px;
+    --rail: 116px;
+  }
+}
+
+@media (min-width: 1180px) and (min-height: 560px) {
+  :root {
+    --t-d1: 700 3.375rem / 1.41 var(--f-display);
+    --t-d2: 700 2.5rem / 1.45 var(--f-display);
+    --gutter: 40px;
+  }
+}
