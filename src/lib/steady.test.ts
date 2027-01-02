@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { HOSTS, Steady } from './steady';
+import { hosts, HOSTS } from './files';
+import { Steady } from './steady';
 
 /** The parts of an <audio> that matter here, played by hand. */
 class FakeAudio extends EventTarget {
@@ -48,7 +49,7 @@ let ended: number;
 let steady: Steady;
 
 beforeEach(() => {
-  Steady.host = 0;
+  hosts.best = 0;
   vi.useFakeTimers();
   el = new FakeAudio();
   states = [];

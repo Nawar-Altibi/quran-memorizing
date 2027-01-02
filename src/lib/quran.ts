@@ -95,7 +95,7 @@ export function surahsOnPage(q: Quran, page: number): Surah[] {
 const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
 export const ar = (n: number | string) => String(n).replace(/\d/g, (d) => AR_DIGITS[+d]);
 
-/** The file of an ayah within a host: see HOSTS in steady.ts. */
+/** The file of an ayah within a host: see HOSTS in files.ts. */
 export function audioPath(reciter: string, surah: number, ayah: number) {
   const p = (n: number) => String(n).padStart(3, '0');
   return `${reciter}/${p(surah)}${p(ayah)}.mp3`;

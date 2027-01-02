@@ -1,17 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { hosts, HOSTS } from './files';
+import { Joined, type Piece } from './joined';
+import { after, type Turn } from './order';
 import { audioPath, type Ayah } from './quran';
-import { HOSTS, Steady, type Sound } from './steady';
+import { Steady, type Sound } from './steady';
 
 /**
  * Puts ayahs in the service worker's cache one after the other, to be heard without a pause and again offline.
- * A player only asks for ranges of a file, and those are never kept, so the whole file is asked for here.
+ * Steady only asks for ranges of a file, and those are never kept, so the whole file is asked for here.
  */
 async function keep(paths: string[]) {
   for (const path of paths) {
     if (coming.has(path)) continue;
     coming.add(path);
     const signal = AbortSignal.timeout?.(60_000);
-    await fetch(`${HOSTS[Steady.host]}/${path}`, { signal }).then((r) => r.blob()).catch(() => {});
+    await fetch(`${HOSTS[hosts.best]}/${path}`, { signal }).then((r) => r.blob()).catch(() => {});
     coming.delete(path);
   }
 }
@@ -33,88 +36,88 @@ const NOTES: Partial<Record<Sound, () => string>> = {
   lost: () => 'انقطعت التلاوة. اضغط زر التشغيل لنكمل من حيث توقفت.',
 };
 
+/** What plays the ayahs: Joined where the browser can, otherwise one file after the other, with a short hole between. */
+interface Voice {
+  play(p: Piece): void;
+  resume(): void;
+  pause(): void;
+  stop(): void;
+  dispose(): void;
+  replan?(): void;
+}
+
 /**
- * Plays page ayahs one by one, repeating each `repeat` times.
+ * Plays page ayahs in order, repeating each `repeat` times.
  * With `loop`, the whole page starts again after the last ayah.
  */
 export function useRecitation(ayahs: Ayah[], reciter: string, repeat: number, loop: boolean): Recitation {
-  const audio = useRef<Steady | null>(null);
+  const voice = useRef<Voice | null>(null);
   const [index, setIndex] = useState<number | null>(null);
   const [sound, setSound] = useState<Sound>('paused');
   const [round, setRound] = useState(1);
-  const st = useRef({ index: null as number | null, round: 1, sound: 'paused' as Sound, repeat, loop, ayahs, reciter });
+  const st = useRef({ index: null as number | null, sound: 'paused' as Sound, repeat, loop, ayahs, reciter });
   st.current.repeat = repeat;
   st.current.loop = loop;
   st.current.ayahs = ayahs;
   st.current.reciter = reciter;
 
-  const at = useCallback((i: number | null, r = 1) => {
-    st.current.index = i;
-    st.current.round = r;
-    setIndex(i);
-    setRound(r);
+  const at = useCallback((t: Turn | null) => {
+    st.current.index = t?.i ?? null;
+    setIndex(t?.i ?? null);
+    setRound(t?.round ?? 1);
   }, []);
 
   const stop = useCallback(() => {
-    audio.current?.stop();
+    voice.current?.stop();
     at(null);
   }, [at]);
 
-  const load = useCallback(
-    (i: number) => {
-      const a = st.current.ayahs[i];
-      at(i);
-      audio.current!.play(audioPath(st.current.reciter, a.surah, a.ayah));
-    },
-    [at],
-  );
+  const playFrom = useCallback((i: number) => voice.current!.play(pieceOf(st.current, { i, round: 1 })), []);
 
   useEffect(() => {
     const el = new Audio();
     el.preload = 'auto';
     el.crossOrigin = 'anonymous'; // or what the cache holds cannot be played
     void globalThis.caches?.delete('recitation'); // the first cache, whose files could not be played again
-    const steady = new Steady(el, {
-      onState: (s) => {
+    const on = {
+      onState: (s: Sound) => {
         st.current.sound = s;
         setSound(s);
       },
-      onEnded: () => {
-        const { index: i, round: r, repeat: rep, loop: lp, ayahs: list } = st.current;
-        if (i === null) return;
-        if (r < rep) {
-          at(i, r + 1);
-          return steady.again();
-        }
-        if (i + 1 < list.length) return load(i + 1);
-        if (lp) return load(0);
-        stop();
+      onPiece: at,
+      onEnded: stop,
+      after: (p: Piece) => {
+        const next = after(p, { count: st.current.ayahs.length, repeat: st.current.repeat, loop: st.current.loop });
+        return next && pieceOf(st.current, next);
       },
-    });
-    audio.current = steady;
-    // once the ayah will play to its end, the connection is free for the next two
-    let kept = '';
-    const onEnough = () => {
-      const { index: i, ayahs: list, reciter: who } = st.current;
-      if (i === null || kept === el.src) return;
-      kept = el.src;
-      void keep([list[i + 1], list[i + 2], list[i]].filter(Boolean).map((a) => audioPath(who, a.surah, a.ayah)));
     };
-    el.addEventListener('canplaythrough', onEnough);
+    const single = () => oneByOne(el, { ...on, upcoming: (p) => st.current.ayahs.slice(p.i + 1, p.i + 3).map((_, k) => pieceOf(st.current, { i: p.i + 1 + k, round: 1 }).path) });
+    voice.current = Joined.can()
+      ? new Joined(el, {
+          ...on,
+          onUnable: (p) => {
+            voice.current?.dispose();
+            voice.current = single();
+            voice.current.play(p);
+          },
+        })
+      : single();
     return () => {
-      el.removeEventListener('canplaythrough', onEnough);
-      steady.dispose();
+      voice.current?.dispose();
+      voice.current = null;
     };
-  }, [at, load, stop]);
+  }, [at, stop]);
 
   // stop when the page or reciter changes
   useEffect(() => stop(), [ayahs, reciter, stop]);
 
+  useEffect(() => voice.current?.replan?.(), [repeat, loop]);
+
   const toggle = useCallback(() => {
-    if (st.current.index === null) return load(0);
-    if (st.current.sound === 'paused' || st.current.sound === 'lost') audio.current!.resume();
-    else audio.current!.pause();
-  }, [load]);
+    if (st.current.index === null) return playFrom(0);
+    if (st.current.sound === 'paused' || st.current.sound === 'lost') voice.current!.resume();
+    else voice.current!.pause();
+  }, [playFrom]);
 
   return {
     index,
@@ -122,8 +125,58 @@ export function useRecitation(ayahs: Ayah[], reciter: string, repeat: number, lo
     loading: sound === 'waiting' || sound === 'trying',
     note: NOTES[sound]?.() ?? null,
     round,
-    playFrom: load,
+    playFrom,
     toggle,
     stop,
+  };
+}
+
+function pieceOf({ ayahs, reciter }: { ayahs: Ayah[]; reciter: string }, { i, round }: Turn): Piece {
+  return { i, round, path: audioPath(reciter, ayahs[i].surah, ayahs[i].ayah) };
+}
+
+/** Opens one file after the other. */
+function oneByOne(
+  el: HTMLAudioElement,
+  on: {
+    onState: (s: Sound) => void;
+    onPiece: (p: Piece) => void;
+    onEnded: () => void;
+    after: (p: Piece) => Piece | null;
+    upcoming: (p: Piece) => string[];
+  },
+): Voice {
+  let now: Piece | null = null;
+  const steady = new Steady(el, {
+    onState: on.onState,
+    onEnded: () => {
+      const next = now && on.after(now);
+      if (!next) return on.onEnded();
+      const same = next.path === now!.path;
+      on.onPiece((now = next));
+      if (same) steady.again();
+      else steady.play(next.path);
+    },
+  });
+  // once the ayah will play to its end, the connection is free for the next two
+  let kept = '';
+  const onEnough = () => {
+    if (!now || kept === now.path) return;
+    kept = now.path;
+    void keep([...on.upcoming(now), now.path]);
+  };
+  el.addEventListener('canplaythrough', onEnough);
+  return {
+    play: (p) => {
+      on.onPiece((now = p));
+      steady.play(p.path);
+    },
+    resume: () => steady.resume(),
+    pause: () => steady.pause(),
+    stop: () => steady.stop(),
+    dispose: () => {
+      el.removeEventListener('canplaythrough', onEnough);
+      steady.dispose();
+    },
   };
 }
